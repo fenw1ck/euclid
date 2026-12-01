@@ -137,7 +137,6 @@ const skeleton=(()=>{const TAU=Math.PI*2;
    Lf.push([p[0]+nx*(w+(bulge&&bulge[2]>0?m:0)),p[1]+ny*(w+(bulge&&bulge[2]>0?m:0))]);Rt.push([p[0]-nx*(w+(bulge&&bulge[2]<0?m:0)),p[1]-ny*(w+(bulge&&bulge[2]<0?m:0))])});return Lf.concat(Rt.reverse())};
  const ell=(c,rx,ry,n,f,rot)=>{const o=[],cs=Math.cos(rot||0),sn=Math.sin(rot||0);for(let i=0;i<n;i++){const a=i/n*TAU,k=f?f(a,i):1,x=Math.cos(a)*rx*k,y=Math.sin(a)*ry*k;o.push([c[0]+x*cs-y*sn,c[1]+x*sn+y*cs])}return o};
  const off=(J,O)=>J.map((p,i)=>O&&O[i]?[p[0]+O[i][0],p[1]+O[i][1]]:p.slice());
- const rotAll=(pts,pv,a)=>{const c=Math.cos(a),s=Math.sin(a);return pts.map(([x,y])=>[pv[0]+(x-pv[0])*c-(y-pv[1])*s,pv[1]+(x-pv[0])*s+(y-pv[1])*c])};
  const STATE={friendly:{rear:0,spread:.3,droop:0,open:0},threatening:{rear:1,spread:1,droop:0,open:1},wounded:{rear:0,spread:.1,droop:1,open:.4},dead:{rear:0,spread:.1,droop:1,open:.5}};
  /* a bat wing: shoulder ws; e = spread 0 (folded along the back) .. 1 (raised); tatter notches the trailing edge */
  const batWing=(ws,att,e,size,tatter,seed)=>{const lerp=(a,b)=>a+(b-a)*e,a1=lerp(-.75,-1.85),L1=lerp(.26,.34)*size,wr=[ws[0]+Math.cos(a1)*L1,ws[1]+Math.sin(a1)*L1];

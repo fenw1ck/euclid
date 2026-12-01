@@ -60,28 +60,28 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" data-t="settings" role="tab">Settings</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <iframe id="lockf" title="Lock" allowtransparency="true"></iframe><div id="cap"></div>
-<script src="proofs.js?v=20261127h"></script>
-<script src="thumbs.js?v=20261127h"></script>
-<script src="plants.js?v=20261127h"></script>
-<script src="world.js?v=20261127h"></script>
-<script src="core.js?v=20261127h"></script>
-<script src="tools.js?v=20261127h"></script>
-<script src="vines.js?v=20261127h"></script>
-<script src="garden.js?v=20261127h"></script>
-<script src="furniture.js?v=20261127h"></script>
-<script src="floors.js?v=20261127h"></script>
-<script src="bedroom.js?v=20261127h"></script>
-<script src="containers.js?v=20261127h"></script>
-<script src="items.js?v=20261127h"></script>
-<script src="creatures.js?v=20261127h"></script>
-<script src="kitchen.js?v=20261127h"></script>
-<script src="traps.js?v=20261127h"></script>
-<script src="engine.js?v=20261127h"></script>
+<script src="proofs.js?v=20261201a"></script>
+<script src="thumbs.js?v=20261201a"></script>
+<script src="plants.js?v=20261201a"></script>
+<script src="world.js?v=20261201a"></script>
+<script src="core.js?v=20261201a"></script>
+<script src="tools.js?v=20261201a"></script>
+<script src="vines.js?v=20261201a"></script>
+<script src="garden.js?v=20261201a"></script>
+<script src="furniture.js?v=20261201a"></script>
+<script src="floors.js?v=20261201a"></script>
+<script src="bedroom.js?v=20261201a"></script>
+<script src="containers.js?v=20261201a"></script>
+<script src="items.js?v=20261201a"></script>
+<script src="creatures.js?v=20261201a"></script>
+<script src="kitchen.js?v=20261201a"></script>
+<script src="traps.js?v=20261201a"></script>
+<script src="engine.js?v=20261201a"></script>
 <script>
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261127h";
+const BUILD="20261201a";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -336,6 +336,21 @@ ctx.translate(-w*.56,-w*.56);path();ctx.strokeStyle="rgba(38,18,4,.78)";ctx.line
 ctx.translate(w*.28,w*.28);path();ctx.strokeStyle="rgba(78,42,12,.95)";ctx.lineWidth=w*.55;ctx.stroke();ctx.restore()}
 function pulse(x,y,base,t,c="255,176,60"){const f=(t*1.1)%1;ctx.strokeStyle=`rgba(${c},${1-f})`;ctx.lineWidth=3;circ(x,y,base+base*1.6*f);ctx.stroke()}
 
+/* ---------- only the room you are in, and the rooms next to it, are kept in memory ----------
+   The pictures the game makes as it goes (paintings, blueprints, floors, shelves, plant and item sprites, vines, a room's
+   fixtures) are caches: each can be made again from the room's number. Every time one is used it is tagged with the place
+   it was used in. On entering a new place, anything not used in that room or a room next to it is let go, and the rooms
+   next door are made ready while the phone is idle. Game state (items taken, traps, views) is never dropped. */
+const RUSE=new Map();let RPLACE=null,RLAST=null;
+const placeTag=()=>RPLACE!=null?RPLACE:(scene==="hall"||scene==="green"||scene==="lock")?hallId:scene;
+function rTouch(name,key){const k=name+"\u0000"+key;let t=RUSE.get(k);if(!t)RUSE.set(k,t=new Set());t.add(placeTag())}
+function rKeep(){const n=hallId,keep=new Set([n,...(WNB[n]||[])]);if(!(scene==="hall"||scene==="green"||scene==="lock"))keep.add(scene);if(scene==="doors")[1,4].forEach(x=>keep.add(x));return keep}
+function rEvict(){const keep=rKeep(),C={ART,BPC,TIMG,FIXT,FLOORTEX,SHELF,PSPR};let n=0;
+ for(const[k,tags]of RUSE){for(const t of[...tags])if(!keep.has(t))tags.delete(t);if(tags.size)continue;RUSE.delete(k);const i=k.indexOf("\u0000"),name=k.slice(0,i),key=k.slice(i+1);
+  if(name==="VC")VC.delete(key);else if(C[name]&&key in C[name]){delete C[name][key];if(name==="ART")delete PAINTS[key];n++}}return n}
+function rPrefetch(){const n=hallId,nb=(WNB[n]||[]).filter(m=>m&&WR(m)),idle=window.requestIdleCallback||(f=>setTimeout(f,200));
+ nb.forEach(m=>idle(()=>{if(hallId!==n)return;RPLACE=m;try{fixturesOf(m);if(hasLock(m))artCanvas(m)}catch(e){}finally{RPLACE=null}}))}
+function roomWatch(){const p=placeTag()+"|"+hallId;if(p===RLAST)return;RLAST=p;rEvict();if(scene==="hall")rPrefetch()}
 /* ---------- scenes ---------- */
 let scene="title",sceneT0=now(),fade=null,lastT=now();
 const hasProgress=()=>S.solved.length>0;
@@ -347,7 +362,7 @@ function frame(){const T=now(),t=(T-sceneT0)/1000;ctx.setTransform(DPR,0,0,DPR,0
 if(scene==="title")drawTitle(t);else if(scene==="intro")drawIntro(t);else if(scene==="doors")drawDoors(t);else if(scene==="lock")drawLock(t);else if(scene==="hall")drawHall(t);else if(scene==="map")drawMap(t);else if(scene==="green")drawGreen(t);
 if(scene==="doors"||scene==="hall"){drawVP();drawSwing();drawHold(now()/1000)}if(scene==="hall")drawSwingFP();if(scene==="lock")drawLockTimer();cookDraw();sysTick(Math.min(.1,(T-lastT)/1000));
 if(fade){const u=(T-fade.t0)/fade.ms;if(u>=.5&&!fade.sw){fade.sw=true;go(fade.s);fade.cb&&fade.cb()}const a=u<.5?u*2:Math.max(0,2-u*2);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H);if(u>=1)fade=null}
-lastT=T;requestAnimationFrame(frame)}
+if(!fade)roomWatch();lastT=T;requestAnimationFrame(frame)}
 
 /* ---- title ---- */
 function skyBack(t,a=1){ctx.fillStyle="#04050b";ctx.fillRect(0,0,W,H);const s=Math.max(W/MAP.Wd,H/MAP.Hd)*.6;for(const st of SKY){const x=W/2+st[0]*s*.5,y=H/2+st[1]*s*.5;if(x<0||y<0||x>W||y>H)continue;ctx.fillStyle=`rgba(255,250,235,${a*st[4]*(.45+.35*Math.sin(t*1.5+st[3]))})`;ctx.fillRect(x,y,st[2],st[2])}}
@@ -553,8 +568,16 @@ function arcText(txt,cx,cy,r,size,bottom){ctx.font=`600 ${size}px Georgia,serif`
 ctx.fillStyle="rgba(255,232,180,.45)";ctx.fillText(ch,size*.05,size*.07);ctx.fillStyle="rgba(58,30,8,.9)";ctx.fillText(ch,0,0);ctx.restore()})}
 function plateLabel(id,cx,cy,P){const big=P*.1;if(big<5)return;arcText("1."+id,cx,cy,P*.74,big,false);
 const nm=NAMES[id]||"";ctx.font=`600 ${big}px Georgia,serif`;const w=ctx.measureText(nm).width,maxArc=P*.86*Math.PI*.92,size=Math.max(big*.4,Math.min(big*.85,big*.85*maxArc/w));if(size<4.5)return;arcText(nm,cx,cy,P*.86,size,true)}
-function drawLock(t){ctx.drawImage(woodCanvas(),0,0,W,H);const{R,P,cx,cy}=lockGeo(),T=now(),dt=Math.min(.05,(T-lastT)/1000);
-glow(cx,cy,P*1.6,.18,[255,170,60]);if(LKF&&LKF.drag&&LKF.drag.k==="copy"&&LKF.tip){const s_=LKF.def.steps[LKF.step];if(s_&&s_.t==="copy")gcopy(LKF,LKF.drag,LKF.tip,s_,dt)}drawPlate(cx,cy,P);plateLabel(lockId,cx,cy,P);if(EMB)placeEmbed();else if(lockId===4)drawL4(cx,cy,R,LK4,true);else if(FIGS[lockId])drawFig(cx,cy,R,LKF,true);else{stepAuto(dt);drawL1(cx,cy,R,LK,true)}drawHelp(cx,cy,R)}
+/* the lock's backdrop (wood, glow, bronze plate, lettering) never changes while the lock is open, so it is drawn once into
+   LOCKBG and copied each frame. When the plate holds a Home proof (EMB), even the copy is skipped: the canvas keeps its
+   last picture and only the timer strip is repainted, which leaves the phone free to answer touches on the plate. */
+let LOCKBG=null;
+function lockBg(){const k=W+"|"+H+"|"+DPR+"|"+lockId;if(LOCKBG&&LOCKBG.k===k)return LOCKBG;const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);
+try{const{P,cx,cy}=lockGeo();ctx.drawImage(woodCanvas(),0,0,W,H);glow(cx,cy,P*1.6,.18,[255,170,60]);drawPlate(cx,cy,P);plateLabel(lockId,cx,cy,P)}finally{ctx=keep}return LOCKBG={k,c,shown:false}}
+function lockStill(){const b=lockBg();if(!EMB||fade||!b.shown){if(EMB&&!fade)b.shown=true;else b.shown=false;return false}
+if(LT){ctx.save();ctx.setTransform(1,0,0,1,0,0);const y=Math.round(4*DPR),h=Math.round(32*DPR);ctx.drawImage(b.c,0,y,b.c.width,h,0,y,b.c.width,h);ctx.restore()}return true}
+function drawLock(t){if(lockStill()){placeEmbed();return}ctx.drawImage(lockBg().c,0,0,W,H);const{R,P,cx,cy}=lockGeo(),T=now(),dt=Math.min(.05,(T-lastT)/1000);
+if(LKF&&LKF.drag&&LKF.drag.k==="copy"&&LKF.tip){const s_=LKF.def.steps[LKF.step];if(s_&&s_.t==="copy")gcopy(LKF,LKF.drag,LKF.tip,s_,dt)}if(EMB)placeEmbed();else if(lockId===4)drawL4(cx,cy,R,LK4,true);else if(FIGS[lockId])drawFig(cx,cy,R,LKF,true);else{stepAuto(dt);drawL1(cx,cy,R,LK,true)}drawHelp(cx,cy,R)}
 function toLocal(x,y){const{R,cx,cy}=lockGeo();return[(x-cx)/R,(y-cy)/R]}
 const angDeg=(c,p)=>Math.atan2(p[1]-c[1],p[0]-c[0])*180/Math.PI;
 function markArc(cov,from,d){const T=now(),n=Math.ceil(Math.abs(d));for(let j=0;j<=n;j++){const g=from+d*j/Math.max(1,n),i=((Math.floor(g)%360)+360)%360;if(!cov[i])cov[i]=T}}
@@ -667,7 +690,7 @@ function showEmbed(id){EMB={id};lockF._k=null;lockF.src=`index.html?lock=${id}&v
 function hideEmbed(){EMB=null;lockF.style.display="none";lockF.src="about:blank";capE.style.display="none"}
 addEventListener("message",e=>{const m=e.data;if(!m||!m.euclid||!EMB||m.id!==EMB.id||e.source!==lockF.contentWindow)return;
 if(m.won){const id=EMB.id;if(EMB.won)return;EMB.won=1;if(!solved(id)){S.solved.push(id);save()}sfxChime(true);setTimeout(()=>{sfxUnlock();fadeTo(lockFrom,900)},1400);return}
-const t=(m.say||"").trim()||(m.prg||"").trim();capE.textContent=t;capE.style.display=t?"block":"none"});
+const t=(m.say||"").trim()||(m.prg||"").trim();if(capE.textContent!==t)capE.textContent=t;const dp=t?"block":"none";if(capE.style.display!==dp)capE.style.display=dp});
 function openLock(id){if(!lockGate(id))return;if(homeLock(id)){lockId=id;lockFrom=scene;LKF=null;fadeTo("lock",700,()=>showEmbed(id));return}lockId=id;lockFrom=scene;if(id===4)LK4=mkLock4();else if(FIGS[id])LKF=mkFig(id);else LK=mkLock();fadeTo("lock",700)}
 /* ---------- a general lock: a figure cut step by step ----------
    A lock is points (plate units, centre 0,0, radius 1), the given figure, and steps:
@@ -832,7 +855,7 @@ else if(d.k==="amatch"){const g=lk.ghost;if(dist(g.V,pt[d.tgt[0]])<.16){const T=
 /* the figure on any lock plate, solved or not */
 /* Home's finished figure for a proposition, cut in bronze: an image made from thumbs.js */
 const TIMG={};
-function thumbImg(id){if(TIMG[id])return TIMG[id];const t=(window.THUMBS||{})[id];if(!t)return null;const css=".seg{stroke:#3b1f08;stroke-width:2.6px;stroke-linecap:round}.seg.dot,.ray{stroke-dasharray:3 6}.arc{fill:none;stroke:#5a3a18;stroke-width:1.3px;opacity:.8}.angarc{fill:none;stroke:#5a3a18;stroke-width:2px}.pt{fill:#2a1404}text{display:none}*{vector-effect:non-scaling-stroke}",
+function thumbImg(id){rTouch("TIMG",id);if(TIMG[id])return TIMG[id];const t=(window.THUMBS||{})[id];if(!t)return null;const css=".seg{stroke:#3b1f08;stroke-width:2.6px;stroke-linecap:round}.seg.dot,.ray{stroke-dasharray:3 6}.arc{fill:none;stroke:#5a3a18;stroke-width:1.3px;opacity:.8}.angarc{fill:none;stroke:#5a3a18;stroke-width:2px}.pt{fill:#2a1404}text{display:none}*{vector-effect:non-scaling-stroke}",
 img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${t.vb}" width="640" height="420"><style>${css}</style>${t.h}</svg>`);const vb=t.vb.split(" ").map(Number);img._ar=vb[2]/vb[3];return TIMG[id]=img}
 function drawThumb(id,cx,cy,r){const im=thumbImg(id);if(!im||!im.complete||!im.naturalWidth)return false;const w=r*1.7,h=w/im._ar;ctx.drawImage(im,cx-w/2,cy-h/2,w,h);return true}
 function lockFace(id,cx,cy,r){const ok=solved(id);if(id===1)drawL1(cx,cy,r,ok?FULL:BLANK,false);else if(id===4)drawL4(cx,cy,r,ok?FULL4:BLANK4,false);else if(ok)drawThumb(id,cx,cy,r);
@@ -859,7 +882,7 @@ function lockHint(n){if(scene!=="hall"||hallId!==n)return;const v=curView(),L=v.
 const PSPR={},PBIG=384;
 /* a picture kept for anything drawn standing on a point (plants, items): drawn once, large (big px tall), then each
    smaller size is halved down from the one above, so the thing is never drawn twice */
-function spriteOf(key,big,draw,px){let L=PSPR[key];
+function spriteOf(key,big,draw,px){rTouch("PSPR",key);let L=PSPR[key];
  if(!L){const c=document.createElement("canvas");c.width=Math.ceil(big*2.1);c.height=Math.ceil(big*1.87);const ox=c.width/2,oy=Math.ceil(big*1.45);draw(c.getContext("2d"),ox,oy,big);L=PSPR[key]=[{c,S0:big,ox,oy}]}
  while(L[L.length-1].S0/2>=Math.max(24,px)){const p=L[L.length-1],c=document.createElement("canvas");c.width=Math.ceil(p.c.width/2);c.height=Math.ceil(p.c.height/2);const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(p.c,0,0,c.width,c.height);L.push({c,S0:p.S0/2,ox:p.ox/2,oy:p.oy/2})}
  let sp=L[0];for(const q of L)if(q.S0>=px)sp=q;return sp}
@@ -878,7 +901,7 @@ function drawPlantS(g,pl,x,y,s,stage,seed,o){if(!(s>1))return;stage=stage||"matu
    the wall ahead is drawn flat on the far wall, one behind you is out of sight. fixView(n) gives each its x, z for the way
    you face now (worked out once per view, not every frame). Ground: the greenhouse beds, path and grass, also fixed. */
 const FIXT={};
-function fixturesOf(n){if(FIXT[n])return FIXT[n];const RT=roomType(n),HS=Object.assign({},hallStyle(n),ROOMLOOK[RT]||{}),Fc=canonF(n),fr=vframe(n,Fc),G=roomGeo(n,Fc),XS=G.RW/1.5,ZS=G.RL/13,HW=1.5,
+function fixturesOf(n){rTouch("FIXT",n);if(FIXT[n])return FIXT[n];const RT=roomType(n),HS=Object.assign({},hallStyle(n),ROOMLOOK[RT]||{}),Fc=canonF(n),fr=vframe(n,Fc),G=roomGeo(n,Fc),XS=G.RW/1.5,ZS=G.RL/13,HW=1.5,
  vc=viewOf(n,Fc),slots=doorSlots(vc.doors,ZS,XS),busy=(s,a,b)=>slots.some(([ss,z0])=>ss===s&&z0<b&&z0+.95>a),busyR=(s0,a,b)=>slots.some(([ss,z0])=>ss===s0&&z0*ZS<b&&z0*ZS+.95>a),
  L=[],R0=fr.R,wall=(s,zm,o)=>L.push(Object.assign({wall:1,nrm:[s*R0[0],s*R0[1]],p:toP(fr,s*G.RW,zm)},o)),floor=(xm,zm,o)=>L.push(Object.assign({p:toP(fr,xm,zm),cx:xm,cz:zm},o)),inward=s=>[-s*R0[0],-s*R0[1]];
  L.ground=[];
@@ -942,7 +965,7 @@ function farFixture(o,pr,col,f,D,XS,t,HS,RT,near){const xl=o.x/XS,w=(o.len||.3)/
  /* on the wall behind the view's start the picture reads the right way round from inside the room */
  const ya=o.kind==="shelf"?-1.0:-1.3,yb=o.kind==="shelf"?1.1:-.2,x0=near?xl+w/2:xl-w/2,x1=near?xl-w/2:xl+w/2;if(Math.min(fwd3(x0*XS,D),fwd3(x1*XS,D))<.3)return;
  const at=(u,v)=>pr(x0+(x1-x0)*u,ya+(yb-ya)*v,D),q=[at(0,0),at(1,0),at(1,1),at(0,1)];
- if(o.kind==="shelf"){const img=SHELF[o.seed]||(SHELF[o.seed]=FURNITURE.bookshelf(220,380,o.seed));mapOnDoor(img,at,q)}
+ if(o.kind==="shelf"){const img=shelfImg(o.seed);mapOnDoor(img,at,q)}
  else{const img=paintPic(o.id,Math.abs(q[3][1]-q[0][1])*DPR);mapOnDoor(img,at,q);ctx.strokeStyle=col([210,160,60],fw);ctx.lineWidth=Math.max(2,12/fw);poly(q);ctx.stroke();hallHits.push({poly:q,kind:"art",id:o.id})}
  ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(fw-1)*.15)*1.15,0,.8)})`;poly(q);ctx.fill()}
 /* armchairs (27 Nov 2026): every armchair has 1 to 5 coins down the side of its cushion, found once by searching it
@@ -1142,13 +1165,12 @@ ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(zc-1)*.15)*1.15,0,.8)})`;poly(q);
 /* the finished figure of a proposition on parchment, made once and kept */
 const ART={};
 function faceFull(id,cx,cy,r){if(id===1)drawL1(cx,cy,r,FULL,false);else if(id===4)drawL4(cx,cy,r,FULL4,false);else return drawThumb(id,cx,cy,r);return true}
-function artCanvas(id){if(ART[id])return ART[id];const c=document.createElement("canvas");c.width=c.height=320;const g=c.getContext("2d"),keep=ctx;
+function artCanvas(id){rTouch("ART",id);if(ART[id])return ART[id];const c=document.createElement("canvas");c.width=c.height=320;const g=c.getContext("2d"),keep=ctx;
 const pg=g.createRadialGradient(160,150,20,160,160,240);pg.addColorStop(0,"#efe0bb");pg.addColorStop(1,"#b89a64");g.fillStyle=pg;g.fillRect(0,0,320,320);
 let ok;ctx=g;try{ok=faceFull(id,160,150,150)}finally{ctx=keep}if(!ok){thumbImg(id);return c}g.font="600 24px Georgia,serif";g.textAlign="center";g.fillStyle="rgba(70,40,12,.85)";g.fillText("1."+id,160,306);return ART[id]=c}
 /* which finished figures hang in hall n: the next ones ahead first, then earlier ones near the end of the book */
 function hallArt(n,k){const out=[];for(let i=n+1;i<=48&&out.length<k;i++)if(hasLock(i))out.push(i);for(let i=n-1;i>=1&&out.length<k;i--)if(hasLock(i))out.push(i);return out}
 /* hall n has a door to c only once everything else c needs is solved: this proof is what opens that room */
-const hallDoors=n=>KIDS[n].filter(c=>USES[c].every(u=>u===n||solved(u)));
 function statue(pr,f,col,s,z,who,xl){const x=xl!=null?xl:s*1.08,FY=1.1,k=f/Math.max(.3,fwd3(x*CURG.RW/1.5,z)),br=who&&who.bronze,m=c=>col(br?[c[0]*.75,c[1]*.55,c[2]*.3]:c,z),bust=who&&who.bust,top=bust?-.12:.55;
 ctx.fillStyle=col([150,140,126],z);poly([pr(x-.24,FY,z),pr(x+.24,FY,z),pr(x+.24,top,z),pr(x-.24,top,z)]);ctx.fill();ctx.fillStyle=col([175,165,150],z);poly([pr(x-.28,top,z),pr(x+.28,top,z),pr(x+.28,top-.05,z),pr(x-.28,top-.05,z)]);ctx.fill();
 if(bust){ctx.fillStyle=m([214,208,196]);poly([pr(x-.22,top-.05,z),pr(x+.22,top-.05,z),pr(x+.14,top-.3,z),pr(x-.14,top-.3,z)]);ctx.fill();poly([pr(x-.05,top-.3,z),pr(x+.05,top-.3,z),pr(x+.05,top-.4,z),pr(x-.05,top-.4,z)]);ctx.fill();const h=pr(x,top-.55,z);ctx.fillStyle=m([222,216,204]);circ(h[0],h[1],.15*k);ctx.fill()}
@@ -1204,9 +1226,7 @@ function showPlaque(m){plq.innerHTML=`<h2>${esc(m.n)}</h2><div class="d">${esc(m
 function hidePlaque(){plq.style.display="none";PLQ=false}plq.addEventListener("click",hidePlaque);
 /* blueprints: double-tap a painting to see its figure, its number and its steps */
 let BP=null,artTap={id:null,t:0};const BPC={};
-function bpCanvas(id){if(BPC[id])return BPC[id];const c=document.createElement("canvas");c.width=c.height=480;const g=c.getContext("2d"),keep=ctx;let ok;ctx=g;try{ok=faceFull(id,240,240,220)}finally{ctx=keep}g.globalCompositeOperation="source-in";g.fillStyle="#eef6ff";g.fillRect(0,0,480,480);if(ok)BPC[id]=c;return c}
-const ANGN=v=>"∠"+v[1]+v[0]+v[2];
-function stepText(st){switch(st.t){case"line":return`Join ${st.a}${st.b}`;case"tri":return`Build the equilateral triangle ${st.p.join("")} (1.1)`;case"short":return st.show.length?`Find ${st.show.join(", ")} by an earlier proof`:"Use an earlier proof";case"ext":return`Extend ${st.o}${st.e}`;case"tap":return`Mark ${st.n}`;case"circ":return`Circle about ${st.c} through ${st.p}`;case"copy":return`Carry ${st.src.join("")} to ${st.to.join("")} (1.2)`;case"swing":return`Swing ${st.seg.join("")} about ${st.piv} onto ${st.to.join("")}`;case"pretend":return`Suppose ${st.n} lay elsewhere`;case"flip":return`Turn triangle ${st.tri.join("")} over`;case"amatch":return`Lay ${ANGN(st.v)} on ${ANGN(st.to)}`;case"slide":return`Slide ${st.tri.join("")} onto ${st.to.join("")}`;case"spin":return`Spin ${ANGN(st.v)} onto ${ANGN(st.to)}`;case"turn":return`Turn ${st.tri.join("")} about ${st.piv}`}return""}
+function bpCanvas(id){rTouch("BPC",id);if(BPC[id])return BPC[id];const c=document.createElement("canvas");c.width=c.height=480;const g=c.getContext("2d"),keep=ctx;let ok;ctx=g;try{ok=faceFull(id,240,240,220)}finally{ctx=keep}g.globalCompositeOperation="source-in";g.fillStyle="#eef6ff";g.fillRect(0,0,480,480);if(ok)BPC[id]=c;return c}
 const bpSteps=id=>id===1?["Circle about A through B","Circle about B through A","Join AC","Join BC"]:id===4?["Lay AC on DF","Lay AB on DE","Lay ∠BAC on ∠EDF","Slide ABC onto DEF"]:PROOF(id)&&PROOF(id).steps?PROOF(id).steps.map(x=>x[0]):[];
 const fitT=(s0,w)=>{if(ctx.measureText(s0).width<=w)return s0;while(s0.length>3&&ctx.measureText(s0+"…").width>w)s0=s0.slice(0,-1);return s0+"…"};
 function drawBlueprint(t){const id=BP.id;ctx.save();ctx.globalAlpha=clamp((now()-BP.t0)/300);ctx.fillStyle="#1b4f8f";ctx.fillRect(0,0,W,H);ctx.strokeStyle="rgba(200,225,255,.13)";ctx.lineWidth=1;const gs=Math.max(16,Math.min(W,H)/24);for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
@@ -1291,9 +1311,6 @@ function guideStep(){const here=scene==="hall"?hallId:null,mk=S.marker;if(mk!=nu
    already walked today (stepping back through it sets the trap there) */
 function trapRooms(here){walkDay();if(scholar())return new Set();const s=new Set(Object.keys(S.arm).filter(k=>S.arm[k]).map(Number));if(here!=null)for(const m of WNB[here]||[]){if(m&&S.walk.ways[Math.min(here,m)+"-"+Math.max(here,m)])s.add(m)}for(const n of[...s])if(noTraps(n))s.delete(n);return s}
 /* on the corner map, a ready lock outside the window gets a pulsing gold arrow on the edge, pointing the way */
-function readyArrows(Pm,bw,bh,t){for(const id of IDS){if(doorState(id)!=="amber"||!hasLock(id))continue;const q=Pm(wcen(id));if(q[0]>4&&q[0]<bw-4&&q[1]>4&&q[1]<bh-4)continue;
-  const cx=bw/2,cy=bh/2,dx=q[0]-cx,dy=q[1]-cy,s=Math.min((bw/2-14)/Math.max(1e-6,Math.abs(dx)),(bh/2-14)/Math.max(1e-6,Math.abs(dy))),px=cx+dx*s,py=cy+dy*s,an=Math.atan2(dy,dx),p=.5+.5*Math.sin(t*4+id);
-  glow(px,py,13+5*p,.45+.3*p,[255,200,60]);ctx.save();ctx.translate(px,py);ctx.rotate(an);ctx.fillStyle=`rgba(255,196,40,${.75+.25*p})`;ctx.strokeStyle="#5a3a10";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-5,-7);ctx.lineTo(-2,0);ctx.lineTo(-5,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.rotate(-an);ctx.fillStyle="#3a2a10";ctx.font="700 10px system-ui";ctx.textAlign="center";ctx.fillText(id,-Math.cos(an)*13,-Math.sin(an)*13+3.5);ctx.restore()}}
 /* the nearest shop (every greenhouse has the blue statue): breadth-first through the rooms you can walk now */
 function nearestShop(from){const R=reachable();if(!R.has(from))return null;const seen=new Map([[from,null]]),q=[from];while(q.length){const n=q.shift();if(n!==from&&roomType(n)==="greenhouse"){const path=[n];let k=n;while(seen.get(k)!=null){k=seen.get(k);path.unshift(k)}return path}
   for(const m of WNB[n]||[])if(R.has(m)&&!seen.has(m)){seen.set(m,n);q.push(m)}}return null}
@@ -1418,7 +1435,6 @@ const vineBand=id=>VINEBAND.find(b=>id<=b[0])||VINEBAND[3];
 const vineSeed=id=>id*101+7,vineOf=id=>{const k=vineBand(id)[1],bl=VINES.KINDS[k].blooms;return{kind:k,bloom:bl[(id*7+3)%bl.length]}};
 /* blows to cut a door's vines back with the ax you carry (tier t: 0 Bronze, 1 Iron, 2 Starmetal) */
 const axStrikes=(id,t=S.ax-1)=>Math.max(1,Math.round(vineBand(id)[2]*TOOLS.AXES[t].strikes/TOOLS.AXES[0].strikes));
-const vineName=id=>VINES.KINDS[vineBand(id)[1]].title;
 const vineDmg=id=>solved(id)?1:clamp(S.vd[id]||0);
 const vined=id=>!scholar()&&id>0&&id<100&&!!window.VINES&&!solved(id)&&vineDmg(id)<.999;
 function checkAx(){if(!window.TOOLS)return;if(!S.ax&&S.solved.length)S.ax=1;if(!S.ax)return;let t=1;AXUP.forEach((n,i)=>{if(S.solved.length>=n)t=i+1});
@@ -1426,7 +1442,7 @@ function checkAx(){if(!window.TOOLS)return;if(!S.ax&&S.solved.length)S.ax=1;if(!
 /* the vines on one door, drawn once per damage step and kept */
 const VC=new Map();
 function vineCanvas(id,aspect,lock,px){const d=vineDmg(id),rw=[48,80,128,200,300].find(b=>b>=px)||300,key=`${id}|${rw}|${aspect}|${lock[1].toFixed(3)}|${Math.round(d*100)}`;
-  let c=VC.get(key);if(c)return c;const v=vineOf(id);c=document.createElement("canvas");c.width=rw;c.height=Math.ceil(rw*aspect);const g=c.getContext("2d");
+  rTouch("VC",key);let c=VC.get(key);if(c)return c;const v=vineOf(id);c=document.createElement("canvas");c.width=rw;c.height=Math.ceil(rw*aspect);const g=c.getContext("2d");
   try{VINES.render(g,v.kind,rw,rw*aspect,{seed:vineSeed(id),damage:d,state:d>=.999?"cut":undefined,bloom:v.bloom,lock})}catch(e){console.warn(e)}
   VC.set(key,c);if(VC.size>90)VC.delete(VC.keys().next().value);c._aspect=aspect;c._lock=lock;return c}
 const VMETA={};  /* the aspect and lock of each door's vines, for the falling leaves */
@@ -1604,8 +1620,8 @@ function roomSurfaces(RT,pr,col,quad,f,Zr,t){const FY=1.1,CY=-1.75,ZN=.4,RW=CURG
   else if(RT==="library"){ /* a dado rail all round */
     ctx.strokeStyle="rgba(200,160,90,.45)";ctx.lineWidth=1.5;ctx.beginPath();for(const sd of[-1,1])line3([sd*RW,.2,a],[sd*RW,.2,b]);for(const z of[a,b])line3([-RW,.2,z],[RW,.2,z]);ctx.stroke()}}
 /* furniture and plants that differ by room */
-const SHELF={};
-function shelfOnWall(pr,col,s,za,zb,seed){const HW=1.49,ya=-1.0,yb=1.1,img=SHELF[seed]||(SHELF[seed]=FURNITURE.bookshelf(220,380,seed)),iw=img.width,ih=img.height,at=(u,v)=>pr(s*HW,ya+v*(yb-ya),s<0?za+u*(zb-za):zb-u*(zb-za)),N=8;
+const SHELF={},shelfImg=seed=>{rTouch("SHELF",seed);return SHELF[seed]||(SHELF[seed]=FURNITURE.bookshelf(220,380,seed))};
+function shelfOnWall(pr,col,s,za,zb,seed){const HW=1.49,ya=-1.0,yb=1.1,img=shelfImg(seed),iw=img.width,ih=img.height,at=(u,v)=>pr(s*HW,ya+v*(yb-ya),s<0?za+u*(zb-za):zb-u*(zb-za)),N=8;
   for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
     ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
   const zc=(za+zb)/2;ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(zc-1)*.15)*1.15,0,.8)})`;poly([at(0,0),at(1,0),at(1,1),at(0,1)]);ctx.fill()}
@@ -1629,7 +1645,6 @@ const CELLM=3.3;
 const roomM=n=>{const b=WBOX[n];return[(b[2]-b[0])*CELLM,(b[3]-b[1])*CELLM]};
 const canonF=n=>{const[a,b]=roomM(n);return a>=b?[1,0]:[0,1]};
 const viewF=n=>RV[n]?RV[n].F:canonF(n),fkey=F=>F.join(",");
-const geoAxis=n=>viewF(n)[0]?"x":"y";
 function vframe(n,F){const[Wx,Wy]=roomM(n),R=[-F[1],F[0]],cs=[[0,0],[Wx,0],[0,Wy],[Wx,Wy]],fs=cs.map(c=>vdot(c,F)),rs=cs.map(c=>vdot(c,R));return{F,R,loF:Math.min(...fs),cR:(Math.min(...rs)+Math.max(...rs))/2}}
 const toV=(fr,p)=>({x:vdot(p,fr.R)-fr.cR,z:vdot(p,fr.F)-fr.loF});
 const toP=(fr,x,z)=>[fr.F[0]*(z+fr.loF)+fr.R[0]*(x+fr.cR),fr.F[1]*(z+fr.loF)+fr.R[1]*(x+fr.cR)];
@@ -1661,7 +1676,7 @@ function linoFloor(wU,lU,ppu){const c=document.createElement("canvas");c.width=M
 /* (27 Nov 2026) the floor is fixed in the room too: it is made once in the room's canonical view, with its rug woven in,
    and turned to the way you face (a quarter, half or three-quarter turn of the same picture), so the stones and the rug
    stay where they are when you turn round */
-function indoorFloor(n,RT,G,hasRug){const F=viewF(n),key=n+RT+fkey(F);if(FLOORTEX[key])return FLOORTEX[key];const ppu=40,kind=RT==="kitchen"?"lino":BANDSTONE[roomBand(n)].name;
+function indoorFloor(n,RT,G,hasRug){const F=viewF(n),key=n+RT+fkey(F);rTouch("FLOORTEX",key);rTouch("FLOORTEX","base"+n+RT);if(FLOORTEX[key])return FLOORTEX[key];const ppu=40,kind=RT==="kitchen"?"lino":BANDSTONE[roomBand(n)].name;
   const bk="base"+n+RT;let base=FLOORTEX[bk];
   if(!base){const Fc=canonF(n),Gc=roomGeo(n,Fc),c=RT==="kitchen"?linoFloor(2*Gc.RW,Gc.RL,ppu):bandFloor(roomBand(n),2*Gc.RW,Gc.RL,ppu,n*17+3);let rug=null;
    if(RT==="bedroom")rug={x0:-Gc.RW*.45,x1:Gc.RW*.45,z0:Gc.RL*.28,z1:Gc.RL*.72};else if(RT==="library")rug={x0:-(Gc.RW-1.0),x1:Gc.RW-1.0,z0:1.2,z1:Gc.RL-1.6};else if(hasRug&&RT!=="kitchen")rug={x0:-.42,x1:.42,z0:1.3,z1:Math.max(1.6,Gc.RL-1.3)};
@@ -1671,14 +1686,6 @@ function indoorFloor(n,RT,G,hasRug){const F=viewF(n),key=n+RT+fkey(F);if(FLOORTE
   const frc=vframe(n,base.Fc),fr=vframe(n,F),at=(u,v)=>{const q=toV(fr,toP(frc,u/ppu-base.Gc.RW,v/ppu));return[(q.x+G.RW)*ppu,q.z*ppu]},o=at(0,0),ax=at(1,0),ay=at(0,1);
   const c=document.createElement("canvas");c.width=Math.max(4,Math.round(2*G.RW*ppu));c.height=Math.max(4,Math.round(G.RL*ppu));const g=c.getContext("2d");g.setTransform(ax[0]-o[0],ax[1]-o[1],ay[0]-o[0],ay[1]-o[1],o[0],o[1]);g.drawImage(base.c,0,0);
   return FLOORTEX[key]={c,ppu,rug:null,kind}}
-function drawIndoorFloor(F,vx,vy,f,FY,G,CZ,ZN){const tex=F.c,ppu=F.ppu,rug=F.rug,fog=d=>Math.min(1,Math.exp(-(d-1)*.15));{const yA=Math.max(Math.floor(vy+FY*f/Math.max(.1,G.RL-CZ)),Math.ceil(vy+1)),k=y=>(y-vy)/FY;ctx.save();ctx.beginPath();ctx.moveTo(vx+(-G.RW-CAM.x)*k(yA),yA);ctx.lineTo(vx+(G.RW-CAM.x)*k(yA),yA);ctx.lineTo(vx+(G.RW-CAM.x)*k(H+3),H+3);ctx.lineTo(vx+(-G.RW-CAM.x)*k(H+3),H+3);ctx.closePath();ctx.clip()}
-  let st=2;for(let y=Math.max(Math.floor(vy+FY*f/Math.max(.1,G.RL-CZ)),Math.ceil(vy+1));y<H;y+=st){st=Math.max(2,Math.min(10,Math.floor(1.2*(y-vy)*(y-vy)/(ppu*FY*f))));const d=FY*f/(y-vy);if(d<ZN)continue;const zw=CZ+d;if(zw>G.RL||zw<0)continue;
-    const d2=FY*f/(y+st+.6-vy),x0=vx+(-G.RW-CAM.x)*f/d2,x1=vx+(G.RW-CAM.x)*f/d2;ctx.drawImage(tex,0,Math.min(tex.height-1,Math.floor(zw*ppu)),tex.width,1,x0,y,x1-x0,st+.6);
-    if(rug&&zw>=rug.z0&&zw<=rug.z1){const a=vx+(rug.x0-CAM.x)*f/d,b=vx+(rug.x1-CAM.x)*f/d;ctx.drawImage(rug.c,0,Math.min(rug.c.height-1,Math.floor((zw-rug.z0)*ppu)),rug.c.width,1,a,y,b-a,st+.6)}
-  }ctx.restore();
-  const yA=Math.max(Math.floor(vy+FY*f/Math.max(.1,G.RL-CZ)),Math.ceil(vy+1));if(yA>=H)return;const xs=y=>{const d=FY*f/(y-vy);return[vx+(-G.RW-CAM.x)*f/d,vx+(G.RW-CAM.x)*f/d]},A=xs(yA),B=xs(H+3),gr=ctx.createLinearGradient(0,yA,0,H+3);
-  for(let i=0;i<=24;i++){const u=(i/24)**2,y=yA+(H+3-yA)*u,d=FY*f/Math.max(.01,y-vy);gr.addColorStop(u,`rgba(7,6,10,${(1-fog(d)).toFixed(3)})`)}
-  ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(A[0],yA);ctx.lineTo(A[1],yA);ctx.lineTo(B[1],H+3);ctx.lineTo(B[0],H+3);ctx.closePath();ctx.fill()}
 /* a bedroom's furnishings, chosen once per room: 1 or 2 beds (a bunk bed is one), a nightstand by each,
    maybe a mobile, a bookcase, an armchair, the statues */
 const BEDL={};
@@ -1847,8 +1854,6 @@ function plantTap(h){if(scholar()){sfxChime(false);toast(h.pl.name||"A plant.");
 function pourSoil(h){if(h.pl.id!=="potato"){toast("Only potatoes want earthing up.");HOLD=null;return}const st=plantStage(h.key,h.seed),n=S.hill[h.key]||0;
  if(st!=="young"){toast(st==="dead"?"It's dead.":"It's ready: harvest it instead.");HOLD=null;return}if(n>=3){toast("It's earthed up as high as it goes.");HOLD=null;return}
  S.hill[h.key]=n+1;pourDone();sfxRustle();toast(`Earthed up (${n+1} of 3): ${3+2*(n+1)} potatoes at harvest.`)}
-function cookItem(i){const it=itemById(S.inv[i]);if(!it||!it.cook)return;if(scene!=="hall"){toast("Cook it in a room, over its lamps or torches.");return}
- S.inv[i]=it.cook;save();sfxChime(false);BAGSEL=-1;renderBag();toast(`You bake the potato over the flame: ${itemById(it.cook).name}.`)}
 function pourPlant(key){S.dead[key]=1;pourDone();sfxRustle();toast("The plant withers and dies.")}
 function drawHold(t){if(!HOLD||!window.ITEMART||(scene!=="hall"&&scene!=="doors"))return;const sz=Math.min(W,H)*.2;ctx.save();ctx.translate(W-sz*.9,H-sz*.8+Math.sin(t*2)*4);ctx.rotate(-.35);ITEMART.draw(ctx,HOLD.id,0,0,sz,{});ctx.restore()}
 function dropItem(i){if(scene!=="hall"){toast("Go into a room to set it down.");return}const id=S.inv[i];S.inv.splice(i,1);(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now(),id,x:clamp(CAM.x,-(CURG.RW-.6),CURG.RW-.6),z:Math.min(CURG.RL-.8,CAM.z+1.7),vf:fkey(viewF(hallId)),opened:id==="chest"?1:undefined});save();bagIcon();renderBag();toast(`Set down: ${itemById(id).name}`);stripDrop(hallId)}
@@ -1910,10 +1915,12 @@ function hurt(n,why,type){if(scholar())return;const nk=neck(),imm=nk&&type?nk[ty
  if(n<=0)return;HURT=now();sfxRattle();const out=EN.health.damage(S,n);hudUpdate();toast(`−${n} health: ${why}`);if(out)faint();save()}
 function faint(){const r=EN.health.faint(S);save();HOLD=null;BDRAG=null;bagClose();cookClose();setTimeout(()=>toast(`You faint… and wake at the front doors.${r.lost?` ${r.lost} coins are gone.`:""}`),900);hallStack=[];CAM={x:0,z:0,target:null};PLY.y=0;PLY.jt=-1;fadeTo("doors",1200)}
 /* --- the HUD: clock, health bar, fuel, wielded weapon --- */
-function hudUpdate(){const h=document.getElementById("shud");if(!h)return;const on=!scholar()&&(scene==="doors"||scene==="hall"||scene==="green"||scene==="lock");h.style.display=on?"":"none";if(!on)return;
- const hp=EN.health.hp(S),w=S.wield&&itemById(S.wield.id);document.getElementById("hclock").textContent=(EN.clock.isNight(S.time)?"☾ ":"☀ ")+EN.clock.fmt(S.time);
- const b=document.getElementById("hhp");b.style.width=hp+"%";b.style.background=hp<25?"#e0402a":hp<50?"#e0a030":"#5ab04a";document.getElementById("hhpt").textContent=Math.ceil(hp);
- document.getElementById("hfuel").textContent=`🪵 ${S.wood||0} · kindling ${S.kindling||0}`;document.getElementById("hwep").textContent=w?`${w.name} (${S.wield.left}/${w.dur})`:"Fists"}
+/* hudUpdate runs every frame: it only writes to the page when a value really changed (each write makes the browser re-check its layout) */
+const HUDV={};function hudSet(id,k,v){const c=id+"."+k;if(HUDV[c]===v)return;HUDV[c]=v;const e=document.getElementById(id);if(k==="text")e.textContent=v;else e.style[k]=v}
+function hudUpdate(){if(!document.getElementById("shud"))return;const on=!scholar()&&(scene==="doors"||scene==="hall"||scene==="green"||scene==="lock");hudSet("shud","display",on?"":"none");if(!on)return;
+ const hp=EN.health.hp(S),w=S.wield&&itemById(S.wield.id);hudSet("hclock","text",(EN.clock.isNight(S.time)?"☾ ":"☀ ")+EN.clock.fmt(S.time));
+ hudSet("hhp","width",hp+"%");hudSet("hhp","background",hp<25?"#e0402a":hp<50?"#e0a030":"#5ab04a");hudSet("hhpt","text",String(Math.ceil(hp)));
+ hudSet("hfuel","text",`🪵 ${S.wood||0} · kindling ${S.kindling||0}`);hudSet("hwep","text",w?`${w.name} (${S.wield.left}/${w.dur})`:"Fists")}
 /* --- keys: the usual PC layout (ENGINE.keys) --- */
 function keyHelp(){const box=document.getElementById("keys");if(box.style.display==="block"){box.style.display="none";return}
  box.innerHTML=`<div class="bh"><b>Keys</b><span></span><button class="btn" id="keysx">✕</button></div><table>${EN.keys.list().map(([a,l,k])=>`<tr><td>${k.map(x=>`<kbd>${esc(x)}</kbd>`).join(" ")}</td><td>${esc(l)}</td></tr>`).join("")}</table>`;box.style.display="block";document.getElementById("keysx").onclick=()=>box.style.display="none"}
