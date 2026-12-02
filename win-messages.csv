@@ -32,8 +32,8 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.30,Parallel to the same line means parallel to each other,"Parallel to the same line, parallel to each other!",3,3,2,1,50%,choose a point ×2; 1 watched frame,gemin line place
 1.31,Draw a parallel through a point,A parallel line through any point!,5,2,1,1,71%,choose a point; 1 watched frame,ext gemin lay line place
 1.32,Angles of a triangle add to two right angles,The angles of a triangle make two right angles!,8,1,0,1,89%,1 watched frame,angcopy ext gemin hollow line
-1.33,Joining the ends of equal parallel lines,Equal and parallel on both sides!,4,2,0,2,67%,2 watched frames,gemin line
-1.34,Opposite sides and angles of a parallelogram,"Opposite sides and angles match, and the diagonal halves it!",3,2,0,2,60%,2 watched frames,gemin line
+1.33,Joining the ends of equal parallel lines,Equal and parallel on both sides!,5,1,0,1,83%,1 watched frame,gemin line spin
+1.34,Opposite sides and angles of a parallelogram,"Opposite sides and angles match, and the diagonal halves it!",4,1,0,1,80%,1 watched frame,gemin line spin
 1.35,"Same base, same parallels: equal parallelograms","Same base, same parallels, same area!",5,1,0,1,83%,1 watched frame,lay line piece
 1.36,"Equal bases, same parallels","Equal bases, same height, same area!",4,1,0,1,80%,1 watched frame,line morph
 1.37,Triangles on the same base between parallels,Slide the top along a parallel: the area stays the same!,5,2,1,1,71%,Prop 31; 1 watched frame,angcopy line morph par spin

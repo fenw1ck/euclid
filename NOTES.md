@@ -313,3 +313,5 @@ the next move; on a game lock it is the plate caption. A **correction** (`say("�
   - **Papyrus Map → Use** (`REVEAL`): creatures (red hostile, green friendly), unopened chests, and the way to the nearest shop (`nearestShop`: breadth-first through solved rooms to a greenhouse).
   - **Shop tips:** hover or tap an item for its name, price and use (`useLine`, `shopTip`); the detail card shows the use line too.
   - This branch includes ticket 1 (merged in) and sits on the house-style branch; merge #39 and #40 first.
+
+- 2 Dec 2026: 1.33/1.34 end with a `spin` you do (CAB onto CBD about the middle of BC), not a phase animation. A spin op takes `mark:{par:…}` like the others.
