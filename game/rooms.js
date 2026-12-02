@@ -127,7 +127,7 @@ let AXCUR={};function axCursor(x,y){let on=false;if(S.ax&&!SW){if(scene==="doors
   cv.style.cursor=on?AXCUR[S.ax]:(scene==="doors"&&(axSpotHit(x,y)||swordSpotHit(x,y))?"pointer":"")}
 
 const KEYS=new Set();
-addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&!(typeof KN!=="undefined"&&KN)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
 addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
 
 
@@ -385,7 +385,7 @@ const owns=id=>S.inv.includes(id)||Object.values(S.worn).includes(id);
    weapons of its metal (bronze in rooms 1-30, iron 20-40, starmetal 30-48), two foods whose health grows with the room,
    the scrolls for the locks around it, the next pack and the next boots; the rest is picked once per room from what is
    left. Anything you sold here can still be bought back, after the ten. */
-function shopStock(){const n=lvl(hallId),R=rng(hallId*131+7),ok=id=>{const it=itemById(id);return it&&tierOK(it,n)},T=n<=24?"bronze":n<=38?"iron":"starmetal";
+function shopStock(){const n=lvl(hallId),R=rng(hallId*131+7+((S.shopSeed||{})[hallId]||0)*1013),ok=id=>{const it=itemById(id);return it&&tierOK(it,n)},T=n<=24?"bronze":n<=38?"iron":"starmetal";
  const potion=["health-supreme","health-greater","health-minor"].find(ok)||"health-minor",
   foods=["burnt","potato-baked","dish-squash-roast","dish-rhubarb-crumble","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(id=>itemById(id)),fi=Math.min(foods.length-2,Math.max(1,Math.round((n-1)/47*(foods.length-2)))),
   must=[potion,...(nextPack()?[nextPack()[0]]:[]),...ITEMS.filter(it=>it.speed&&!owns(it.id)).sort((a,b)=>(a.find||0)-(b.find||0)).slice(0,1).map(it=>it.id)],
@@ -515,8 +515,8 @@ function shopTip(box,list){let tip=document.getElementById("stip");if(!tip){tip=
 function renderShop(box){const stock=shopStock(),inv=S.inv,sell=inv.map((id,i)=>[id,i]).filter(([id])=>itemById(id).kind!=="tool");
  box.innerHTML=`<div class="bh"><b>The blue statue</b><span>${coinsTxt(S.coins||0)}</span><button class="btn" id="bagx">✕</button></div>
  <p class="bn">Buy</p><div class="bgrid">${stock.map((id,i)=>`<button class="bslot${SHOPSEL&&SHOPSEL.b===i?" sel":""}" data-b="${i}"><canvas width="96" height="96"></canvas><em>${buyP(itemById(id))}</em></button>`).join("")}</div>
- <p class="bn" style="margin-top:10px">Sell (half price)</p><div class="bgrid">${sell.length?sell.map(([id],j)=>`<button class="bslot${SHOPSEL&&SHOPSEL.s===j?" sel":""}" data-s="${j}"><canvas width="96" height="96"></canvas><em>${Math.floor((itemById(id).price||0)/2)}</em></button>`).join(""):`<span class="bn">Your bag is empty.</span>`}</div><div class="bdet" id="bdet"></div>`;
- itemCanvas("#bag [data-b] canvas",stock);itemCanvas("#bag [data-s] canvas",sell.map(x=>x[0]));shopTip(box,{buy:stock,sell:sell.map(x=>x[0])});document.getElementById("bagx").onclick=bagClose;
+ <p class="bn" style="margin:8px 0 0"><button class="btn" id="shopgame">Play for new stock</button> <span style="opacity:.8">Solve the statue's gem puzzle and it brings out ten new things.</span></p><p class="bn" style="margin-top:10px">Sell (half price)</p><div class="bgrid">${sell.length?sell.map(([id],j)=>`<button class="bslot${SHOPSEL&&SHOPSEL.s===j?" sel":""}" data-s="${j}"><canvas width="96" height="96"></canvas><em>${sellOf(itemById(id))}</em></button>`).join(""):`<span class="bn">Your bag is empty.</span>`}</div><div class="bdet" id="bdet"></div>`;
+ {const gb=document.getElementById("shopgame");if(gb)gb.onclick=()=>{const room=hallId,k=(S.shopSeed||{})[room]||0;pegOpen({room,seed:room*97+k+1,lv:lvl(room),title:"The statue's gem puzzle",goal:"Leave one gem and the statue brings out ten new things.",onWin:()=>{S.shopSeed=S.shopSeed||{};S.shopSeed[room]=k+1;save();SHOPSEL=null;toast("The statue glows: ten new things for sale.");if(SHOP)renderBag()}})}}itemCanvas("#bag [data-b] canvas",stock);itemCanvas("#bag [data-s] canvas",sell.map(x=>x[0]));shopTip(box,{buy:stock,sell:sell.map(x=>x[0])});document.getElementById("bagx").onclick=bagClose;
  box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
  box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{SHOPSEL={b:+b.dataset.b};renderBag()});box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{SHOPSEL={s:+b.dataset.s};renderBag()});
  const d=document.getElementById("bdet");if(!SHOPSEL){d.innerHTML=`<p class="bn">The statue glows blue. It offers ten things suited to this part of the house: a health potion, the next backpack and boots, and weapons, food and charms of the room's strength. It buys anything at half price, and will sell back what you sold it.</p>`;return}
