@@ -115,6 +115,8 @@ Each proposition's given parts, construction, finished figure and `uses` (the re
 Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 
 - **Already drawn means drawn** (1 Dec 2026, decided): a `line` whose two ends already lie on a drawn line or a drawn ray (a pulled-on or dropped line) is counted as drawn at once (`onDrawn` checks `W.rays` too); a `drop` with `{from:F}` is grabbed at F when CF is already drawn (1.10).
+- **No line is a single letter** (1 Dec 2026, decided): every line is named by its two end points (1.22's given lines are AB, CD and EF, not a, b, c).
+- **A line pulled on is grabbed at its end** (1 Dec 2026): an `ext` move pulses the end it grows from, with the arrow, and reads "pull CB on from B".
 - **The alphabet rule** (1 Dec 2026, decided): points are lettered in the order the construction makes them, A, B, C, … with **I and L left out** (too like 1 and each other), so following the letters walks through the proof, like a dot-to-dot. Euclid's own letters give way to this rule where they differ.
 - **A used proposition is not redone** (1 Dec 2026, decided): when a proof uses an earlier proposition, it plays that proposition's compressed version, as Euclid simply cites it. 1.12 used to replay 1.10 in full (`{full:1}`), which also replayed 1.9's second triangle; it now builds the triangle EFG on EF and drags its line from G through EF to H (1.10's compressed version), then the learner joins CE, CF and CH, flips triangle CEH over CH onto CFH (Prop 8), and drags the two angles at H into the perpendicular hollow. 70% → 83% hands-on. An `"away:X"` given to a `use` now also wins over a sub-proof's own side (`"up"`), so 1.10's triangle sits below EF, away from C.
 
@@ -130,7 +132,7 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 | 1.19 | ✓ (two pretend cases) | ✓ 1.5, 1.18 | ✓ | — |
 | 1.20 | ✓ BA produced to D, AD = AC, DC | ✓ 1.3, 1.5, 1.19 | ✓ | — |
 | 1.21 | ✓ BD produced to E on AC | ✓ 1.16, 1.20 | ✓ | — |
-| 1.22 | ✓ DF, FG, GH cut off a line from D, circles centre F through D and centre G through H. The given lines are called a, b, c (Euclid: A, B, C) | ✓ 1.3, 1.20 | Apex was K (Euclid); after H comes **J** | fixed |
+| 1.22 | ✓ three lengths cut off a line one after another, two circles. Rebuilt by request: given lines AB, CD, EF (90, 130, 170: unequal, any two longer than the third), working line GH, cut points J, K, M, apex N; each copy is carried and swung by hand | ✓ 1.3, 1.20 | ✓ (no I or L) | fixed |
 | 1.23 | ✓ D and E on the arms, DE, then a triangle on AB with sides CD, CE, DE. Euclid's triangle is AFG; the game makes its sides by copying (G, H), so its apex comes later | ✓ 1.8, 1.22 | Apex was K; after H comes **J** (also in 1.23's short versions and every `use 23`, now `{J:…}`) | fixed |
 | 1.24 | ✓ angle EDG = BAC at D, DG = DF, EG, FG | ✓ 1.3, 1.4, 1.5, 1.19, 1.23 | ✓ | — |
 
