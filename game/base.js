@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261202u";
+const BUILD="20261202v";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -150,6 +150,24 @@ const ITEMTIER={"potion-weak":"low","health-minor":"low","necklace-fire-weak":"l
  "potion-strong":"mid","potion-ghost":"mid","health-greater":"mid","necklace-fire-strong":"mid","necklace-poison-strong":"mid","necklace-heal-effective":"mid","iron-ax":"mid",
  "potion-strongest":"high","health-supreme":"high","necklace-fire-powerful":"high","necklace-poison-powerful":"high","necklace-heal-reckless":"high","starmetal-ax":"high","crown-elements":"high"};
 for(const it of ITEMS)if(ITEMTIER[it.id])it.tier=ITEMTIER[it.id];
+/* items.csv (2 Dec 2026) is the source for every item: name, kind, description, attributes, where it is found, prices.
+   The list above is only the fallback (opened from a file, or offline before the first download). The table is read
+   after the page loads: rows of the kinds in ITEMS replace or add to ITEMS; other rows (food, flowers, weapons, fuel,
+   the chest) are kept in ITEMCSV and laid over what the code makes for them (itemById). See tools/make-items.py. */
+const ITEMCSV={};
+function csvRows(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.length>1||row[0])out.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
+function applyItemsCSV(t){const R=csvRows(t);if(R.length<2)return;const H=R[0].map(h=>h.trim().toLowerCase()),col=k=>H.indexOf(k),num=v=>v===""||v==null?undefined:isNaN(+v)?v:+v;
+ const KEEP=new Set(ITEMS.map(i=>i.kind));
+ for(const r of R.slice(1)){const g=k=>{const j=col(k);return j<0?"":(r[j]||"").trim()};const id=g("id");if(!id)continue;
+  const o={id,name:g("name"),kind:g("kind"),desc:g("description"),price:num(g("buy price"))||0};const sp=num(g("sale price"));if(sp!=null)o.sell=sp;
+  for(const kv of g("attributes").split(";")){const m=kv.split("=");if(m.length===2&&m[0].trim())o[m[0].trim()]=num(m[1].trim())}
+  if(g("ingredient")==="yes")o.ingredient=1;const lv=g("levels").toLowerCase(),tr=/^(low|mid|high)\b/.exec(lv);
+  const rm=g("rooms");if(typeof ITEMROOMS!=="undefined"){if(rm){ITEMROOMS[id]={};for(const kv of rm.split(";")){const m=kv.split("=");if(m.length===2)ITEMROOMS[id][m[0].trim()]=+m[1]}}else delete ITEMROOMS[id]}
+  if(KEEP.has(o.kind)){if(tr)o.tier=tr[1];const k=ITEMS.findIndex(x=>x.id===id);if(k>=0)ITEMS[k]=o;else ITEMS.push(o)}
+  else{delete o.id;if(!o.name)delete o.name;if(!o.desc)delete o.desc;if(o.kind==="weapon"){delete o.price;delete o.sell;delete o.dmg;delete o.reach;delete o.dur}ITEMCSV[id]=o}}}
+const sellOf=it=>it&&it.sell!=null?it.sell:Math.floor(((it&&it.price)||0)/2);
+if(location.protocol!=="file:")fetch("items.csv?v="+BUILD).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const go=()=>{try{applyItemsCSV(t)}catch(e){console.warn("items.csv",e)}};document.readyState==="complete"?go():addEventListener("load",go)}).catch(()=>{});
+
 const tierOK=(it,n)=>{if(!it||!it.tier)return true;const[a,b]=TIERS[it.tier];return n>=a&&n<=b};
 /* coins in a chest: 1–20, weighted by the proposition number n (1–48). n=1 gives mostly 1–2; n=47 mostly 18–20. */
 function coinRoll(n,r=Math.random){const m=1+19*(clamp(n,1,48)-1)/47,sd=1.6,w=[];let tot=0;for(let k=1;k<=20;k++){const x=Math.exp(-((k-m)**2)/(2*sd*sd));w.push(x);tot+=x}let u=r()*tot;for(let k=1;k<=20;k++){u-=w[k-1];if(u<=0)return k}return 20}

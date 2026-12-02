@@ -40,6 +40,8 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 | `game.html`, `game/*.js` | The game, split into ten files that load in order |
 | `world.js` | The fixed plan of the house (made by `tools/make-world.py`) |
 | `win-messages.csv`, `tools-index.csv` | Step counts and tools per proof (made by `tools/make-win-messages.py`) |
+| `items.csv` | Every item: the game reads it at start (`tools/make-items.py` explains the columns) |
+| `minds.csv` | The mathematicians for the statues |
 | `prompts.csv` | Every prompt, where it appears and any rule it breaks (made by `tools/check-prompts.py`) |
 
 ## Road Map
@@ -53,7 +55,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] 1.43: letters in alphabetical order (the alphabet rule; K is placed first now). Decided 2 Dec: yes.
 
 ### Game
-- [ ] Items table (`items.csv`): name, image, description, attributes, levels, consumable, sales price, ingredient, plus kind and buy price.
 - [ ] Statues rework: 10 fragments rebuild a statue; broken and finished art; one statue per mathematician; from room 3, more common later.
 - [ ] Test every lock on a simulated Android phone (Chrome's phone emulation with touch; a full Android emulator needs hardware this workspace lacks) after the December performance work.
 - [ ] If the lock plates are still slow on phones, draw the proof figure into the game's canvas instead of an SVG layer over it.
@@ -62,6 +63,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: items table (`items.csv`), read by the game.** 132 items, one row each: id, name, image (`icons/items/<id>.png`, 132 pictures), kind, description, attributes (`key=value; …`), levels, rooms, consumable, ingredient, buy price, sale price. The game loads it at start and uses it over the list in the code (kept as the fallback); the offline copy includes it. Weapon damage and wear stay in `engine.js`. `tools/make-items.py` redraws the pictures (and, with `--table`, rebuilds the table from the code).
 - **2 Dec: mathematicians table (`minds.csv`).** 30 people considered; 16 complete (a portrait or photograph from life, a sourced quote, a 3–4 sentence bio, dates), one for each statue room: 1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, in order of birth. The other 14 are reserves, each with the reason it was left out (Euclid, Archimedes, Eratosthenes, Hypatia and Sophie Germain have no portrait from life). A "look" column records each person's features for the finished statue.
 - **2 Dec: phone speed confirmed.** No longer slow on the iPhone, so the "if it is still slow" timeline task is closed. Road Map gets a Human Needed section; Android testing is simulated.
 - **2 Dec: Fitzpatrick check, batch 4 (1.37–1.48): all 48 checked.** Table in NOTES.md. 1.15: B is given and you pull AE on to it. 1.30: letters G, H, J in the order they are made. Left for later: 1.26's second case, 1.43's letters.
