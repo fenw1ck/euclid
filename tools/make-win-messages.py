@@ -46,6 +46,8 @@ COUNT = """async ([id,c])=>{CASE[id]=c;load(id);const kind=P.kind,ops=[];
 def classify(ops):
     user, taps = 0, []
     for o in ops:
+        if o["t"] == "pivot":
+            continue  # turns with the stretch before it: part of that move
         if o["t"] == "hollow":
             user += o["n"]  # one drag per gem
         elif o["t"] == "stretch":
