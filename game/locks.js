@@ -241,7 +241,7 @@ function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),w=P*EMB_W(),h=w*42
 function showEmbed(id){hideEmbed();const box=document.createElement("div");box.className="plate fixed";document.body.appendChild(box);EMB={id,box,fig:null};placeEmbed();capE.textContent="";capE.style.display="none";
  needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m)});box.classList.toggle("lite",!!S.lite)}},()=>toast("The lock could not load. Check your connection and try again."))}
 function hideEmbed(){if(EMB){if(EMB.fig)EMB.fig.destroy();EMB.box.remove()}EMB=null;capE.style.display="none"}
-function plateEvent(id,m){if(!EMB||EMB.id!==id)return;
+function plateEvent(id,m){if(!EMB||EMB.id!==id)return;if(m.step){if(!EMB.won)buzz(false);return}
 if(m.won){if(EMB.won)return;EMB.won=1;const first=!solved(id);if(first){S.solved.push(id);save()}sfxChime(true);setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1400);return}
 const t=(m.say||"").trim()||(m.prg||"").trim();if(capE.textContent!==t)capE.textContent=t;const dp=t?"block":"none";if(capE.style.display!==dp)capE.style.display=dp}
 function openLock(id){if(!lockGate(id))return;if(homeLock(id)){lockId=id;lockFrom=scene;LKF=null;fadeTo("lock",700,()=>showEmbed(id));return}lockId=id;lockFrom=scene;if(id===4)LK4=mkLock4();else if(FIGS[id])LKF=mkFig(id);else LK=mkLock();fadeTo("lock",700)}

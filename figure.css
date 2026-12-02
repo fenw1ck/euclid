@@ -1,6 +1,6 @@
 /* figure.css: how a proof figure looks, shared by index.html and the game's lock plates (figure.js).
    Every rule sits under .efig, the class of the element that holds a figure. */
-.efig svg#s{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.efig svg#s{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
 .efig .seg.pretseg{stroke-dasharray:9 6}
 .efig .pt.pret{fill:var(--card)!important;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:3 2.5}
 .efig .arc{fill:none;stroke:var(--mute);stroke-width:2;opacity:.8}
@@ -65,3 +65,7 @@
 .efig.lite svg.hint,.efig.lite .hpu i{animation:none!important}
 .efig.lite .hpu i{transform:translate(-50%,-50%) scale(.55);opacity:.95}
 .efig.lite .fx i{display:none}
+
+/* phones (1 Dec 2026): no double-tap zoom on the buttons, no grey flash on a tap, no text picked up by a long press on the figure */
+.efig button,.efig a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.efig #stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
