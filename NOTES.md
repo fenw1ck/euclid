@@ -160,6 +160,8 @@ the next move; on a game lock it is the plate caption. A **correction** (`say("�
 - The interactive part needs no maths and no English.
 - The written Logic section is for readers with strong maths.
 
+- **Templates** (1 Dec 2026): a correction built from a template (``say(`…${d.op.c}…`)``) must first ask `unlab()` of every point it names and say a plain line when one has no letter (as `carry`'s does). `tools/check-prompts.py` lists every template in `TEMPLATES` with the move type and points it names, checks each proposition for nameless points, and stops on a template it doesn't know.
+
 ## Home page thumbnails
 
 - Each proposition on the home page shows its finished figure. They live in `thumbs.js` (`window.THUMBS[id] = {vb, h}`: the SVG viewBox and inner markup), loaded before the main script.

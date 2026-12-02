@@ -751,13 +751,13 @@ if(d.mode==="am"){W.amg.V=[d.V0[0]+p[0]-d.start[0],d.V0[1]+p[1]-d.start[1]];cons
 if(d.mode==="push"){const t=pushT(d,p);pushAt(d,t);if(t>.97){W.drag=null;finish(d.op);say("");update();check();return}draw();return}
 if(d.mode==="lay"){d.off=[p[0]-d.start[0],p[1]-d.start[1]];W.ghost=layImg(d.op,d.off,0);if(HL.dgk==="lay"&&!_pq){dragPaint();return}}else if(d.mode==="wrong"){d.s=wrongS(d.op,p);wrongAt(d.op,d.s)}else if(d.mode==="line"){d.cur=p;W.pts.cur=p;const was=d.reached;if(!d.reached){const q=near(p,d.p);if(q&&sk(q,d.p)===sk(d.op.a,d.op.b))d.reached=true}if(was===d.reached&&HL.dgk==="line"&&!_pq){dragPaint();return}}else if(d.mode==="ext")d.cur=p;
 else if(d.mode==="rot"){const op=d.op,c=W.pts[op.c],th=nrm(angOf(c,p)-d.a0),thT=nrm(angOf(c,W.pts[op.e])-angOf(c,W.pts[op.b]));d.th=th;d.img=[rotP(W.pts[op.a],c,th),rotP(W.pts[op.b],c,th)];
-if(Math.abs(nrm(th-thT))<.07){finish(op);const nx=pending(o=>o.t==="rot"&&W.pinkSegs.has(sk(o.a,o.b)))[0];if(nx){W.drag={mode:"rot",op:nx,a0:angOf(W.pts[nx.c],p),cur:p};say(`Keep going: now it swings round ${nx.c}.`)}else{W.drag=null;say("Matched!");update();check();return}}}
+if(Math.abs(nrm(th-thT))<.07){finish(op);const nx=pending(o=>o.t==="rot"&&W.pinkSegs.has(sk(o.a,o.b)))[0];if(nx){W.drag={mode:"rot",op:nx,a0:angOf(W.pts[nx.c],p),cur:p};say(unlab(nx.c)?"Keep going: now it swings round the next point.":`Keep going: now it swings round ${nx.c}.`)}else{W.drag=null;say("Matched!");update();check();return}}}
 else{const o=W.pts[d.c],a=angOf(o,p);const dl=nrm(a-d.prev);const n=Math.ceil(Math.abs(dl)*180/Math.PI);for(let i=0;i<=n;i++){const t=d.prev+dl*(n?i/n:0);d.o.cov[Math.floor(((t*180/Math.PI)%360+360)%360)]=1}d.prev=a;d.cur=[o[0]+d.o.r*Math.cos(a),o[1]+d.o.r*Math.sin(a)];W.pts.cur=d.cur;resolve()}
 draw()});
 svg.addEventListener("pointerup",e=>{if(W.pan){W.pan=null;return}const d=W.drag;if(!d)return;if(d.mode==="sm"){if(!d.ok){smCalc(d,0);smEnd(d,!!(d.piv&&d.near))}return}if(d.mode==="pm"){pmUp(xy(e));return}
 if(d.mode==="lift"){W.drag=null;if(Math.hypot(...d.off)>45*W.vb[2]/640){liftAnim(d.op,d.off);return}W.liftG=null;say("Pull the triangle right out of the figure.");draw();return}
 if(d.mode==="e3"){W.drag=null;say("Swing it all the way round its circle, to the flashing point where the circles cross.");draw();return}
-if(d.mode==="dr"){W.drag=null;W.drp=null;say(`Drop the line from ${d.op.c} straight down, through ${d.op.a}${d.op.b} and past it.`);draw();return}
+if(d.mode==="dr"){W.drag=null;W.drp=null;say([d.op.c,d.op.a,d.op.b].some(unlab)?"Drop the line straight down, through the line and past it.":`Drop the line from ${d.op.c} straight down, through ${d.op.a}${d.op.b} and past it.`);draw();return}
 if(d.mode==="ca"){W.drag=null;say([d.op.a,d.op.b].some(unlab)?"Carry it all the way, onto the glowing point.":`Carry it so ${d.op.b} lands on ${d.op.a}.`);draw();return}
 if(d.mode==="ac"){W.drag=null;const g=W.gemDrag,T=W.pts[d.op.to];if(dist(g.V,T)<50*W.vb[2]/640*FING||dist(xy(e),T)<40*W.vb[2]/640*FING){acDone(d.op,g);return}say(`Drop the angle on ${d.op.to}.`);gemFly(g,d.g.V);return}
 if(d.mode==="pc"){W.drag=null;const o0=W.pc.o.slice(),to=d.op.dir==="in"?(d.op.off||[0,120]):[0,0];(async()=>{for(let i=1;i<=6;i++){W.pc.o=lerp(o0,to,i/6);draw();await sleep(FAST?0:20)}say(d.op.dir==="in"?"Drop it right into its place.":"Pull it right out of the figure.");draw()})();return}
@@ -775,7 +775,7 @@ if(d.mode==="raise"){W.drag=null;raiseAt(d.op,0);say("Swing E all the way up to 
 if(d.mode==="flip"){W.drag=null;(async()=>{if(d.t>.55){W.busy=true;for(let t=d.t;t<=1;t+=.1){W.flip=flipImg(d.src,d.op,Math.min(1,t));draw();await sleep(20)}W.busy=false;finish(d.op);say("They fit exactly.")}else{W.flip=null;say("Drag it all the way over onto the other point.")}update();check()})();return}
 if(d.mode==="am"){W.drag=null;(async()=>{if(dist(W.amg.V,W.pts[d.tgt[0]])<55*W.vb[2]/640*FING){W.busy=true;await amSnap(d);W.busy=false;finish(d.op);fx("Equal angles");say("")}else{W.amg=null;say("Drop the shaded angle on the matching angle.")}update();check()})();return}
 if(d.mode==="push"){W.drag=null;(async()=>{W.busy=true;const t0=pushT(d,xy(e));for(let i=8;i>=0;i--){pushAt(d,t0*i/8);draw();await sleep(20)}W.wedges=null;W.busy=false;say("Push it all the way round onto CA.");update()})();return}W.drag=null;delete W.pts.cur;const p=xy(e),sc=W.vb[2]/640*FING;
-if(d.mode==="lay"){const a=W.pts[d.op.tri[0]],c=W.pts[d.op.to[0]];if(dist([a[0]+d.off[0],a[1]+d.off[1]],c)<45*sc){layAnim(d.op,d.off);return}W.ghost=null;say(`Drag the triangle so ${d.op.tri[0]} lands on ${d.op.to[0]}.`)}
+if(d.mode==="lay"){const a=W.pts[d.op.tri[0]],c=W.pts[d.op.to[0]];if(dist([a[0]+d.off[0],a[1]+d.off[1]],c)<45*sc){layAnim(d.op,d.off);return}W.ghost=null;say([d.op.tri[0],d.op.to[0]].some(unlab)?"Drag the triangle onto the glowing spot.":`Drag the triangle so ${d.op.tri[0]} lands on ${d.op.to[0]}.`)}
 else if(d.mode==="wrong"){if(d.s>=d.op.need){finish(d.op);say("")}else{wrongAt(d.op,0);say("Drag it further, all the way past the arrow.")}}
 else if(d.mode==="comp"){resolve();if(d.op){if(W.done.has(d.op.i))say("Circle done.");else say("Keep sweeping until the arc crosses the line or circle it needs.")}
 else{const q=near(p,d.p),pv=q&&pending(x=>x.t==="line"&&x.pv&&sk(x.a,x.b)===sk(d.c,q))[0];if(pv&&Math.abs(dist(W.pts[d.c],W.pts[q])-d.o.r)<10*sc){finish(pv);say("Good: the line slid along the circle and stayed.")}else say("Slide the line until it lands on one of the two crossing points.")}}
@@ -871,7 +871,7 @@ if(b.id==="reset"){W.stop=true;return load(P.id)}});
 const EMBED=opt.lock||0,toGame=m=>{if(EMBED&&opt.onEvent&&!dead)opt.onEvent(m)};
 if(EMBED){let last="";const mo=new MutationObserver(()=>{const m={say:$("msg").textContent,prg:W&&W.won?"":$("prg").textContent},k=m.say+"\n"+m.prg;if(k!==last){last=k;toGame(m)}}),o={childList:true,characterData:true,subtree:true};mo.observe($("msg"),o);mo.observe($("prg"),o)}
 if(!opt.noBoot)go(EMBED||"home");
-return{go,load,solveAll,runOps,fit,draw,auto,sk,check,renderHome,svg,
+return{go,load,solveAll,runOps,fit,draw,auto,sk,check,renderHome,svg,unlab:id=>unlab(id),/* unlab: for tools/check-prompts.py */
  get W(){return W},get P(){return P},get OPS(){return OPS},get CASE(){return CASE},get route(){return route},get prog(){return prog},set prog(v){prog=v},
  step(){if(W&&!W.busy&&!W.won)runOps(null,true)},reset(){if(P)load(P.id)},solve(){if(W&&!W.busy)solveAll()},
  destroy(){dead=true;if(W)W.stop=true;root.innerHTML=""}}
