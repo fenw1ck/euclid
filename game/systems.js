@@ -24,7 +24,7 @@ function faint(){const r=EN.health.faint(S);save();HOLD=null;BDRAG=null;bagClose
 /* --- the HUD: clock, health bar, fuel, wielded weapon --- */
 /* hudUpdate runs every frame: it only writes to the page when a value really changed (each write makes the browser re-check its layout) */
 const HUDV={};function hudSet(id,k,v){const c=id+"."+k;if(HUDV[c]===v)return;HUDV[c]=v;const e=document.getElementById(id);if(k==="text")e.textContent=v;else e.style[k]=v}
-function hudUpdate(){if(!document.getElementById("shud"))return;const on=!scholar()&&(scene==="doors"||scene==="hall"||scene==="green"||scene==="lock");hudSet("shud","display",on?"":"none");if(!on)return;
+function hudUpdate(){if(!document.getElementById("shud"))return;const on=!scholar()&&(scene==="doors"||scene==="hall"||scene==="green"||scene==="lock");hudSet("shud","display",on?"":"none");if(HUDV.shudon!==on){HUDV.shudon=on;document.body.classList.toggle("shudon",on)}if(!on)return;
  const hp=EN.health.hp(S),w=S.wield&&itemById(S.wield.id);hudSet("hclock","text",(EN.clock.isNight(S.time)?"☾ ":"☀ ")+EN.clock.fmt(S.time));
  hudSet("hhp","width",hp+"%");hudSet("hhp","background",hp<25?"#e0402a":hp<50?"#e0a030":"#5ab04a");hudSet("hhpt","text",String(Math.ceil(hp)));
  hudSet("hfuel","text",`🪵 ${S.wood||0} · kindling ${S.kindling||0}`);hudSet("hwep","text",w?`${w.name} (${S.wield.left}/${w.dur})`:"Fists")}

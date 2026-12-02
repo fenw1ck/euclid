@@ -395,7 +395,11 @@ Built (24 Nov 2026): greenhouse rooms and gardens.
 - **Treasure.** Every garden hides one chest (coins from `coinRoll`) or one item. It can be taken once and is remembered in the save.
 
 ## 8. Phones (1 Dec 2026)
-- **Touch in rooms:** a finger that moves is looking around (sideways turns, all the way round a wall at a time, through `lookFeed`; up and down tilts), a finger that lifts where it landed is a tap (walk there, or open what is there). Taps in rooms act when the finger lifts (`TL`, `canvasDown` in `game/ui.js`).
+- **Touch in rooms:** a tap walks to the spot or opens what is there (it acts when the finger lifts); a finger held still for 220 ms walks you forward, steered by where it rests (`touchSteer`: right of the middle turns right; `hallMove` reads `TL.walk`); a finger that moves first is looking around (sideways turns, all the way round a wall at a time, through `lookFeed`; up and down tilts). Code: `TL`, `canvasDown` in `game/ui.js`.
+- **Look by moving the phone** (`S.tilt`, `TILT`, `onTilt`): off by default; deviceorientation alpha turns the view, beta (gamma in landscape) tilts it; on iPhone `DeviceOrientationEvent.requestPermission` is asked from a tap (`tiltAsk`).
+- **Through the lock:** a first solve takes you into the room beyond (`throughLock`, `enterHall(id,via)`); the front doors open first, then you walk in.
+- **Top-row buttons:** ⏱ Speed and ◇ Simple (`syncToggles`); the lock timer and speed meter sit under the row (`--hudb`).
+- **Scrolling on a phone:** panels allow vertical pans (`touch-action:pan-y`); only the game canvas `#c` refuses gestures. Bag items lift after a 230 ms hold (`HOLD_MS`, `bagDrag`).
 - **Simple mode** (`S.lite`, Settings → Phone): no glow (`glow()` draws nothing), no gold shine or finger trail on locks 1 and 4, still hints and no fireworks on a proof plate (class `lite`). `slowWatch` turns it on once by itself when most frames take longer than 1/20 s for three seconds while something moves (`S.liteAuto`).
 - **Speed meter** (`PERF`, Settings → Phone or `?perf=1`): frames a second, slowest frame, longest touch delay over two seconds.
 - **Memory rules:** README rule 9, code in `game/draw.js` (`nextTo`, `rKeep`, `rPrefetch`); a lock's plate is one picture per lock (`PLATEC`, `plateImg`).

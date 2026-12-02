@@ -6,10 +6,13 @@
 <title>Elemental Geometry: The Game</title>
 <style>
 html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:none;color:#f3e6c4;font-family:Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none}
-canvas{display:block;width:100vw;height:100vh;touch-action:none}
-#ltimer{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 44px);transform:translateX(-50%);width:min(300px,72vw);height:22px;z-index:5;background:rgba(0,0,0,.45);border-radius:6px;overflow:hidden;pointer-events:none}#ltimer i{position:absolute;inset:2px;background:#e0b040;border-radius:4px;transform-origin:left center;will-change:transform}#ltimer i[data-low="1"]{background:#e0402a}#ltimer span{position:relative;display:block;text-align:center;font:13px/22px Georgia,serif;color:#fff;text-shadow:0 1px 2px #000}
-#perf{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 8px;font:12px/1.4 ui-monospace,Menlo,monospace;pointer-events:none;display:none;white-space:nowrap}
-#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;display:flex;gap:6px;z-index:5}
+#c{display:block;width:100vw;height:100vh;touch-action:none}canvas{display:block}
+/* menus and cards scroll with a finger (1 Dec 2026): the page itself blocks touch gestures so the game gets them,
+   so every panel that can be taller than a phone allows vertical scrolling inside it */
+#bag,#solved,#settings,#cook,#keys,#plaque{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#ltimer{position:fixed;left:50%;top:calc(var(--hudb,54px) + 6px);transform:translateX(-50%);width:min(300px,72vw);height:22px;z-index:5;background:rgba(0,0,0,.45);border-radius:6px;overflow:hidden;pointer-events:none}#ltimer i{position:absolute;inset:2px;background:#e0b040;border-radius:4px;transform-origin:left center;will-change:transform}#ltimer i[data-low="1"]{background:#e0402a}#ltimer span{position:relative;display:block;text-align:center;font:13px/22px Georgia,serif;color:#fff;text-shadow:0 1px 2px #000}
+#perf{position:fixed;left:50%;top:calc(var(--hudb,54px) + 32px);transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 8px;font:12px/1.4 ui-monospace,Menlo,monospace;pointer-events:none;display:none;white-space:nowrap}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:5;max-width:calc(100vw - 20px)}body.shudon #hud{max-width:calc(100vw - 130px)}@media (max-width:520px){#hud{gap:4px}#hud .btn{padding:6px 7px;font-size:13px}}#hud .tog.on{background:rgba(227,176,75,.85);color:#1d140a}
 .btn{background:rgba(20,16,10,.55);border:1px solid rgba(230,190,110,.45);color:#f3e6c4;border-radius:10px;padding:7px 11px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;line-height:1.2}
 #music{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:6px;background:rgba(20,16,10,.62);border:1px solid rgba(230,190,110,.4);border-radius:12px;padding:5px 7px;font:13px system-ui,sans-serif}
 #music .btn{padding:5px 8px}
@@ -24,11 +27,11 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 #bag .bgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}@media(max-width:520px){#bag .bgrid{grid-template-columns:repeat(4,1fr)}}
 #bag .bslot{aspect-ratio:1;border-radius:10px;border:1px solid #6a5434;background:radial-gradient(#2a1f14,#17110b);box-shadow:inset 0 3px 8px rgba(0,0,0,.7);padding:2px;cursor:pointer}#bag .bslot.sel{border-color:#ffd27a;box-shadow:0 0 0 2px #ffd27a inset}#bag .bslot canvas{width:100%;height:100%}#bag .bslot:disabled{cursor:default}
 #bag .ward{display:grid;grid-template-columns:repeat(3,72px);grid-template-areas:". hat ." "sword necklace shield" "cape shirt gloves" ". pants rings" ". boots .";gap:6px;justify-content:center;margin:0 0 10px;padding:10px;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#5a4630,#2a1f14);box-shadow:inset 0 2px 10px rgba(0,0,0,.6)}
-#bag .whol{position:relative;width:72px;height:72px;border-radius:40% 40% 46% 46%;border:1px solid #2a1f14;background:radial-gradient(circle at 50% 60%,#1c140c,#3a2c1c 70%);box-shadow:inset 0 6px 12px rgba(0,0,0,.85),inset 0 -2px 3px rgba(255,220,150,.18),0 1px 0 rgba(255,220,150,.15);padding:0;cursor:pointer;touch-action:none}
+#bag .whol{position:relative;width:72px;height:72px;border-radius:40% 40% 46% 46%;border:1px solid #2a1f14;background:radial-gradient(circle at 50% 60%,#1c140c,#3a2c1c 70%);box-shadow:inset 0 6px 12px rgba(0,0,0,.85),inset 0 -2px 3px rgba(255,220,150,.18),0 1px 0 rgba(255,220,150,.15);padding:0;cursor:pointer;touch-action:pan-y}
 #bag .whol i{position:absolute;left:0;right:0;bottom:3px;font:11px system-ui;color:#a8916a;font-style:normal;pointer-events:none}#bag .whol.on i{display:none}#bag .whol canvas{width:100%;height:100%;pointer-events:none}
 #bag .whol.on{box-shadow:inset 0 6px 12px rgba(0,0,0,.85),0 0 0 2px #c9a55a}#bag .whol.fit{box-shadow:inset 0 6px 12px rgba(0,0,0,.85),0 0 12px 3px #ffd27a}
 #bag .w-hat{grid-area:hat}#bag .w-sword{grid-area:sword}#bag .w-shield{grid-area:shield}.w-necklace{grid-area:necklace}#bag .w-cape{grid-area:cape}#bag .w-shirt{grid-area:shirt}#bag .w-gloves{grid-area:gloves}#bag .w-rings{grid-area:rings}#bag .w-pants{grid-area:pants}#bag .w-boots{grid-area:boots}
-#bag .bslot{position:relative;touch-action:none}#bag .bslot em{position:absolute;right:4px;bottom:2px;font:600 12px system-ui;color:#ffd27a;font-style:normal}.bghost{position:fixed;width:72px;height:72px;z-index:20;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+#bag .bslot{position:relative;touch-action:pan-y}#bag .lift{transform:scale(1.08);box-shadow:0 0 0 2px #e3b04b}#bag .bslot em{position:absolute;right:4px;bottom:2px;font:600 12px system-ui;color:#ffd27a;font-style:normal}.bghost{position:fixed;width:72px;height:72px;z-index:20;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
 #cook,#keys{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(680px,94vw);max-height:90vh;overflow:auto;background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;color:#f3e6c4;font:15px/1.45 Georgia,serif}
 #cook .bh,#keys .bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#cook .bh b,#keys .bh b{font-size:20px}#cook .bh span{flex:1;color:#d9c49a}#cook canvas{width:100%;height:auto;display:block}#cook .bn{color:#cdb88e}
 #cook .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}#cook .crec{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:10px;border:1px solid #6a5434;background:radial-gradient(#2a1f14,#17110b);color:#f3e6c4;font:14px Georgia;cursor:pointer}#cook .crec.sel{border-color:#ffd27a;box-shadow:0 0 0 2px #ffd27a inset}#cook .crec canvas{width:72px;height:72px}#cook .crec small{color:#cdb88e}#cook .bbtn{display:flex;gap:8px;margin-top:10px}
@@ -50,7 +53,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><a class="btn" href="index.html" title="Back to Elemental Geometry">‹ Site</a><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="replay" title="Watch the opening again">↺ Intro</button><button class="btn" id="mapb" style="display:none" title="Map of the halls">Map</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button></div>
+<div id="hud"><a class="btn" href="index.html" title="Back to Elemental Geometry">‹ Site</a><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="replay" title="Watch the opening again">↺ Intro</button><button class="btn" id="mapb" style="display:none" title="Map of the halls">Map</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button><button class="btn tog" id="speedb" title="Show or hide the speed meter">⏱ Speed</button><button class="btn tog" id="liteb" title="Simple mode: no glow, smoother on older phones">◇ Simple</button></div>
 <div id="menu" style="display:none"><button class="btn big" id="cont">Continue</button><button class="btn big mode" id="newsch">New game: Scholar<small>just the locks, and the rooms between them</small></button><button class="btn big mode" id="newdc">New game: Dungeon Crawler<small>vines, traps, creatures, cooking and the Euler walk</small></button></div>
 <div id="music"><button class="btn" id="mute" title="Music on or off" aria-label="Music on or off">♪</button><select id="track" aria-label="Song"></select><button class="btn" id="nexttr" title="Next song" aria-label="Next song">⏭</button><input id="vol" type="range" min="0" max="1" step="0.01" aria-label="Music volume"></div>
 <button class="btn" id="toolb" style="display:none" aria-label="Your ax"><canvas width="88" height="88"></canvas></button>
@@ -61,32 +64,32 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" data-t="settings" role="tab">Settings</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261201d"></script>
-<script src="thumbs.js?v=20261201d"></script>
-<script src="plants.js?v=20261201d"></script>
-<script src="world.js?v=20261201d"></script>
-<script src="core.js?v=20261201d"></script>
-<script src="tools.js?v=20261201d"></script>
-<script src="vines.js?v=20261201d"></script>
-<script src="garden.js?v=20261201d"></script>
-<script src="furniture.js?v=20261201d"></script>
-<script src="floors.js?v=20261201d"></script>
-<script src="bedroom.js?v=20261201d"></script>
-<script src="containers.js?v=20261201d"></script>
-<script src="items.js?v=20261201d"></script>
-<script src="creatures.js?v=20261201d"></script>
-<script src="kitchen.js?v=20261201d"></script>
-<script src="traps.js?v=20261201d"></script>
-<script src="engine.js?v=20261201d"></script>
-<script src="game/base.js?v=20261201d"></script>
-<script src="game/audio.js?v=20261201d"></script>
-<script src="game/draw.js?v=20261201d"></script>
-<script src="game/intro.js?v=20261201d"></script>
-<script src="game/locks.js?v=20261201d"></script>
-<script src="game/halls.js?v=20261201d"></script>
-<script src="game/map.js?v=20261201d"></script>
-<script src="game/rooms.js?v=20261201d"></script>
-<script src="game/systems.js?v=20261201d"></script>
-<script src="game/ui.js?v=20261201d"></script>
+<script src="proofs.js?v=20261201e"></script>
+<script src="thumbs.js?v=20261201e"></script>
+<script src="plants.js?v=20261201e"></script>
+<script src="world.js?v=20261201e"></script>
+<script src="core.js?v=20261201e"></script>
+<script src="tools.js?v=20261201e"></script>
+<script src="vines.js?v=20261201e"></script>
+<script src="garden.js?v=20261201e"></script>
+<script src="furniture.js?v=20261201e"></script>
+<script src="floors.js?v=20261201e"></script>
+<script src="bedroom.js?v=20261201e"></script>
+<script src="containers.js?v=20261201e"></script>
+<script src="items.js?v=20261201e"></script>
+<script src="creatures.js?v=20261201e"></script>
+<script src="kitchen.js?v=20261201e"></script>
+<script src="traps.js?v=20261201e"></script>
+<script src="engine.js?v=20261201e"></script>
+<script src="game/base.js?v=20261201e"></script>
+<script src="game/audio.js?v=20261201e"></script>
+<script src="game/draw.js?v=20261201e"></script>
+<script src="game/intro.js?v=20261201e"></script>
+<script src="game/locks.js?v=20261201e"></script>
+<script src="game/halls.js?v=20261201e"></script>
+<script src="game/map.js?v=20261201e"></script>
+<script src="game/rooms.js?v=20261201e"></script>
+<script src="game/systems.js?v=20261201e"></script>
+<script src="game/ui.js?v=20261201e"></script>
 </body>
 </html>
