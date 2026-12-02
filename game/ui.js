@@ -13,12 +13,12 @@ let REBIND=null;
 /* ---------- the menu (27 Nov 2026): one window with four tabs, Inventory, Map, Solved Puzzles and Settings ----------
    Bag (or I) opens it on the Inventory, M on the Map, ⚙ → Settings on Settings (in Scholar mode the Bag button reads Map and there is no Inventory tab); Esc or ✕ closes it. The game clock stops while it is open. */
 let MENU=null;
-function syncTabs(){const tb=document.getElementById("tabs"),tabs=!!MENU&&MENU!=="settings";tb.querySelector('[data-t="inv"]').style.display=scholar()?"none":"";tb.style.display=tabs?"flex":"none";document.getElementById("hud").style.visibility=MENU?"hidden":"";tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===MENU))}
+function syncTabs(){const tb=document.getElementById("tabs"),tabs=!!MENU&&MENU!=="settings";tb.querySelector('[data-t="inv"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="clothes"]').style.display=scholar()?"none":"";tb.style.display=tabs?"flex":"none";document.getElementById("hud").style.visibility=MENU?"hidden":"";tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===MENU))}
 function hideDlgs(){if(SVFIG){SVFIG.destroy();SVFIG=null}const sv=document.getElementById("solved"),st=document.getElementById("settings");sv.style.display="none";sv.innerHTML="";st.style.display="none";musicHome();
  const b=document.getElementById("bag");if(b.style.display==="block"){const tp=document.getElementById("stip");if(tp)tp.style.display="none";b.style.display="none";BAGSEL=-1;SHOP=false}}
 function menuOpen(t){audioInit();if(scene==="intro"||(t!=="settings"&&(scene==="title"||scene==="lock"||scene==="green")))return;if(COOK)cookClose();hideDlgs();MENU=t;syncTabs();
  if(t==="map"){if(scene!=="map"){REVEAL=false;mapPrev=scene;fadeTo("map",400)}return}
- const open=()=>{if(MENU!==t)return;if(t==="inv")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
+ const open=()=>{if(MENU!==t)return;if(t==="inv"||t==="clothes")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
  if(scene==="map"&&!fade){fadeTo(mapPrev,300,open)}else open()}
 function menuClose(){if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"&&!fade){REVEAL=false;fadeTo(mapPrev,400)}}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="tabx")return menuClose();if(b.dataset.t&&b.dataset.t!==MENU)menuOpen(b.dataset.t)});
