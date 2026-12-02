@@ -342,8 +342,10 @@ function setHTML(el,k,v){if(HL.last[k]!==v){HL.last[k]=v;el.innerHTML=v}}
 function placeRings(){const v=W&&W.vb;if(!v)return;for(const[e,cx,cy]of HL.rings){e.style.left=((cx-v[0])/v[2]*100)+"%";e.style.top=((cy-v[1])/v[3]*100)+"%";e.style.width=(60/v[2]*100)+"%"}}
 function setRings(list){const k=JSON.stringify(list);if(HL.last.pu===k)return placeRings();HL.last.pu=k;HL.pd.textContent="";HL.rings=list.map(([cx,cy,col])=>{const e=document.createElement("i");if(col)e.style.setProperty("--pc",col);HL.pd.appendChild(e);return[e,cx,cy]});placeRings()}
 function syncVB(){const vb=svg.getAttribute("viewBox");for(const e of[HL.zn,HL.fl,HL.ar,HL.dg])if(e.getAttribute("viewBox")!==vb)e.setAttribute("viewBox",vb);placeRings()}
-let _pq=0;function paintNow(){if(_pq)cancelAnimationFrame(_pq);_pq=0;if(dead||!P||!W||P.kind==="read")return;const[h,g]=splitHints(P.kind==="slide"?drawSlide():figSvg());
- setHTML(svg,"fig",h);setHTML(HL.zn,"zn",g.zn);setHTML(HL.fl,"fl",g.fl);setHTML(HL.ar,"ar",g.ar);syncVB();setRings(g.pu);dragPaint()}
+let _pq=0;/* the ghost (2 Dec 2026, the game's Crown of the Elements): the finished figure, faint, under the working one (thumbs.js, model coordinates) */
+let GHOST=!!(opt&&opt.ghost);
+function paintNow(){if(_pq)cancelAnimationFrame(_pq);_pq=0;if(dead||!P||!W||P.kind==="read")return;const[h,g]=splitHints(P.kind==="slide"?drawSlide():figSvg());
+ const gt=GHOST&&window.THUMBS&&THUMBS[P.id]?`<g opacity=".2" pointer-events="none">${THUMBS[P.id].h}</g>`:"";setHTML(svg,"fig",gt+h);setHTML(HL.zn,"zn",g.zn);setHTML(HL.fl,"fl",g.fl);setHTML(HL.ar,"ar",g.ar);syncVB();setRings(g.pu);dragPaint()}
 function paintLater(){if(FAST||typeof requestAnimationFrame==="undefined")return paintNow();if(!_pq)_pq=requestAnimationFrame(paintNow)}
 function draw(){if(dead)return;paintLater();if(!EMBED)renderSteps();if(P.kind==="slide"){setTxt("prg",W.won?"Done! Tap the figure to start again.":P.pre&&!pmAll()?{AC:"Next: drag side AC onto DF (or DF onto AC)",AB:"Next: drag side DE onto AB (or AB onto DE)",A:"Next: drag the angle at A onto the angle at D"}[pmNext()]:W.sl.pivot?"Now swing the triangle round the glowing corner.":"Drag one triangle over the other.");return}progress()}
 function figSvg(){let h="";const hide=(W.hl&&W.hl.hide)||[],gp=greyPts(),sc=W.vb[2]/640,D=W.drag,pivoting=D&&D.mode==="comp"&&!D.op,TD=tidy();W._cp=colorPlan();
@@ -952,7 +954,7 @@ if(b.id==="reset"){W.stop=true;return load(P.id)}});
 const EMBED=opt.lock||0,toGame=m=>{if(EMBED&&opt.onEvent&&!dead)opt.onEvent(m)};
 if(EMBED){let last="";const mo=new MutationObserver(()=>{const m={say:$("msg").textContent,prg:W&&W.won?"":$("prg").textContent},k=m.say+"\n"+m.prg;if(k!==last){last=k;toGame(m)}}),o={childList:true,characterData:true,subtree:true};mo.observe($("msg"),o);mo.observe($("prg"),o)}
 if(!opt.noBoot)go(EMBED||"home");
-return{go,load,solveAll,runOps,fit,draw,auto,sk,check,renderHome,svg,unlab:id=>unlab(id),/* unlab: for tools/check-prompts.py */
+return{setGhost(v){GHOST=!!v;paintNow()},go,load,solveAll,runOps,fit,draw,auto,sk,check,renderHome,svg,unlab:id=>unlab(id),/* unlab: for tools/check-prompts.py */
  get W(){return W},get P(){return P},get OPS(){return OPS},get CASE(){return CASE},get route(){return route},get prog(){return prog},set prog(v){prog=v},
  step(){if(W&&!W.busy&&!W.won)runOps(null,true)},reset(){if(P)load(P.id)},solve(){if(W&&!W.busy)solveAll()},
  destroy(){dead=true;if(W)W.stop=true;root.innerHTML=""}}

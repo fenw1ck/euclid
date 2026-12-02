@@ -342,7 +342,7 @@ function bagClose(){if(MENU==="inv"||MENU==="clothes"){MENU=null;syncTabs()}cons
    into the hollow they fit, and back out to take them off; Wear / Take off buttons do the same. Worn clothes leave the bag. */
 /* (27 Nov 2026) two more hollows either side of the necklace: the sword (the weapon in your hand, S.wield) and the shield */
 const SLOTS=[["sword","Sword"],["hat","Hat"],["shield","Shield"],["necklace","Necklace"],["cape","Cape"],["shirt","Shirt"],["gloves","Gloves"],["rings","Rings"],["pants","Trousers"],["boots","Boots"]];
-const slotOf=it=>!it?null:it.kind==="weapon"?"sword":it.kind==="shield"?"shield":it.kind==="crown"?"hat":it.kind==="necklace"?"necklace":it.id==="ring"?"rings":["boots","cape","gloves","shirt","pants"].includes(it.kind)?it.kind:null;
+const slotOf=it=>!it?null:it.kind==="weapon"?"sword":it.kind==="shield"?"shield":it.kind==="crown"?"hat":it.kind==="necklace"?"necklace":["boots","cape","gloves","shirt","pants"].includes(it.kind)?it.kind:null;
 const wornId=k=>k==="sword"?(S.wield?weaponId(S.wield):null):S.worn[k];
 function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==="sword")return wieldItem(i);S.inv.splice(i,1);if(S.worn[sl])S.inv.push(S.worn[sl]);S.worn[sl]=id;wornMaxSync();save();sfxChime(false);BAGSEL=-1;bagIcon();renderBag();
  const sp=itemById(id).speed;if(sp)toast(`Walking speed ×${sp}`)}
@@ -412,6 +412,8 @@ function useItem(i){const id=S.inv[i],it=itemById(id);
   if(id==="tile"){const strip=t&&t.kind==="floor",pl=platesOf(n).length&&!platesOff(n),pa=g&&g.kind==="spikes"&&!st.done;if(!strip&&!pl&&!pa){toast("There are no spikes here to cover.");return}
    if(strip)S.arm[n]=0;if(pl){S.platesOff=S.platesOff||{};S.platesOff[n]=today()}if(pa){S.path[n]=Object.assign(S.path[n]||{walked:[],at:null},{done:true,safe:1})}S.inv.splice(i,1);save();bagIcon();bagClose();sfxClang();toast("You lay the tiles over the spikes. You can cross them safely today.");return}
   if(!(g&&g.kind==="fog"&&!st.done)){toast("There is no poison here to burn away.");return}S.path[n]=Object.assign(S.path[n]||{walked:[],at:null},{done:true,safe:1});S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast("The lamp flares green and burns the poison out of the room. The lamp is spent.");return}
+ /* Glass Hourglass and Signet Ring: readied from the bag, they work on the next lock you open (the bag stays shut inside a lock) */
+ if(id==="hourglass"||id==="ring"){S.ready=S.ready||{};if(S.ready[id]){toast(id==="ring"?"A ring is already turned: it will work the next lock you open.":"An hourglass is already turned for the next lock.");return}S.ready[id]=1;S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast(id==="ring"?"You turn the Signet Ring on your finger. The next lock you open will work itself.":"You turn the Glass Hourglass. The next lock you open gives you double the time.");return}
  if(id==="amphora"){dropItem(i);toast("You set the amphora down. It will take this room's flames.");return}
  toast("Nothing to use it on here.")}
 /* weed killer: Pour from the bag, then tap. On a door's vines it withers a share of them at once (weak 0.4, strong 0.7,
