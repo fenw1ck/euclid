@@ -141,7 +141,7 @@ case"pt":return!!circ(op.c1)&&!!circ(op.c2);
 case"ptr":{const[o,t]=op.r.split(">"),ne=OPS.some(x=>x.t==="ext"&&x.o===o&&x.tt===t);return!!circ(op.c)&&(ne?hasRay(o,t):ptsOk(o,t))}
 case"pt2":return!!circ(op.c)&&W.segs.has(sk(op.l1,op.l2));
 case"ptl":{const ne=OPS.some(x=>x.t==="ext"&&x.o===op.o&&x.tt===op.tt);return ptsOk(op.o,op.tt,op.a,op.b)&&(ne?W.rays.some(r=>r[0]===op.o&&r[1]===op.tt):W.segs.has(sk(op.o,op.tt)))}
-case"pti":return ptsOk(op.o,op.tt,op.o2,op.t2)&&lineOK(op.o,op.tt)&&lineOK(op.o2,op.t2);
+case"pti":return ptsOk(op.o,op.tt,op.o2,op.t2)&&(op.free||lineOK(op.o,op.tt))&&lineOK(op.o2,op.t2);
 case"ptx":return ptsOk(op.o,op.tt,op.o2,op.t2)&&rayOK(op.o,op.tt)&&rayOK(op.o2,op.t2);
 case"ext":return W.segs.has(sk(op.o,op.tt));
 case"rot":return(W.segs.has(sk(op.a,op.b))||W.pinkSegs.has(sk(op.a,op.b)))&&ptsOk(op.c,op.d,op.e);
