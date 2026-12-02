@@ -50,7 +50,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] On the iPhone: install the game (Settings → Site says how), open it from the Home Screen, try it with the phone on its side, and once with Airplane Mode on.
 
 ### Proof engine
-- [ ] 1.23 and 1.31: the learner moves the lines over.
 - [ ] Sweep all 48 proofs: turn the remaining watched frames that move comparison pieces (e.g. 11, 16, 44, 46, 48) into drags the learner does.
 - [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map.
 - [ ] Make `tools/make-thumbs.py` repeatable: a proof's delayed redraws can land before or after the snapshot (seen on 1.28 and 1.29).
@@ -64,6 +63,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: 1.23 and 1.31 by hand.** 1.23 (62% → 69%): copying DE to F is now a carry you drag, like copying CE to A, instead of a tap on Prop 2 (a `use` with `{mid:1}` plays the compressed version even when it was already seen). 1.31 (57% → 71%): instead of watching the two alternate angles light up, you drag angle ADC onto angle DAE; it turns half round and fits exactly (a `gemin`), and one closing frame says EF is parallel to BC.
 - **1 Dec: corrections built from a template are checked.** `tools/check-prompts.py` now checks the 8 correction templates in figure.js (``say(`…${…}`)``) like the other lines, and in all 48 propositions works out every point each template would name: it found 3 that could name a point with no letter on the figure ("Drop the line from H…" in 1.12, 1.16, 1.42, 1.44, 1.45; "Drag the triangle so N lands on…" in 1.44, 1.45; "now it swings round E" in 1.3, 1.6). Those now say a plain line instead when a point has no letter ("Drop the line straight down, through the line and past it."). A new template the script doesn't know stops it, so none goes unchecked. 255 prompts, 0 break a rule.
 - **1 Dec: Settings → Offline.** Shows how much of the game is on the device ("Ready to play offline: the whole game (1.4 MB) is on this device", or "27 of 37 files…") and a **Download for offline play** button that fetches every file now, with progress, and asks the browser to keep it. An installed iPhone app keeps its own copy, apart from Safari's, so press it once inside the app. The offline copy now downloads file by file, so one failed file no longer throws the whole copy away. Settings → Site's link now reads **‹ Home: the list of proofs**.
 - **1 Dec: 1.11 by hand, 43% → 75%.** New goal: "Draw a perpendicular on any line at a given point." Choose D; sweep D round C to E (CD and CE turn one colour); swing DE up into the equilateral triangle DEF; sweep D round F through E (FD and FE, radii of one circle, turn one colour); join F to C (angles DCF and FCE turn one colour: three equal sides, equal triangles); drag the two angles at C into a half-circle hollow with a bold perpendicular: "Two equal angles on a straight line are perpendicular." 6 moves by you, 2 by the engine (choosing D, one closing frame). Proofs that use 1.11 (13, 14, 46, 47, 48) still replay the short construction (`core`).
