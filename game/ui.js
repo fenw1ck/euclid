@@ -184,6 +184,7 @@ S.mode=mode;if(mode==="crawler")startKit();save();for(const k in VDMG)delete VDM
 document.getElementById("newsch").addEventListener("click",e=>newGame("scholar",e.currentTarget));document.getElementById("newdc").addEventListener("click",e=>newGame("crawler",e.currentTarget));
 document.getElementById("turnb").addEventListener("click",turnRound);
 document.getElementById("relock").addEventListener("click",()=>{if(scene==="hall"&&hasLock(hallId))openLock(hallId)});
+document.getElementById("panelb").addEventListener("click",()=>{if(scene==="hall")panelOpen()});
 document.getElementById("help").addEventListener("click",()=>{if(scene==="lock"&&EMB){if(EMB.fig)EMB.fig.step();return}if(scene==="lock")HELP={t0:now(),path:helpPath()}});
 document.getElementById("bagb").addEventListener("click",()=>{audioInit();if(SHOP)bagClose();else if(MENU)menuClose();else menuOpen(scholar()?"map":"inv")});
 document.getElementById("toolb").addEventListener("click",()=>{audioInit();if(PLQ)hidePlaque();else axCard()});

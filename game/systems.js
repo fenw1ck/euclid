@@ -84,7 +84,8 @@ function drawLedge(addR,P,f,CZ){const L=LEDGES[hallId];if(!L)return;const RW=CUR
 S.arm=S.arm||{};
 /* no traps at all in Scholar mode, nor in the rooms of the first four proofs (27 Nov 2026): rooms 1-4, the entrance hall,
    and any room whose walls hold one of those locks */
-const noTraps=n=>scholar()||n<=4||n===WORLD.start||hostsOf(n).some(h=>h<=4);
+const noTrapsBase=n=>scholar()||n<=4||n===WORLD.start||hostsOf(n).some(h=>h<=4);
+const noTraps=n=>noTrapsBase(n)||trapsOff(n); /* a solved trap panel (game/pegs.js) or the Golden Ratio Torc switches a room's traps off */
 const today=()=>EN.clock.day(EN.clock.now(S));
 function walkDay(){if(!S.walk||S.walk.day!==today()){S.walk={day:today(),ways:{}};S.arm={}}return S.walk}
 function crossWay(a,b){if(b!=null&&b>0&&a!==b)respawnIn(b);if(a==null||b==null||a===b||scholar())return;const w=walkDay(),k=Math.min(a,b)+"-"+Math.max(a,b);

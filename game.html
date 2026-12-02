@@ -73,7 +73,7 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><button class="btn" id="gearb" title="Settings: sound, controls, speed, site" aria-label="Settings" aria-expanded="false" aria-controls="settings">⚙</button><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button></div>
+<div id="hud"><button class="btn" id="gearb" title="Settings: sound, controls, speed, site" aria-label="Settings" aria-expanded="false" aria-controls="settings">⚙</button><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="panelb" style="display:none" title="Solve the trap panel to switch this room's traps off">Trap panel</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button></div>
 <div id="gmus" hidden></div>
 <div id="menu" style="display:none"><button class="btn big" id="cont">Continue</button><button class="btn big mode" id="newsch">New game: Scholar<small>just the locks, and the rooms between them</small></button><button class="btn big mode" id="newdc">New game: Dungeon Crawler<small>vines, traps, creatures, cooking and the Euler walk</small></button></div>
 <div id="music" style="display:none"><button class="btn" id="mute" title="Music on or off" aria-label="Music on or off">♪</button><select id="track" aria-label="Song"></select><button class="btn" id="nexttr" title="Next song" aria-label="Next song">⏭</button><input id="vol" type="range" min="0" max="1" step="0.01" aria-label="Music volume"></div>
@@ -85,31 +85,32 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="clothes" role="tab">Clothes</button><button class="btn" data-t="stars" role="tab" style="display:none">Constellation</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261203l"></script>
-<script src="plants.js?v=20261203l"></script>
-<script src="world.js?v=20261203l"></script>
-<script src="core.js?v=20261203l"></script>
-<script src="tools.js?v=20261203l"></script>
-<script src="vines.js?v=20261203l"></script>
-<script src="furniture.js?v=20261203l"></script>
-<script src="floors.js?v=20261203l"></script>
-<script src="bedroom.js?v=20261203l"></script>
-<script src="containers.js?v=20261203l"></script>
-<script src="items.js?v=20261203l"></script>
-<script src="creatures.js?v=20261203l"></script>
-<script src="kitchen.js?v=20261203l"></script>
-<script src="traps.js?v=20261203l"></script>
-<script src="engine.js?v=20261203l"></script>
-<script src="statues.js?v=20261203l"></script>
-<script src="game/base.js?v=20261203l"></script>
-<script src="game/audio.js?v=20261203l"></script>
-<script src="game/draw.js?v=20261203l"></script>
-<script src="game/intro.js?v=20261203l"></script>
-<script src="game/locks.js?v=20261203l"></script>
-<script src="game/halls.js?v=20261203l"></script>
-<script src="game/map.js?v=20261203l"></script>
-<script src="game/rooms.js?v=20261203l"></script>
-<script src="game/systems.js?v=20261203l"></script>
-<script src="game/ui.js?v=20261203l"></script>
+<script src="proofs.js?v=20261203m"></script>
+<script src="plants.js?v=20261203m"></script>
+<script src="world.js?v=20261203m"></script>
+<script src="core.js?v=20261203m"></script>
+<script src="tools.js?v=20261203m"></script>
+<script src="vines.js?v=20261203m"></script>
+<script src="furniture.js?v=20261203m"></script>
+<script src="floors.js?v=20261203m"></script>
+<script src="bedroom.js?v=20261203m"></script>
+<script src="containers.js?v=20261203m"></script>
+<script src="items.js?v=20261203m"></script>
+<script src="creatures.js?v=20261203m"></script>
+<script src="kitchen.js?v=20261203m"></script>
+<script src="traps.js?v=20261203m"></script>
+<script src="engine.js?v=20261203m"></script>
+<script src="statues.js?v=20261203m"></script>
+<script src="game/base.js?v=20261203m"></script>
+<script src="game/audio.js?v=20261203m"></script>
+<script src="game/draw.js?v=20261203m"></script>
+<script src="game/intro.js?v=20261203m"></script>
+<script src="game/locks.js?v=20261203m"></script>
+<script src="game/halls.js?v=20261203m"></script>
+<script src="game/map.js?v=20261203m"></script>
+<script src="game/rooms.js?v=20261203m"></script>
+<script src="game/systems.js?v=20261203m"></script>
+<script src="game/pegs.js?v=20261203m"></script>
+<script src="game/ui.js?v=20261203m"></script>
 </body>
 </html>
