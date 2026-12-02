@@ -23,7 +23,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.22,Triangle from three given lines,We can build a triangle from any three lengths!,10,3,0,3,77%,3 watched frames,carry circ line rot
 1.23,Copy an angle onto a line,Now we can copy any angle onto any line!,9,4,2,2,69%,choose a point ×2; 2 watched frames,carry circ line place rot
 1.24,Hinge: a bigger angle gives a bigger base,Bigger angle on the same sides means a bigger base!,9,1,0,1,90%,1 watched frame,carry gemin grp lay line rot swing2
-1.25,Converse of the hinge,A longer base means a wider angle!,2,1,0,1,67%,1 watched frame,straighten wrong
+1.25,Converse of the hinge,A longer base means a wider angle!,2,1,0,1,67%,1 watched frame,home wrong
 1.26 case 1,Two angles and a side,Two angles and a side fix the triangle!,4,1,0,1,80%,1 watched frame,home lay stretch wrong
 1.26 case 2,Two angles and a side,Two angles and a side fix the triangle!,5,1,0,1,83%,1 watched frame,home lay stretch wrong
 1.27,Equal alternate angles mean parallel lines,Equal alternate angles: the lines never meet!,6,1,0,1,86%,1 watched frame,ext home stretch wrong
