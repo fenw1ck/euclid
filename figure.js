@@ -641,7 +641,11 @@ if(P.hollow&&P.kind==="play"){const H=P.hollow;add(H.at[0]-H.r,H.at[1]-(H.full?H
 function zoom(f,cx,cy){const v=W.vb,w=v[2]*f,h=v[3]*f;if(w<80||w>8000)return;const x=cx===undefined?v[0]+v[2]/2:cx,y=cy===undefined?v[1]+v[3]/2:cy;setVB([x-(x-v[0])*f,y-(y-v[1])*f,w,h]);draw()}
 /* ---- gestures ---- */
 let RECT=null;function xy(e){const r=RECT||svg.getBoundingClientRect(),v=W.dmap&&W.drag?W.dmap:W.vb;return[v[0]+(e.clientX-r.left)*v[2]/r.width,v[1]+(e.clientY-r.top)*v[3]/r.height]}
-function near(p,skip){let b=null,bd=34*W.vb[2]/640;const gp=greyPts();for(const id in W.pts){if(id===skip||gp.has(id)||id==="cur")continue;const d=dist(W.pts[id],p);if(d<bd){bd=d;b=id}}return b}
+/* finger size (1 Dec 2026): on a touch screen every grab and snap distance is at least about 24 screen pixels, the radius
+   of Apple's 44-point target, however small the figure is drawn (a phone, a lock plate). FING multiplies the drawing's own
+   distances; it is set at each pointerdown and stays 1 for a mouse. */
+let FING=1;function fingerK(e){if(e.pointerType!=="touch"&&e.pointerType!=="pen")return FING=1;const w=(RECT||svg.getBoundingClientRect()).width||640;return FING=Math.max(1,Math.min(2,24*640/(34*w)))}
+function near(p,skip){let b=null,bd=34*W.vb[2]/640*FING;const gp=greyPts();for(const id in W.pts){if(id===skip||gp.has(id)||id==="cur")continue;const d=dist(W.pts[id],p);if(d<bd){bd=d;b=id}}return b}
 function placePos(op,tap){if(op.on){const A=W.pts[op.on[0]],B=W.pts[op.on[1]];if(!A||!B)return null;let s=op.pt===undefined?.5:op.pt;if(tap){const d=[B[0]-A[0],B[1]-A[1]];s=((tap[0]-A[0])*d[0]+(tap[1]-A[1])*d[1])/(d[0]*d[0]+d[1]*d[1]);s=Math.max(.12,Math.min(.88,s))}
 const at=s=>[A[0]+s*(B[0]-A[0]),A[1]+s*(B[1]-A[1])];if(op.cap){const C=W.pts[op.cap[0]],R=Math.min(...op.cap[1].map(n=>dist(C,W.pts[n])))-6;while(s>.12&&dist(C,at(s))>R)s-=.01}return at(s)}return tap?tap.slice():op.rec}
 function placeOK(op,q){if(!op.free||!op.away)return true;const a=W.pts[op.line[0]],b=W.pts[op.line[1]],s=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);return s(q)*s(W.pts[op.away])<0}
@@ -664,8 +668,18 @@ draw()}
 async function slideWin(){W.drag=null;const first=!W.won;W.won=true;W.sl.pivot=null;say("");draw();if(first){markDone();fx(P.winTxt);toGame({won:1,txt:P.winTxt});$("done").innerHTML=`<div class="card"><b>${P.winTxt}</b><div class="sub">Tap the figure to start again.</div></div>`}renderSteps()}
 /* while a finger is down the hints stand still (the move is under way), so the phone spends each frame on the drag */
 const HOLD=on=>{const st=svg.parentNode;if(st)st.classList.toggle("held",on)};
+/* pinch to zoom (1 Dec 2026): two fingers on the figure zoom it about the point between them; a move that was under way
+   when the second finger came down is dropped. Registered before the drag handlers so it can keep them out. */
+const PINP=new Map();let PINCH=null;
+svg.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"||!W||!P||P.kind==="read")return;PINP.set(e.pointerId,[e.clientX,e.clientY]);if(PINP.size!==2)return;e.stopImmediatePropagation();e.preventDefault();
+ if(W.drag||W.pan){W.drag=null;W.pan=null;W.ghost=null;delete W.pts.cur;W.dmap=null;W.followed=false}const[a,b]=[...PINP.values()];PINCH={d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,vb:W.vb.slice()};draw()},true);
+svg.addEventListener("pointermove",e=>{if(!PINP.has(e.pointerId))return;PINP.set(e.pointerId,[e.clientX,e.clientY]);if(!PINCH)return;e.stopImmediatePropagation();
+ const[a,b]=[...PINP.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,v=PINCH.vb,f=PINCH.d0/d,w=v[2]*f,h=v[3]*f;if(w<80||w>8000)return;
+ const r=svg.getBoundingClientRect(),u=((a[0]+b[0])/2-r.left)/r.width,t=((a[1]+b[1])/2-r.top)/r.height;setVB([v[0]+u*v[2]-u*w,v[1]+t*v[3]-t*h,w,h]);draw()},true);
+const pinchUp=e=>{if(!PINP.delete(e.pointerId))return;if(PINCH){e.stopImmediatePropagation();if(PINP.size<2)PINCH=null}};
+svg.addEventListener("pointerup",pinchUp,true);svg.addEventListener("pointercancel",pinchUp,true);
 svg.addEventListener("pointerdown",()=>{RECT=svg.getBoundingClientRect();HOLD(true)},true);
-svg.addEventListener("pointerdown",e=>{if(P.kind==="read")return;if(W.hl){if(W._skip)W._skip();else W._hurry=true;return}if(W.busy)return;if(W.won){load(P.id);return}const p=xy(e);if(P.kind==="slide")return slideDown(e,p);const id=near(p),sc=W.vb[2]/640;
+svg.addEventListener("pointerdown",e=>{if(P.kind==="read")return;if(W.hl){if(W._skip)W._skip();else W._hurry=true;return}if(W.busy)return;if(W.won){load(P.id);return}const p=xy(e);if(P.kind==="slide")return slideDown(e,p);fingerK(e);const id=near(p),sc=W.vb[2]/640*FING;
 const ly=pending(o=>o.t==="lay")[0];if(ly&&inPoly(p,ly.tri.map(k=>W.pts[k]))){svg.setPointerCapture(e.pointerId);W.drag={mode:"lay",op:ly,start:p,off:[0,0]};W.ghost=layImg(ly,[0,0],0);say("");draw();return}
 const wr=pending(o=>o.t==="wrong")[0];if(wr){const a=W.pts[wr.n]||wr.path(W,0);if(dist(a,p)<30*sc){svg.setPointerCapture(e.pointerId);wrongInit(wr);W.drag={mode:"wrong",op:wr,s:0};say("");draw();return}}
 const fl=pending(o=>o.t==="flip")[0];if(fl){for(const[s,t]of[[fl.a1,fl.a2],[fl.a2,fl.a1]])if(dist(p,W.pts[s[1]])<32*sc){svg.setPointerCapture(e.pointerId);W.drag={mode:"flip",op:fl,src:s,tgt:t,start:p,t:0};say("");draw();return}}
@@ -742,22 +756,22 @@ if(d.mode==="lift"){W.drag=null;if(Math.hypot(...d.off)>45*W.vb[2]/640){liftAnim
 if(d.mode==="e3"){W.drag=null;say("Swing it all the way round its circle, to the flashing point where the circles cross.");draw();return}
 if(d.mode==="dr"){W.drag=null;W.drp=null;say(`Drop the line from ${d.op.c} straight down, through ${d.op.a}${d.op.b} and past it.`);draw();return}
 if(d.mode==="ca"){W.drag=null;say([d.op.a,d.op.b].some(unlab)?"Carry it all the way, onto the glowing point.":`Carry it so ${d.op.b} lands on ${d.op.a}.`);draw();return}
-if(d.mode==="ac"){W.drag=null;const g=W.gemDrag,T=W.pts[d.op.to];if(dist(g.V,T)<50*W.vb[2]/640||dist(xy(e),T)<40*W.vb[2]/640){acDone(d.op,g);return}say(`Drop the angle on ${d.op.to}.`);gemFly(g,d.g.V);return}
+if(d.mode==="ac"){W.drag=null;const g=W.gemDrag,T=W.pts[d.op.to];if(dist(g.V,T)<50*W.vb[2]/640*FING||dist(xy(e),T)<40*W.vb[2]/640*FING){acDone(d.op,g);return}say(`Drop the angle on ${d.op.to}.`);gemFly(g,d.g.V);return}
 if(d.mode==="pc"){W.drag=null;const o0=W.pc.o.slice(),to=d.op.dir==="in"?(d.op.off||[0,120]):[0,0];(async()=>{for(let i=1;i<=6;i++){W.pc.o=lerp(o0,to,i/6);draw();await sleep(FAST?0:20)}say(d.op.dir==="in"?"Drop it right into its place.":"Pull it right out of the figure.");draw()})();return}
 if(d.mode==="hm"){W.drag=null;say(`Drag ${d.op.n} all the way back.`);draw();return}
 if(d.mode==="mo"||d.mode==="sp"||d.mode==="sg"){W.drag=null;say(d.mode==="mo"?"Drag it all the way into the carved shape.":d.mode==="sp"?"Keep turning it until it drops in.":"Pull it all the way straight.");draw();return}
 if(d.mode==="pret"){W.drag=null;const v=pretValid(W.vb[2]/640);if(!v){finish(d.op);say("What if D really fit?");update();check();return}say(v==="far"?"Pull D further out of C.":v==="near"?"Not so close to A or B.":"Put D nearer A or B, so one line has to bow out.");pretBack(d.op);return}
 if(d.mode==="str"){W.drag=null;(async()=>{W.busy=true;const D1=W.pts[d.op.n].slice();for(let i=1;i<=8;i++){W.pts[d.op.n]=lerp(D1,d.D0,i/8);draw();await sleep(FAST?0:20)}W.busy=false;say("Press the bow all the way flat.");draw()})();return}
-if(d.mode==="stg"){W.drag=null;const g=W.gemDrag,T=gemOf(d.k.b).V;if(dist(g.V,T)<50*W.vb[2]/640||dist(xy(e),T)<40*W.vb[2]/640){stPlace(d.op,g,d.k);return}say(`Drop it on the corner ${d.k.b[0]}.`);gemFly(g,d.g.V);return}
+if(d.mode==="stg"){W.drag=null;const g=W.gemDrag,T=gemOf(d.k.b).V;if(dist(g.V,T)<50*W.vb[2]/640*FING||dist(xy(e),T)<40*W.vb[2]/640*FING){stPlace(d.op,g,d.k);return}say(`Drop it on the corner ${d.k.b[0]}.`);gemFly(g,d.g.V);return}
 if(d.mode==="stw"){W.drag=null;say("Swing the edge all the way in, until the red slice is gone.");draw();return}
 if(d.mode==="gem"){W.drag=null;const g=W.gemDrag,pp=xy(e),op=d.op;if(op.t==="hollow"){const H=P.hollow;if(dist(g.V,H.at)<H.r*1.15||dist(pp,H.at)<H.r*1.1){dropGem(op,d.w,g);return}say("Drop the angle into the hollow.");gemFly(g,d.g.V);return}const T=W.pts[op.to[0]];if(dist(g.V,T)<50*W.vb[2]/640||dist(pp,T)<40*W.vb[2]/640){gemSnap(op,g);return}say(`Drop it on the corner ${op.to[0]}.`);gemFly(g,d.g.V);return}
-if(d.mode==="wc"){W.drag=null;const sc=W.vb[2]/640,S=W.wc,op=d.op;if(d.g==="a"){if(Math.hypot(...S.oa)>55*sc){const V=W.pts[op.ga[0][0]];(async()=>{W.busy=true;await wcAnim(op,"oa",S.oa,[op.at[0]-V[0],op.at[1]-V[1]]);W.busy=false;S.st=1;say("Now drag the outlined angle out and lay it on top.");draw()})()}else{S.oa=[0,0];say("Pull the shaded pieces right out of the figure.");draw()}return}
+if(d.mode==="wc"){W.drag=null;const sc=W.vb[2]/640*FING,S=W.wc,op=d.op;if(d.g==="a"){if(Math.hypot(...S.oa)>55*sc){const V=W.pts[op.ga[0][0]];(async()=>{W.busy=true;await wcAnim(op,"oa",S.oa,[op.at[0]-V[0],op.at[1]-V[1]]);W.busy=false;S.st=1;say("Now drag the outlined angle out and lay it on top.");draw()})()}else{S.oa=[0,0];say("Pull the shaded pieces right out of the figure.");draw()}return}
 if(dist(S.ob,S.oa)<38*sc){(async()=>{W.busy=true;S.snap=true;await wcAnim(op,"ob",S.ob,S.oa);await sleep(FAST?0:450);W.busy=false;finish(op);fx("They fit exactly");say("");update();check()})()}else{S.ob=[0,0];say("Lay it right on top of the pieces you pulled out.");draw()}return}
 if(d.mode==="spinw"||d.mode==="turnt"){W.drag=null;W.spg=null;W.trg=null;say(d.mode==="spinw"?"Keep turning the angle until it lands on its partner.":"Keep turning the triangle round until it lands on the other one.");draw();return}
 if(d.mode==="raise"){W.drag=null;raiseAt(d.op,0);say("Swing E all the way up to D.");draw();return}if(d.mode==="slide"){W.drag=null;return}
 if(d.mode==="flip"){W.drag=null;(async()=>{if(d.t>.55){W.busy=true;for(let t=d.t;t<=1;t+=.1){W.flip=flipImg(d.src,d.op,Math.min(1,t));draw();await sleep(20)}W.busy=false;finish(d.op);say("They fit exactly.")}else{W.flip=null;say("Drag it all the way over onto the other point.")}update();check()})();return}
-if(d.mode==="am"){W.drag=null;(async()=>{if(dist(W.amg.V,W.pts[d.tgt[0]])<55*W.vb[2]/640){W.busy=true;await amSnap(d);W.busy=false;finish(d.op);fx("Equal angles");say("")}else{W.amg=null;say("Drop the shaded angle on the matching angle.")}update();check()})();return}
-if(d.mode==="push"){W.drag=null;(async()=>{W.busy=true;const t0=pushT(d,xy(e));for(let i=8;i>=0;i--){pushAt(d,t0*i/8);draw();await sleep(20)}W.wedges=null;W.busy=false;say("Push it all the way round onto CA.");update()})();return}W.drag=null;delete W.pts.cur;const p=xy(e),sc=W.vb[2]/640;
+if(d.mode==="am"){W.drag=null;(async()=>{if(dist(W.amg.V,W.pts[d.tgt[0]])<55*W.vb[2]/640*FING){W.busy=true;await amSnap(d);W.busy=false;finish(d.op);fx("Equal angles");say("")}else{W.amg=null;say("Drop the shaded angle on the matching angle.")}update();check()})();return}
+if(d.mode==="push"){W.drag=null;(async()=>{W.busy=true;const t0=pushT(d,xy(e));for(let i=8;i>=0;i--){pushAt(d,t0*i/8);draw();await sleep(20)}W.wedges=null;W.busy=false;say("Push it all the way round onto CA.");update()})();return}W.drag=null;delete W.pts.cur;const p=xy(e),sc=W.vb[2]/640*FING;
 if(d.mode==="lay"){const a=W.pts[d.op.tri[0]],c=W.pts[d.op.to[0]];if(dist([a[0]+d.off[0],a[1]+d.off[1]],c)<45*sc){layAnim(d.op,d.off);return}W.ghost=null;say(`Drag the triangle so ${d.op.tri[0]} lands on ${d.op.to[0]}.`)}
 else if(d.mode==="wrong"){if(d.s>=d.op.need){finish(d.op);say("")}else{wrongAt(d.op,0);say("Drag it further, all the way past the arrow.")}}
 else if(d.mode==="comp"){resolve();if(d.op){if(W.done.has(d.op.i))say("Circle done.");else say("Keep sweeping until the arc crosses the line or circle it needs.")}

@@ -46,9 +46,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 ### Mobile (top priority)
 - [ ] If it is still slow, with no Mac: report the speed meter numbers; or inspect the iPhone's Safari from Windows or Linux (ios-webkit-debug-proxy, or the paid inspect.dev) and record a timeline while dragging on a lock.
-- [ ] On the iPhone, Settings → Phone: tap **Practise lock 1** and drag round the circle, note the ⏱ numbers; tick **Test: the front-door plate on its own layer**, practise again, compare. If the layer is faster there, switch it on for everyone; if not, delete it (`LKL` in `game/locks.js`).
-- [ ] Bigger, friendlier touch targets on phones: a finger needs about 44 points (Apple's guideline); grab radius scaled to the screen, and a gentle snap when a drag ends near its target.
-- [ ] A bigger plate on phones: in portrait the proof plate uses most of the screen width, with larger lettering; pinch to zoom on the figure.
 - [ ] A landscape layout: the buttons and music bar move to the sides and the plate fills the height.
 - [ ] Install as an app (Add to Home Screen): a web app manifest and an offline cache, so the game opens full screen without Safari's bars, starts instantly and works offline.
 - [ ] Phone touches that are not the game: no double-tap zoom, no long-press menu, no text selection, no swipe-back by accident on the plate.
@@ -72,6 +69,10 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: one Settings.** ⚙ opens the same Settings everywhere (title, front doors, rooms, map, inside a lock), in four parts: **Sound** (music on or off, song, volume), **Controls** (Scholar or Dungeon Crawler; look by moving the phone and the touch help on a phone, the keys and mouse on a computer), **Speed** (Simple mode, Sharpness, speed meter) and **Site** (back to Elemental Geometry). The small ⚙ panel and the Bag's Settings tab are gone; the Bag keeps Inventory, Map and Solved Puzzles.
+- **1 Dec: the plate's own layer is deleted.** On the iPhone, practising lock 1 gave 31 fps / slowest 49 ms / touch 33 ms without it and 31 / 37 / 35 with it (50 ms once the triangle formed): no clear gain, and it was slower in Chrome and WebKit, so it and Practise lock 1 are removed.
+- **1 Dec: bigger touch targets.** On a touch screen a point, line or piece can be grabbed from at least about 24 screen pixels away on the site and on the plates (30 on the front-door locks), Apple's 44-point target, however small the figure is drawn; the snap distances at the end of a drag grow the same way, so a drag that ends near its target clicks into place. A mouse is unchanged. Tested: a touch 21 px from a point used to miss, now grabs it.
+- **1 Dec: bigger proofs on a phone held upright, and pinch to zoom.** The plate already filled the width; the proof on it is now drawn a third wider (its letters with it) and the lettering round the rim is 15% larger. Two fingers on a figure (site or plate) zoom about the point between them; a move under way when the second finger lands is dropped.
 - **1 Dec: a speed test you can run on the phone.** Settings → Phone has **Practise lock 1** (opens lock 1 even when solved, turns the speed meter on, changes nothing in your game) and a switch for the plate's own layer, so no web address needs typing.
 - **1 Dec: iPhone check of the room controls and the vines.** Tap, hold to walk, swipe to look and Look by moving the phone all feel right; the vines no longer lag.
 - **1 Dec: Menu button gone; everything is a tab in the Bag.** The Bag opens Inventory, Map, Solved Puzzles and Settings as tabs. In Scholar mode (no inventory) the same button reads Map and opens the Map tab. ⚙ → Settings opens the Settings tab; M still opens the Map. Fixed on the way: changing a setting that redraws the Settings page (the way to play, Speed, Simple) threw the music bar away.

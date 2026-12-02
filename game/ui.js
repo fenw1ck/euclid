@@ -13,10 +13,10 @@ let REBIND=null;
 /* ---------- the menu (27 Nov 2026): one window with four tabs, Inventory, Map, Solved Puzzles and Settings ----------
    Bag (or I) opens it on the Inventory, M on the Map, ⚙ → Settings on Settings (in Scholar mode the Bag button reads Map and there is no Inventory tab); Esc or ✕ closes it. The game clock stops while it is open. */
 let MENU=null;
-function syncTabs(){const tb=document.getElementById("tabs");tb.querySelector('[data-t="inv"]').style.display=scholar()?"none":"";tb.style.display=MENU?"flex":"none";document.getElementById("hud").style.visibility=MENU?"hidden":"";tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===MENU))}
+function syncTabs(){const tb=document.getElementById("tabs"),tabs=!!MENU&&MENU!=="settings";tb.querySelector('[data-t="inv"]').style.display=scholar()?"none":"";tb.style.display=tabs?"flex":"none";document.getElementById("hud").style.visibility=MENU?"hidden":"";tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===MENU))}
 function hideDlgs(){if(SVFIG){SVFIG.destroy();SVFIG=null}const sv=document.getElementById("solved"),st=document.getElementById("settings");sv.style.display="none";sv.innerHTML="";st.style.display="none";musicHome();
  const b=document.getElementById("bag");if(b.style.display==="block"){const tp=document.getElementById("stip");if(tp)tp.style.display="none";b.style.display="none";BAGSEL=-1;SHOP=false}}
-function menuOpen(t){audioInit();if(scene==="title"||scene==="intro"||scene==="lock"||scene==="green")return;if(COOK)cookClose();hideDlgs();MENU=t;syncTabs();
+function menuOpen(t){audioInit();if(scene==="intro"||(t!=="settings"&&(scene==="title"||scene==="lock"||scene==="green")))return;if(COOK)cookClose();hideDlgs();MENU=t;syncTabs();
  if(t==="map"){if(scene!=="map"){REVEAL=false;mapPrev=scene;fadeTo("map",400)}return}
  const open=()=>{if(MENU!==t)return;if(t==="inv")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
  if(scene==="map"&&!fade){fadeTo(mapPrev,300,open)}else open()}
@@ -47,29 +47,31 @@ function setMode(m){if(S.mode===m)return;S.mode=m;if(m==="crawler")startKit();fo
 function startKit(){if(S.kit)return;S.kit=1;if(!S.ax)S.ax=1;S.sword=1;for(const id of[SWORD0])if(!S.inv.includes(id)&&!(S.wield&&S.wield.id===id))S.inv.push(id);save()}
 let MUSICPARENT=document.getElementById("gmus");document.getElementById("gmus").appendChild(document.getElementById("music"));
 function musicHome(){const m=document.getElementById("music");if(MUSICPARENT&&m.parentNode!==MUSICPARENT){MUSICPARENT.appendChild(m)}}
+/* one Settings for the whole game (1 Dec 2026), opened by ⚙ in every scene (the Bag no longer has a Settings tab):
+   Sound, Controls, Speed, Site, in that order, the same on a phone and a computer except the controls shown. */
 function renderSettings(){musicHome();const box=document.getElementById("settings");box.style.display="block";const sens=S.lookSens||1;
- /* on a touch screen the Phone section comes first and the keyboard and mouse sections are left out */
- const touch=matchMedia("(pointer:coarse)").matches,phone=`<h3>Phone</h3>
- <div class="row"><label><input type="checkbox" id="stlite" ${S.lite?"checked":""}> Simple mode: no glow</label></div><p class="bn">Smoother on older or slower phones. Everything still works: the hints are still there, they just stand still.${S.liteAuto&&S.lite?" (It was switched on by itself because the game was running slowly.)":""}</p>
- <div class="row"><label>Sharpness <select id="stres"><option value="2"${RESCAP>=2?" selected":""}>Sharpest</option><option value="1.5"${RESCAP===1.5?" selected":""}>Medium</option><option value="1"${RESCAP<=1?" selected":""}>Low</option></select></label></div><p class="bn">Fewer pixels to paint on a slow phone; the proof's lines stay sharp.${S.resAuto&&RESCAP<2?" (Lowered by itself because the game was running slowly.)":""}</p>
- <div class="row"><label><input type="checkbox" id="stlayer" ${S.layer?"checked":""}> Test: the front-door plate on its own layer</label> <button class="btn" id="stl1">Practise lock 1</button></div><p class="bn">A speed test. Practise lock 1 with this off, then on, and compare the ⏱ numbers while you drag (the meter turns on by itself). Practising doesn't change your game.</p>
- <div class="row"><label><input type="checkbox" id="sttilt" ${S.tilt?"checked":""}> Look by moving the phone</label></div><p class="bn">Turn round with the phone to turn the view; tilt its top away or towards you to look up or down. Off at first: it can make some people feel unwell. Swiping still works.</p>
- <div class="row"><label><input type="checkbox" id="stperf" ${PERF.on?"checked":""}> Show the speed meter</label></div><p class="bn">Frames a second, the slowest frame and the longest touch delay, at the top of the screen. If the game feels slow, these numbers say where.</p>
- ${touch?`<p class="bn">In a room: tap to walk there or to open; hold to walk, steering with your finger (right of the middle turns right); swipe to look around.</p>`:""}`;
- box.innerHTML=`<div class="bh"><b>Settings</b><span></span><button class="btn" id="stx">✕</button></div>
- <h3>The way to play</h3><div class="row"><button class="btn${scholar()?" on":""}" id="stsch">Scholar</button><button class="btn${scholar()?"":" on"}" id="stdc">Dungeon Crawler</button></div>
+ const touch=matchMedia("(pointer:coarse)").matches;
+ box.innerHTML=`<div class="bh"><b>Settings</b><span></span><button class="btn" id="stx" aria-label="Close the settings">✕</button></div>
+ <h3>Sound</h3><div class="row musicslot" id="stmus"></div><p class="bn">Music on or off, the song, and the volume.</p>
+ <h3>Controls</h3><div class="row"><button class="btn${scholar()?" on":""}" id="stsch">Scholar</button><button class="btn${scholar()?"":" on"}" id="stdc">Dungeon Crawler</button></div>
  <p class="bn">Scholar: just the locks and the rooms between them, no vines, traps, health, cooking, harvest, items or creatures; tap a lock you can open on the map to go straight there. Dungeon Crawler: everything.</p>
- ${touch?phone:""}${touch?"":`<h3>Keyboard</h3><table>${Object.keys(EN.keys.MAP).map(a=>`<tr><td>${esc(EN.keys.LABEL[a]||a)}</td><td>${EN.keys.MAP[a].map(k=>`<kbd>${esc(keyName(k))}</kbd>`).join(" ")}</td><td><button class="btn${REBIND===a?" on":""}" data-rb="${a}">${REBIND===a?"Press a key…":"Change"}</button></td></tr>`).join("")}</table>
+ ${touch?`<div class="row"><label><input type="checkbox" id="sttilt" ${S.tilt?"checked":""}> Look by moving the phone</label></div><p class="bn">Turn round with the phone to turn the view; tilt its top away or towards you to look up or down. Off at first: it can make some people feel unwell. Swiping still works.</p>
+ <p class="bn">In a room: tap to walk there or to open; hold to walk, steering with your finger (right of the middle turns right); swipe to look around. On a proof plate: pinch to zoom in or out.</p>`
+ :`<table>${Object.keys(EN.keys.MAP).map(a=>`<tr><td>${esc(EN.keys.LABEL[a]||a)}</td><td>${EN.keys.MAP[a].map(k=>`<kbd>${esc(keyName(k))}</kbd>`).join(" ")}</td><td><button class="btn${REBIND===a?" on":""}" data-rb="${a}">${REBIND===a?"Press a key…":"Change"}</button></td></tr>`).join("")}</table>
  <div class="row" style="margin-top:6px"><button class="btn" id="stkr">Reset the keys</button><span class="bn">T turns round, N switches the corner map.</span></div>
- <h3>Mouse</h3><div class="row"><label>Look speed <input type="range" id="stsens" min="0.3" max="2.5" step="0.1" value="${sens}"></label><label><input type="checkbox" id="stinv" ${S.invertY?"checked":""}> Invert looking up and down</label></div>
- <p class="bn">L, or hold the right mouse button, to look around; click to act on what is under the pointer.</p>`}${touch?"":phone}
- <h3>Music</h3><div class="row musicslot" id="stmus"></div>`;
- document.getElementById("stx").onclick=menuClose;document.getElementById("stsch").onclick=()=>{setMode("scholar");renderSettings()};document.getElementById("stdc").onclick=()=>{setMode("crawler");renderSettings()};
+ <div class="row"><label>Look speed <input type="range" id="stsens" min="0.3" max="2.5" step="0.1" value="${sens}"></label><label><input type="checkbox" id="stinv" ${S.invertY?"checked":""}> Invert looking up and down</label></div>
+ <p class="bn">L, or hold the right mouse button, to look around; click to act on what is under the pointer.</p>`}
+ <h3>Speed</h3><div class="row"><label><input type="checkbox" id="stlite" ${S.lite?"checked":""}> Simple mode: no glow</label></div><p class="bn">Smoother on older or slower devices. Everything still works: the hints are still there, they just stand still.${S.liteAuto&&S.lite?" (It was switched on by itself because the game was running slowly.)":""}</p>
+ <div class="row"><label>Sharpness <select id="stres"><option value="2"${RESCAP>=2?" selected":""}>Sharpest</option><option value="1.5"${RESCAP===1.5?" selected":""}>Medium</option><option value="1"${RESCAP<=1?" selected":""}>Low</option></select></label></div><p class="bn">Fewer pixels to paint on a slow device; the proof's lines stay sharp.${S.resAuto&&RESCAP<2?" (Lowered by itself because the game was running slowly.)":""}</p>
+ <div class="row"><label><input type="checkbox" id="stperf" ${PERF.on?"checked":""}> Show the speed meter</label></div><p class="bn">Frames a second, the slowest frame and the longest touch delay, at the top of the screen. If the game feels slow, these numbers say where.</p>
+ <h3>Site</h3><div class="row"><a class="btn" href="index.html">‹ Back to Elemental Geometry</a></div><p class="bn">The proofs on their own, with the relationship map. Your game is saved.</p>`;
+ const $s=id=>document.getElementById(id)||{};
+ $s("stx").onclick=menuClose;$s("stsch").onclick=()=>{setMode("scholar");renderSettings()};$s("stdc").onclick=()=>{setMode("crawler");renderSettings()};
  box.querySelectorAll("[data-rb]").forEach(b=>b.onclick=()=>{REBIND=REBIND===b.dataset.rb?null:b.dataset.rb;renderSettings()});
- const $s=id=>document.getElementById(id)||{};document.getElementById("stlite").onchange=e=>{setLite(e.target.checked);syncToggles()};document.getElementById("stlayer").onchange=e=>{S.layer=e.target.checked;save()};document.getElementById("stl1").onclick=()=>{if(!PERF.on){S.perf=true;save();perfShow(true);syncToggles()}menuClose();setTimeout(()=>openLock(1),350)};document.getElementById("stres").onchange=e=>{setRes(+e.target.value,false);renderSettings()};document.getElementById("sttilt").onchange=e=>{S.tilt=e.target.checked;save();if(S.tilt)tiltAsk();else tiltStop()};
+ $s("stlite").onchange=e=>{setLite(e.target.checked)};$s("stres").onchange=e=>{setRes(+e.target.value,false);renderSettings()};$s("sttilt").onchange=e=>{S.tilt=e.target.checked;save();if(S.tilt)tiltAsk();else tiltStop()};
  $s("stkr").onclick=()=>{for(const a in KEYDEF)EN.keys.MAP[a]=KEYDEF[a].slice();delete S.keymap;save();REBIND=null;renderSettings()};
- document.getElementById("stperf").onchange=e=>{S.perf=e.target.checked;save();perfShow(S.perf);syncToggles()};$s("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};$s("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
- const m=document.getElementById("music");if(!MUSICPARENT)MUSICPARENT=m.parentNode;document.getElementById("stmus").appendChild(m)}
+ $s("stperf").onchange=e=>{S.perf=e.target.checked;save();perfShow(S.perf)};$s("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};$s("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
+ const m=document.getElementById("music");m.style.display="flex";document.getElementById("stmus").appendChild(m)}
 /* a key pressed while Settings waits for one: bind it (and take it off any other action) */
 addEventListener("keydown",e=>{if(!REBIND||MENU!=="settings")return;e.preventDefault();e.stopImmediatePropagation();const k=e.key.toLowerCase();if(k==="escape"){REBIND=null;renderSettings();return}
  for(const a in EN.keys.MAP)EN.keys.MAP[a]=EN.keys.MAP[a].filter(x=>x!==k);EN.keys.MAP[REBIND]=[k].concat(EN.keys.MAP[REBIND].filter(x=>x.startsWith("arrow")));S.keymap=JSON.parse(JSON.stringify(EN.keys.MAP));save();REBIND=null;renderSettings()},true);
@@ -145,20 +147,13 @@ document.getElementById("newsch").addEventListener("click",e=>newGame("scholar",
 document.getElementById("turnb").addEventListener("click",turnRound);
 document.getElementById("relock").addEventListener("click",()=>{if(scene==="hall"&&hasLock(hallId))openLock(hallId)});
 document.getElementById("help").addEventListener("click",()=>{if(scene==="lock"&&EMB){if(EMB.fig)EMB.fig.step();return}if(scene==="lock")HELP={t0:now(),path:helpPath()}});
-document.getElementById("bagb").addEventListener("click",()=>{audioInit();gearShow(false);if(SHOP)bagClose();else if(MENU)menuClose();else menuOpen(scholar()?"map":"inv")});
+document.getElementById("bagb").addEventListener("click",()=>{audioInit();if(SHOP)bagClose();else if(MENU)menuClose();else menuOpen(scholar()?"map":"inv")});
 document.getElementById("toolb").addEventListener("click",()=>{audioInit();if(PLQ)hidePlaque();else axCard()});
-document.getElementById("setb").addEventListener("click",()=>{audioInit();gearShow(false);menuOpen("settings")});
 /* Speed and Simple in the top row of buttons (1 Dec 2026), so a phone reaches them without the menu. The row may wrap
    to a second line on a phone; the lock timer and the speed meter sit just under it (--hudb). */
-/* the ⚙ button opens a small panel with Site, Settings, Speed, Simple and Music; ♪ Music opens the music controls inside it.
-   A tap anywhere else closes it, and so do Menu and Site. */
-const GEAR=document.getElementById("gear"),GEARB=document.getElementById("gearb");
-function gearShow(on){GEAR.style.display=on?"flex":"none";GEARB.classList.toggle("on",on);GEARB.setAttribute("aria-expanded",on?"true":"false")}
-GEARB.addEventListener("click",()=>{audioInit();gearShow(GEAR.style.display==="none")});
-document.getElementById("musb").addEventListener("click",()=>{const m=document.getElementById("music");musicHome();const on=m.style.display==="none";m.style.display=on?"flex":"none";document.getElementById("musb").classList.toggle("on",on);document.getElementById("musb").setAttribute("aria-expanded",on?"true":"false")});
-addEventListener("pointerdown",e=>{if(GEAR.style.display!=="none"&&!GEAR.contains(e.target)&&!GEARB.contains(e.target))gearShow(false)},true);
-function syncToggles(){document.getElementById("speedb").classList.toggle("on",PERF.on);const l=document.getElementById("liteb");l.classList.toggle("on",!!S.lite);l.setAttribute("aria-pressed",S.lite?"true":"false")}
-document.getElementById("speedb").addEventListener("click",()=>{S.perf=!PERF.on;save();perfShow(S.perf);syncToggles();if(MENU==="settings")renderSettings()});
-document.getElementById("liteb").addEventListener("click",()=>{setLite(!S.lite);syncToggles();toast(S.lite?"Simple mode: no glow.":"Glow is back on.");if(MENU==="settings")renderSettings()});
+/* ⚙ opens and closes Settings, in every scene but the opening */
+const GEARB=document.getElementById("gearb");
+GEARB.addEventListener("click",()=>{audioInit();if(MENU==="settings")menuClose();else menuOpen("settings")});
+function syncToggles(){}
 {const hud=document.getElementById("hud"),put=()=>document.documentElement.style.setProperty("--hudb",Math.round(hud.getBoundingClientRect().bottom)+"px");if(window.ResizeObserver)new ResizeObserver(put).observe(hud);addEventListener("resize",put);put()}
 perfShow(S.perf||/[?&]perf=1/.test(location.search));syncToggles();go("title");requestAnimationFrame(frame);

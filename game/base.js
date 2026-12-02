@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261201i";
+const BUILD="20261201j";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -15,7 +15,7 @@ let W=0,H=0,DPR=1,RESCAP=2;
 /* the canvas is sized to the visible window in CSS pixels as well. On an iPhone, 100vh is taller than what shows, which
    stretched the picture (the plate looked squashed) and set the proof over it off its place. */
 /* RESCAP (1 Dec 2026): the most canvas pixels per CSS pixel, 2 by default. A slow phone steps it down to 1.5, then 1
-   (automatic quality, second step, in slowWatch), or the player picks it under Settings → Phone → Sharpness. */
+   (automatic quality, second step, in slowWatch), or the player picks it under Settings → Speed → Sharpness. */
 function resize(){DPR=Math.min(RESCAP,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+"px";cv.style.height=H+"px"}
 addEventListener("resize",resize);if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(innerWidth!==W||innerHeight!==H)resize()});addEventListener("orientationchange",()=>setTimeout(resize,250));resize();
 const now=()=>performance.now();
