@@ -118,6 +118,22 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 - **The alphabet rule** (1 Dec 2026, decided): points are lettered in the order the construction makes them, A, B, C, … with **I and L left out** (too like 1 and each other), so following the letters walks through the proof, like a dot-to-dot. Euclid's own letters give way to this rule where they differ.
 - **A used proposition is not redone** (1 Dec 2026, decided): when a proof uses an earlier proposition, it plays that proposition's compressed version, as Euclid simply cites it. 1.12 used to replay 1.10 in full (`{full:1}`), which also replayed 1.9's second triangle; it now builds the triangle EFG on EF and drags its line from G through EF to H (1.10's compressed version), then the learner joins CE, CF and CH, flips triangle CEH over CH onto CFH (Prop 8), and drags the two angles at H into the perpendicular hollow. 70% → 83% hands-on. An `"away:X"` given to a `use` now also wins over a sub-proof's own side (`"up"`), so 1.10's triangle sits below EF, away from C.
 
+## Check against Fitzpatrick (Book I), batch 2: 1.13–1.24 (1 Dec 2026)
+| Prop | Construction and figure | `uses` vs Euclid's citations | Letters (alphabet rule) | Done |
+|---|---|---|---|---|
+| 1.13 | ✓ AB on CD at B, BE at right angles (1.11). Rebuilt the same day with a bowl and two domes (by request) | ✓ 1.11 | ✓ | — |
+| 1.14 | ✓ suppose BE straight on from CB. The game also stands BF at right angles (1.11) to compare in a hollow | ✓ 1.13 (the game's own use of 1.11 shows in its Uses bar) | ✓ E, then F | — |
+| 1.15 | ✓ AB and CD cut at E | ✓ 1.13 | The learner makes B by pulling AE on, after E: B comes after E, against the rule. Euclid gives both lines | decide |
+| 1.16 | ✓ AC halved at E, BE produced to F with EF = BE, FC, AC produced to G | ✓ 1.3, 1.4, 1.10, 1.15 | ✓ | — |
+| 1.17 | ✓ BC produced to D | ✓ 1.13, 1.16 | ✓ | — |
+| 1.18 | ✓ AD = AB on AC, BD | ✓ 1.3, 1.5, 1.16 | ✓ | — |
+| 1.19 | ✓ (two pretend cases) | ✓ 1.5, 1.18 | ✓ | — |
+| 1.20 | ✓ BA produced to D, AD = AC, DC | ✓ 1.3, 1.5, 1.19 | ✓ | — |
+| 1.21 | ✓ BD produced to E on AC | ✓ 1.16, 1.20 | ✓ | — |
+| 1.22 | ✓ DF, FG, GH cut off a line from D, circles centre F through D and centre G through H. The given lines are called a, b, c (Euclid: A, B, C) | ✓ 1.3, 1.20 | Apex was K (Euclid); after H comes **J** | fixed |
+| 1.23 | ✓ D and E on the arms, DE, then a triangle on AB with sides CD, CE, DE. Euclid's triangle is AFG; the game makes its sides by copying (G, H), so its apex comes later | ✓ 1.8, 1.22 | Apex was K; after H comes **J** (also in 1.23's short versions and every `use 23`, now `{J:…}`) | fixed |
+| 1.24 | ✓ angle EDG = BAC at D, DG = DF, EG, FG | ✓ 1.3, 1.4, 1.5, 1.19, 1.23 | ✓ | — |
+
 ## Design rules
 
 ### Art style (house style, rule set 25 Nov 2026)
