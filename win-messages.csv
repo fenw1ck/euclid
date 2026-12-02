@@ -14,7 +14,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.13,Angles on a straight line,Angles along a straight line make two right angles!,10,1,0,1,91%,1 watched frame,eqtri hollow line
 1.14,Two angles that make a straight line,Angles that make two right angles lie on one straight line!,8,1,0,1,89%,1 watched frame,eqtri ext hollow line raise stretch
 1.15,Vertical angles are equal,"When two lines cross, opposite angles are equal!",8,1,0,1,89%,1 watched frame,ext hollow line spinw
-1.16,The outside angle is bigger,The outside angle is bigger than either inside opposite angle!,11,6,0,6,65%,6 watched frames,circ drop eqtri ext gemin line turn
+1.16,The outside angle is bigger,The outside angle is bigger than either inside opposite angle!,11,1,0,1,92%,1 watched frame,circ drop eqtri ext gemin line turn
 1.17,Two angles of a triangle are less than two right angles,Any two angles of a triangle make less than two right angles!,6,1,0,1,86%,1 watched frame,ext gemin hollow
 1.18,The greater side has the greater angle opposite it,The longer side faces the bigger angle!,5,1,0,1,83%,1 watched frame,circ gemin line
 1.19,The greater angle has the greater side opposite it,The bigger angle faces the longer side!,3,1,0,1,75%,1 watched frame,gemin home wrong
