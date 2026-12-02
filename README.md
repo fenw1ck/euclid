@@ -45,10 +45,8 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Road Map
 
 ### Mobile (top priority)
-- [ ] On the iPhone: try the new room controls (tap, hold to walk and steer, swipe to look, and Settings → Phone → Look by moving the phone) and say which feel right. Optional: the ⏱ Speed numbers for a front-door lock, a proof lock and a room.
 - [ ] If it is still slow, with no Mac: report the speed meter numbers; or inspect the iPhone's Safari from Windows or Linux (ios-webkit-debug-proxy, or the paid inspect.dev) and record a timeline while dragging on a lock.
 - [ ] On the iPhone, compare a drag on lock 1 at `game.html?perf=1` and at `game.html?perf=1&layer=1` (the plate on its own small canvas, off by default). If `layer=1` is faster there, switch it on for everyone; if not, delete it (`LKL` in `game/locks.js`).
-- [ ] Vines, if they still stutter on a phone: grow every door's vine ahead of time (the rooms next door, by the memory rules), or ship the 48 vine pictures as image files.
 - [ ] Bigger, friendlier touch targets on phones: a finger needs about 44 points (Apple's guideline); grab radius scaled to the screen, and a gentle snap when a drag ends near its target.
 - [ ] A bigger plate on phones: in portrait the proof plate uses most of the screen width, with larger lettering; pinch to zoom on the figure.
 - [ ] A landscape layout: the buttons and music bar move to the sides and the plate fills the height.
@@ -74,6 +72,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: iPhone check of the room controls and the vines.** Tap, hold to walk, swipe to look and Look by moving the phone all feel right; the vines no longer lag.
 - **1 Dec: Menu button gone; everything is a tab in the Bag.** The Bag opens Inventory, Map, Solved Puzzles and Settings as tabs. In Scholar mode (no inventory) the same button reads Map and opens the Map tab. ⚙ → Settings opens the Settings tab; M still opens the Map. Fixed on the way: changing a setting that redraws the Settings page (the way to play, Speed, Simple) threw the music bar away.
 - **1 Dec: automatic quality, second step.** When frames are still slow with Simple mode switched on by itself, the picture steps down from 2 to 1.5, then 1 canvas pixel per screen point, 3 s of slow frames apart, with a note. Settings → Phone → Sharpness (Sharpest, Medium, Low) sets it by hand, and a hand choice is never changed again by the game.
 - **1 Dec: a drag no longer rebuilds the figure.** On the site and the lock plates, the line pulled out of a point and the see-through triangle being laid on another are drawn on their own thin layer; a move only updates that piece. Real drags on all 48 propositions: the figure was rebuilt 5,898 times, now 1,812 (the drags that still rebuild are other kinds of move); every proof still finishes as before.
