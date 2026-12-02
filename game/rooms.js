@@ -397,6 +397,15 @@ function drawShopStatue(pr,f,col,s,z,t,xl){const x=xl!=null?xl:s*1.08,k=f/Math.m
 
 const SCROLLFOR={"scroll-circles":[1,2,3,22],"scroll-lines":[9,10,11,12],"scroll-angles":[13,26],"scroll-parallels":[27,34],"scroll-areas":[35,45],"scroll-squares":[46,48]};
 const scrollFits=(id,n)=>{const r=SCROLLFOR[id];if(!r)return false;return r.length>2?r.includes(n):n>=r[0]&&n<=r[1]};
+let TRAVEL=null;
+function roomsWithin(from,k){const d=new Map([[from,0]]),q=[from];while(q.length){const n=q.shift();if(d.get(n)>=k)continue;for(const m of WNB[n]||[])if(m&&!d.has(m)){d.set(m,d.get(n)+1);q.push(m)}}return d}
+function travelTo(id){respawnIn(id);hallStack=[id];hallId=id;setView(id,null);CAM={x:0,z:0,target:null};MENU=null;syncTabs();hideDlgs();fadeTo("hall",600)}
+function travelTap(id){const T=TRAVEL;if(!T)return false;const R=reachable();if(!R.has(id)){toast("You can't reach that room yet.");return true}if(id===T.from){toast("You are there already.");return true}
+ if(T.id==="straightedge"){const d=roomsWithin(T.from,3);if(!d.has(id)){toast("The straightedge reaches only three rooms away.");return true}}
+ const i=S.inv.indexOf(T.id);if(i<0){TRAVEL=null;return true}TRAVEL=null;
+ if(T.id==="straightedge"){S.inv.splice(i,1);toast("You lay the straightedge down, and step along it.")}
+ else{const k=T.id+"Left";S[k]=(S[k]||3)-1;if(S[k]<=0){if(T.id!=="astrolabe")S.inv.splice(i,1);S[k]=0}if(T.id==="astrolabe"){S.astro={back:T.from};toast(`The astrolabe carries you. Use it again to come back.${S[k]?` ${S[k]} trip${S[k]===1?"":"s"} left.`:" It is spent after the way back."}`)}else toast(`The compass needle swings, and you are there.${S[k]?` ${S[k]} use${S[k]===1?"":"s"} left.`:" The compass is spent."}`)}
+ save();bagIcon();sfxChime(true);travelTo(id);return true}
 function useItem(i){const id=S.inv[i],it=itemById(id);
  if(it.id==="map"){if(scene!=="hall"&&scene!=="doors"){toast("Unroll it in a room.");return}REVEAL=true;bagClose();mapPrev=scene;sfxRustle();fadeTo("map",500);return}
  if(it.kind==="scroll"){if(scene!=="lock"){toast("Open one of its locks, then use it there.");return}if(!scrollFits(id,lockId)){toast("This scroll doesn't fit this lock.");return}
@@ -413,6 +422,12 @@ function useItem(i){const id=S.inv[i],it=itemById(id);
    if(strip)S.arm[n]=0;if(pl){S.platesOff=S.platesOff||{};S.platesOff[n]=today()}if(pa){S.path[n]=Object.assign(S.path[n]||{walked:[],at:null},{done:true,safe:1})}S.inv.splice(i,1);save();bagIcon();bagClose();sfxClang();toast("You lay the tiles over the spikes. You can cross them safely today.");return}
   if(!(g&&g.kind==="fog"&&!st.done)){toast("There is no poison here to burn away.");return}S.path[n]=Object.assign(S.path[n]||{walked:[],at:null},{done:true,safe:1});S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast("The lamp flares green and burns the poison out of the room. The lamp is spent.");return}
  /* Glass Hourglass and Signet Ring: readied from the bag, they work on the next lock you open (the bag stays shut inside a lock) */
+ /* travel (2 Dec 2026): pick a room on the map and you are there, without walking the doorways between, so no doorway
+    traps are set. Ebony Straightedge: up to three rooms away, used up. Iron Compass: any room you can reach, 3 uses.
+    Brass Astrolabe: any room and back again to where you were (Use it again to return); 3 trips. */
+ if(id==="straightedge"||id==="compass"||id==="astrolabe"){if(scene!=="hall"){toast("Use it in a room.");return}
+  if(id==="astrolabe"&&S.astro&&S.astro.back!=null){const b=S.astro.back;S.astro.back=null;if((S.astrolabeLeft||0)<=0)S.inv.splice(i,1);save();bagIcon();bagClose();travelTo(b);toast("The astrolabe turns back: you are where you started.");return}
+  TRAVEL={id,from:hallId};bagClose();menuOpen("map");toast(id==="straightedge"?"Tap a room up to three rooms away.":"Tap any room you can reach.");return}
  if(id==="lyre"){if(scene!=="hall"){toast("Play it near a creature.");return}const m=mobOf(hallId);if(!m||m.hp<=0||(m.friendly&&!m.struck)){toast("There is no angry creature here to soothe.");return}
   const C=EN.combat.CREATURES[m.kind];m.friendly=true;m.struck=0;S.lyre=(S.lyre||3)-1;if(S.lyre<=0){S.inv.splice(i,1);S.lyre=0;toast(`You play, and the ${C.name.toLowerCase()} grows calm. The lyre's last string snaps.`)}else toast(`You play, and the ${C.name.toLowerCase()} grows calm. The lyre has ${S.lyre} song${S.lyre===1?"":"s"} left.`);save();bagIcon();bagClose();sfxChime(true);return}
  if(id==="hourglass"||id==="ring"){S.ready=S.ready||{};if(S.ready[id]){toast(id==="ring"?"A ring is already turned: it will work the next lock you open.":"An hourglass is already turned for the next lock.");return}S.ready[id]=1;S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast(id==="ring"?"You turn the Signet Ring on your finger. The next lock you open will work itself.":"You turn the Glass Hourglass. The next lock you open gives you double the time.");return}

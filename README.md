@@ -54,13 +54,13 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
-- [ ] Travel: Ebony Straightedge (jump up to 3 rooms, no path traps; used up), Iron Compass (any room; 3 uses), Brass Astrolabe (there and back; 3 uses).
 - [ ] Silver Chalice (shop prices 10% lower for good; used up), Laurel Wreath (vines wither as you walk up; used up after 5 doors), Constellation Cloak (a Constellation tab in the bag: the relationship map, solved props white, unsolved grey).
 - [ ] Waiting on uses: Lapis Pendant, Golden Ratio Torc, Bronze Gnomon Blade, Starmetal Sword, Zinnia, French Marigold.
 
 ## Completed
 
 ### December 2026
+- **2 Dec: travel.** Use the Ebony Straightedge, the Iron Compass or the Brass Astrolabe in a room, then tap a room on the map: you are there at once, walking no doorways, so no doorway traps are set (and its creature is back). Straightedge: up to three rooms away, used up. Compass: any room you can reach, 3 uses. Astrolabe: any room you can reach, then Use it again to come straight back; 3 trips.
 - **2 Dec: creatures.** A room's creature comes back, whole, every time you walk into the room again. Play the Tortoiseshell Lyre (Use) near an angry creature and it grows calm; three songs, then the lyre is used up. Wearing the Indigo Night Cape (found from room 30), creatures don't notice you: every one stays calm unless you strike it.
 - **2 Dec: lock items.** The bag stays shut inside a lock, so these are readied beforehand: Use the Glass Hourglass and the next lock you open gives double the time; Use a Signet Ring (only four in the house; now 150 coins) and the next lock you open works itself, as if Solve were pressed. Both are used up. While the Crown of the Elements is worn, every lock plate shows the finished figure faintly under your work (`setGhost` in figure.js, from thumbs.js). The Signet Ring is no longer worn in the rings hollow.
 - **2 Dec: trap items.** Use a Mosaic Tile in a room with spikes (the doorway strip, pressure plates or a spiked path) to lay a safe way over them for the day; it is used up. Use a Bronze Oil Lamp in a room with a poisoned path to burn the poison away; used up. Use (or set down) a Painted Amphora in a room with flames: it takes the flames; the first fire scorches it and it stays where it stands, still taking the flames, until a weapon or the ax breaks it. (Only one room in the house, 132, has a poison path at present, so the lamp is rarely needed.)

@@ -20,7 +20,7 @@ function menuOpen(t){audioInit();if(scene==="intro"||(t!=="settings"&&(scene==="
  if(t==="map"){if(scene!=="map"){REVEAL=false;mapPrev=scene;fadeTo("map",400)}return}
  const open=()=>{if(MENU!==t)return;if(t==="inv"||t==="clothes")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
  if(scene==="map"&&!fade){fadeTo(mapPrev,300,open)}else open()}
-function menuClose(){if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"&&!fade){REVEAL=false;fadeTo(mapPrev,400)}}
+function menuClose(){if(typeof TRAVEL!=="undefined")TRAVEL=null;if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"&&!fade){REVEAL=false;fadeTo(mapPrev,400)}}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="tabx")return menuClose();if(b.dataset.t&&b.dataset.t!==MENU)menuOpen(b.dataset.t)});
 
 /* ---------- Solved Puzzles: every proof you have solved, as its finished figure; tap one to watch it solved for you ----------
