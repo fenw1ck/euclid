@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261203b";
+const BUILD="20261203c";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -50,7 +50,7 @@ if(S.res>=1&&S.res<2){RESCAP=S.res;resize()}
 function save(){try{whereAmI()}catch(e){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* where you are, for Continue (27 Nov 2026): the room, the wall you face and where you stand. Inventory and health
    are in S already. In a lock, the greenhouse or the shop you are still "in" the room they open from. */
-function whereAmI(){if(typeof scene==="undefined")return;if(scene==="doors"){S.at=null;return}if(!["hall","lock","green"].includes(scene)||!hallId||!RV[hallId])return;
+function whereAmI(){if(typeof scene==="undefined")return;if(scene==="doors"){S.at=null;return}if(!["hall","lock"].includes(scene)||!hallId||!RV[hallId])return;
  const cam=scene==="hall"?CAM:(S.at&&S.at.id===hallId?S.at:{x:0,z:Math.min(1.2,Math.max(0,roomGeo(hallId).RL-1.6))});
  S.at={id:hallId,F:RV[hallId].F,x:+cam.x.toFixed(2),z:+cam.z.toFixed(2),stack:hallStack.slice(-12)}}
 const solved=i=>S.solved.includes(i);
