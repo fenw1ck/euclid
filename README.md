@@ -51,8 +51,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] Test every lock on a real iPhone after the December performance work.
 
 ### Proof engine
-- [ ] 1.26: add Euclid's second case (BH = EF, AH, Proposition 16).
-- [ ] 1.43: letters in alphabetical order (the alphabet rule; K is placed first now). Decided 2 Dec: yes.
 
 ### Game
 - [ ] Test every lock on a simulated Android phone (Chrome's phone emulation with touch; a full Android emulator needs hardware this workspace lacks) after the December performance work.
@@ -62,6 +60,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: 1.26 both cases in a row; 1.43 letters in order.** 1.26 already had Euclid's second case (BH = EF, AH, Proposition 16), but only behind a "Case 2" button, which the game's lock plate does not show. Now winning case 1 goes straight on to case 2, and the proposition (and its lock) is won after both. Any proposition with `cases` works this way. 1.43's points are lettered in the order they are made: E on the diagonal, F and G on the first parallel, H and J on the second (complements FBJE and HEGD).
 - **2 Dec: statues, finished busts.** A rebuilt statue becomes a carved bust of its person on a pedestal (`statues.js`), in marble or bronze, drawn to the classical proportions (eyes halfway down the head, ears between brow and nose) with each person's recorded features: Galileo's full beard, Kepler's pointed beard and ruff, Descartes's and Pascal's long hair, Fermat's curls and bands, Newton's and Leibniz's wigs, Euler's headcloth and half-closed eye, Gauss's skullcap, Lovelace's parted hair, Kovalevskaya's fringe, Poincaré's beard and pince-nez, Hilbert's hat and glasses, Einstein's hair and moustache, Noether's glasses and knot, Ramanujan's combed hair and jacket. The bust also heads its plaque.
 - **2 Dec: statues, the rebuild game.** "Set the pieces" opens the statue large, with ten gaps (head, shoulders, chest, the arm, the robe and its hem). The fragments you carry wait below as the pieces that fit them; drag each into its own gap and it clicks in (a wrong gap sends it back). Pieces set are kept (`S.statueM`); at ten the statue is whole and its plaque opens.
 - **2 Dec: statues, first step.** Sixteen statues, one per person from `minds.csv`, stand only in rooms 1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47 (no repeats; the other rooms have none). Each starts broken: no head, a cracked robe, chips on the floor. Statue fragments are now a count, not a bag item (`S.frags`, shown in the bag header): every room has a heap of them, 4, 3 and 3 in rooms 1–3 (ten by room 3), then 3 or 4 a room. Tap a broken statue to see how many pieces are in place; with ten set, it is whole and its plaque shows the dates, the quote and the bio. (For now "Set the pieces" sets them all at once; the drag game comes next.)
