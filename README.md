@@ -50,7 +50,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] On the iPhone: install the game (Settings → Site says how), open it from the Home Screen, try it with the phone on its side, and once with Airplane Mode on.
 
 ### Proof engine
-- [ ] Raise the hands-on share of 1.11 (43%) above 50%.
 - [ ] `tools/check-prompts.py` also checks corrections built from a template (``say(`…${…}`)``), which can name a point that has no letter.
 - [ ] 1.23 and 1.31: the learner moves the lines over.
 - [ ] Sweep all 48 proofs: turn the remaining watched frames that move comparison pieces (e.g. 11, 16, 44, 46, 48) into drags the learner does.
@@ -66,6 +65,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: 1.11 by hand, 43% → 75%.** New goal: "Draw a perpendicular on any line at a given point." Choose D; sweep D round C to E (CD and CE turn one colour); swing DE up into the equilateral triangle DEF; sweep D round F through E (FD and FE, radii of one circle, turn one colour); join F to C (angles DCF and FCE turn one colour: three equal sides, equal triangles); drag the two angles at C into a half-circle hollow with a bold perpendicular: "Two equal angles on a straight line are perpendicular." 6 moves by you, 2 by the engine (choosing D, one closing frame). Proofs that use 1.11 (13, 14, 46, 47, 48) still replay the short construction (`core`).
 - **1 Dec: install as an app.** The game can be added to the Home Screen (Settings → Site says how; Android gets an Install button). Installed, it opens full screen with no Safari bars, so Safari's edge swipe can't leave the game, and it has its own icon (a bronze plate with Proposition 1). An offline copy of the game and the site (`sw.js`, `app.webmanifest`, `icons/`) means it works with no connection. When online it still fetches the newest build first (falling back to the copy after 3 s), so updates show at once.
 - **1 Dec: a landscape layout for phones.** With the phone on its side, the buttons stand in a column on the left; the lock timer, speed meter and the plate's instructions move into the free space on the right, so nothing covers the plate, which keeps the full height. The proof on a phone's plate is drawn wider in both orientations. Buttons keep clear of the notch and rounded corners in an installed app. The computer-only hint "Press L (or hold the right mouse button)" no longer shows on a touch screen.
 - **1 Dec: Battery saver keeps the music.** Each song's echo is now built into the song when it is rendered, so the live echo (the costliest sound node) is no longer used for music at all. Battery saver now leaves the music on: it switches the live echo off for sound effects, plays songs only from their rendering, and still redraws still scenes a third as often.
