@@ -55,7 +55,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Game
 - [ ] Items table (`items.csv`): name, image, description, attributes, levels, consumable, sales price, ingredient, plus kind and buy price.
 - [ ] Statues rework: 10 fragments rebuild a statue; broken and finished art; one statue per mathematician; from room 3, more common later.
-- [ ] Mathematicians table: bios and quotes, with a count of complete entries.
 - [ ] Test every lock on a simulated Android phone (Chrome's phone emulation with touch; a full Android emulator needs hardware this workspace lacks) after the December performance work.
 - [ ] If the lock plates are still slow on phones, draw the proof figure into the game's canvas instead of an SVG layer over it.
 - [ ] Decide on the old top-down garden walk (`enterGreen` in `game/rooms.js`, unreachable since the glass doors lead straight to rooms): bring it back or delete it.
@@ -63,6 +62,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: mathematicians table (`minds.csv`).** 30 people considered; 16 complete (a portrait or photograph from life, a sourced quote, a 3–4 sentence bio, dates), one for each statue room: 1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, in order of birth. The other 14 are reserves, each with the reason it was left out (Euclid, Archimedes, Eratosthenes, Hypatia and Sophie Germain have no portrait from life). A "look" column records each person's features for the finished statue.
 - **2 Dec: phone speed confirmed.** No longer slow on the iPhone, so the "if it is still slow" timeline task is closed. Road Map gets a Human Needed section; Android testing is simulated.
 - **2 Dec: Fitzpatrick check, batch 4 (1.37–1.48): all 48 checked.** Table in NOTES.md. 1.15: B is given and you pull AE on to it. 1.30: letters G, H, J in the order they are made. Left for later: 1.26's second case, 1.43's letters.
 - **2 Dec: 1.45 reworked (first pass, for review).** Every point the learner uses is lettered, in the order it is made (F–Z, no I or L). Part 1 is Proposition 42 in full for triangle ABD: halve BD at G (BFD and a drop from F), copy angle E to G (triangle EHJ laid on GD, arm GK), carry GD to A (AM), pull GK on to N, carry GN to D (O), and drag GDON out of the figure onto P (PQRS). Part 2 is Proposition 44 for triangle DBC along RQ, with the two parallels swivelled (QTUV, W, X, Y, Z). Then two hollows show PQ, QZ and SR, RY are straight, and the two triangles slide onto their parallelograms. Engine: a marked point (`mk`) waits until the moves before it are done (angle E no longer flashes while BD is to be joined); `use` takes `{quick:1}`; the short version of 44 swivels its parallels; prompts with unlettered points fall back to plain words.
