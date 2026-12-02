@@ -49,7 +49,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 
 ### Proof engine
-- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batch 1 (1.1–1.12) done (NOTES.md); next 1.13–1.24, 1.25–1.36, 1.37–1.48. Letter differences in 1.2, 1.3 and 1.12 wait for a decision.
+- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batch 1 (1.1–1.12) done (NOTES.md); next 1.13–1.24, 1.25–1.36, 1.37–1.48.
 
 ### Game
 - [ ] Test every lock on a real iPhone and a real Android phone after the December performance work.
@@ -59,6 +59,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: letters follow the alphabet; 1.12 rebuilt.** Points are lettered in the order they are made, skipping I and L (NOTES.md). 1.2: E and F swapped, so E (on DB produced) comes first and AF = BC. 1.12: the circle meets AB at E and F; 1.10's compressed version builds triangle EFG below and its line from G cuts EF at H (no more replay of 1.9's second triangle); you join CE, CF, CH, flip triangle CEH over CH onto CFH, and drag the angles at H into the perpendicular hollow (70% → 83%).
 - **1 Dec: 1.1–1.12 checked against Fitzpatrick.** Constructions, figures and the relationship map (`uses`) all agree with Euclid. One fix: 1.10's midpoint was M in the figure but D in the proof list; it is now D, as in Euclid. Three letter differences (1.2, 1.3, 1.12) are listed in NOTES.md for a decision.
 - **1 Dec: the game loads in stages and starts from the phone's copy.** thumbs.js (230 KB, the figures cut on solved plates) now loads just after the title is on screen; until then a solved plate shows its lettering. Every game file is asked for with the build stamp (`?v=`), so the offline copy now serves those straight away instead of asking the network first: only the page itself checks for a new build. Title ready on a reload: about 180 ms → 85 ms in desktop Chrome; on a phone with a weak signal the saving is larger, as the 37 files no longer each wait on the network.
 - **1 Dec: `tools/make-thumbs.py` is repeatable.** It waits until a finished figure has stayed the same for three looks in a row (150 ms apart) before taking it, so a late redraw (1.28, 1.29) can't land on either side of the snapshot; two runs now give the same `thumbs.js` byte for byte. It is only run when a proof's finished figure changes; re-run now to bring the thumbnails up to date (differences were tenths of a pixel, plus this month's proof changes).
