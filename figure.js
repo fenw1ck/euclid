@@ -590,7 +590,7 @@ for(const x of op.drop||[]){W.gone.add(x);for(const k of[...W.segs])if(ends(k).i
    other end, through the grabbed one), so the line turns as a radius of it. The other side rises the same way at the
    same time, mirrored about the other end. Both circles light up and trace as the sides turn, and the two sides meet
    where the circles cross. W.e3={i,t,end}: t is how far round (0 to 1), end is the end being swung ("a" or "b").
-   ["drop","M","C","A","B"]: drag a line down from C; it lands at the foot on AB (the midpoint, under an equilateral apex).
+   ["drop","D","C","A","B"]: drag a line down from C; it lands at the foot on AB (the midpoint, under an equilateral apex).
    ["mk","D","C","A",{f}|{eq:[x,y]}|{min:[x,y],f}]: an automatic helper point on the ray from C through A.
    ["carry","E","A","B","C"]: drag the line BC so B lands on A; E is where C lands (Proposition 2).
    ["angcopy","E",[v,p,q],"A",{len}]: drag the angle at v over to A; it lands turned half a turn, and its arm from A

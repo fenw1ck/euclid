@@ -93,6 +93,26 @@ Features already in place: a control panel inside the figure (Solve, Step, Slowe
 - Phase key `dropSegs` removes segments for the proof animation.
 - **Direction of a helper parallel**: inside Prop 31, the new line runs from the point towards the end mapped to 31's `B` of the given line, so map `B` to the end on the side where the new point will be (e.g. `{A:"A",B:"C",C:"B"}` to run right).
 
+## Check against Fitzpatrick (Book I), batch 1: 1.1–1.12 (1 Dec 2026)
+Each proposition's given parts, construction, finished figure and `uses` (the relationship map) compared with Fitzpatrick's text and figure. ✓ = agrees. Letter differences are listed for a decision, not changed, unless the game contradicted itself.
+
+| Prop | Construction and figure | `uses` vs Euclid's citations | Letters | Done |
+|---|---|---|---|---|
+| 1.1 | ✓ circles on A and B, C where they cut. The game also offers the triangle below (D), Euclid draws one | ✓ none | ✓ | — |
+| 1.2 | ✓ AB, equilateral DAB, DA and DB produced, circle centre B through C, circle centre D | ✓ 1.1 | Euclid's G (on DB produced) is the game's **F**; Euclid's L (on DA produced) is the game's **E**; Euclid names the produced ends E and F | decide |
+| 1.3 | ✓ copy the short line to A (1.2), circle centre A cuts AB | ✓ 1.2 | Euclid's short line is **C** (game: CD); its copy AD is the game's **AG**; the cut point E is the game's **H** | decide |
+| 1.4 | ✓ (slide) | ✓ none | ✓ | — |
+| 1.5 | ✓ BD and CE produced, F at random on BD, AG = AF, join FC and GB. The game also makes BD = CE, which Euclid doesn't need | ✓ 1.3, 1.4 | ✓ | — |
+| 1.6 | ✓ suppose AB > AC, cut DB = AC off AB, join DC | ✓ 1.3, 1.4 | ✓ | — |
+| 1.7 | ✓ C and D on the same side, join CD | ✓ 1.5 | ✓ | — |
+| 1.8 | ✓ (slide, B onto E) | ✓ 1.7 | ✓ | — |
+| 1.9 | ✓ D at random on AB, AE = AD, DE, equilateral DEF away from A, join AF | ✓ 1.1, 1.3, 1.8 | ✓ | — |
+| 1.10 | ✓ equilateral ABC, bisect angle ACB by CD | ✓ 1.1, 1.4, 1.9 | Midpoint was **M** in the figure and steps but **D** in the proof list: renamed to **D**, as Euclid (also in its short versions and every `use 10`, now `{D:…}`) | fixed |
+| 1.11 | ✓ D at random on AC, CE = CD, equilateral FDE, join FC. The game adds the circle round F (1 Dec, by request) | ✓ 1.1, 1.3, 1.8 | ✓ | — |
+| 1.12 | ✓ D on the other side, circle centre C through D, bisect at H, join CH | ✓ 1.8, 1.10 | Euclid's circle meets AB at **E** and **G**; the game's at **F** and **G** | decide |
+
+Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
+
 ## Design rules
 
 ### Art style (house style, rule set 25 Nov 2026)
