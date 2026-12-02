@@ -1,13 +1,14 @@
 Tool,Kind,Props,Count
 amatch,hands-on,1.5,1
 angcopy,hands-on,1.32 1.37 1.38 1.39 1.40 1.42 1.43 1.44 1.46 1.47,10
-carry,hands-on,1.22 1.23 1.44 1.45 1.46 1.48,6
+carry,hands-on,1.22 1.23 1.24 1.44 1.45 1.46 1.48,7
 circ,hands-on,1.1 1.2 1.3 1.5 1.6 1.9 1.11 1.12 1.16 1.18 1.22 1.23,12
 drop,hands-on,1.10 1.12 1.16 1.42 1.44 1.45,6
 eqtri,hands-on,1.2 1.3 1.6 1.9 1.10 1.11 1.12 1.13 1.14 1.16 1.42 1.44 1.45 1.46 1.47 1.48,16
 ext,hands-on,1.2 1.3 1.5 1.6 1.14 1.15 1.16 1.17 1.20 1.21 1.27 1.28 1.29 1.31 1.32 1.44 1.45,17
 flip,hands-on,1.5 1.9 1.12 1.48,4
 gemin,hands-on,1.16 1.17 1.18 1.19 1.20 1.21 1.24 1.28 1.29 1.30 1.31 1.32 1.33 1.34 1.44 1.46,16
+grp,hands-on,1.24,1
 hmerge,hands-on,1.13,1
 hollow,hands-on,1.11 1.12 1.13 1.14 1.15 1.17 1.28 1.29 1.32 1.46,10
 home,hands-on,1.19 1.26 case 1 1.26 case 2 1.27 1.29 1.39 1.40,7
@@ -19,13 +20,14 @@ pretend,hands-on,1.7,1
 push,hands-on,1.6,1
 raise,hands-on,1.14,1
 reach,hands-on,1.16,1
-rot,hands-on,1.2 1.3 1.6 1.20 1.21 1.22 1.23 1.46 1.47 1.48,10
+rot,hands-on,1.2 1.3 1.6 1.20 1.21 1.22 1.23 1.24 1.46 1.47 1.48,11
 slide,hands-on,1.4 1.8,2
 spin,hands-on,1.37 1.38 1.41 1.42 1.43 1.47,6
 spinw,hands-on,1.15 1.28 1.29,3
 straighten,hands-on,1.7 1.25,2
 stretch,hands-on,1.7 1.14 1.26 case 1 1.26 case 2 1.27,5
-string,hands-on,1.20 1.24,2
+string,hands-on,1.20,1
+swing2,hands-on,1.24,1
 turn,hands-on,1.16,1
 wrong,hands-on,1.6 1.19 1.25 1.26 case 1 1.26 case 2 1.27 1.29 1.39 1.40,9
 place,tap,1.5 1.9 1.11 1.12 1.23 1.30 1.31 1.43,8
