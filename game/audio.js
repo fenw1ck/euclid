@@ -50,15 +50,19 @@ const SEQ={T:null,step:0,next:0,loops:0};
 const SBUF={};
 function renderSong(T){if(SBUF[T.name])return Promise.resolve(SBUF[T.name]);const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC||!ac)return Promise.resolve(null);
  const spb=60/T.bpm/4,L=T.len*spb,tail=1.2,sr=ac.sampleRate,off=new OAC(1,Math.ceil((L+tail)*sr),sr),live=ac,liveNB=NB;
- ac=off;NB=off.createBuffer(1,liveNB.length,sr);NB.getChannelData(0).set(liveNB.getChannelData(0));
- try{const out=off.createGain();out.connect(off.destination);for(let st=0;st<T.len;st++)playStep(T,st,st*spb+.02,spb,out)}finally{ac=live;NB=liveNB}
- const p=off.startRendering().then(buf=>{const n=Math.round(L*sr),b=live.createBuffer(1,n,sr),d=b.getChannelData(0),x=buf.getChannelData(0);d.set(x.subarray(0,n));
+ const offNB=off.createBuffer(1,liveNB.length,sr);offNB.getChannelData(0).set(liveNB.getChannelData(0));const out=off.createGain();out.connect(off.destination);
+ /* the notes are set up a bar at a time when the phone is idle, not all at once: a whole song is thousands of notes,
+    and making them in one go froze the game for a moment at every change of song */
+ const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(f,40);
+ const ready=new Promise(res=>{let st=0;const slice=()=>{ac=off;NB=offNB;try{for(const e=Math.min(T.len,st+16);st<e;st++)playStep(T,st,st*spb+.02,spb,out)}finally{ac=live;NB=liveNB}if(st<T.len)later(slice);else res()};later(slice)});
+ const p=ready.then(()=>off.startRendering()).then(buf=>{const n=Math.round(L*sr),b=live.createBuffer(1,n,sr),d=b.getChannelData(0),x=buf.getChannelData(0);d.set(x.subarray(0,n));
   for(let i=0;i+n<x.length;i++)d[i]+=x[n+i]; /* the last notes ring on into the start of the next loop */
   SBUF[T.name]=b;const keep=[SEQ.T&&SEQ.T.name,TRACKS[(S.track+1)%TRACKS.length].name];for(const k in SBUF)if(!keep.includes(k)&&SBUF[k]instanceof AudioBuffer)delete SBUF[k];return b}).catch(()=>{delete SBUF[T.name];return null});
  SBUF[T.name]=p;return p}
 function playTrack(i){S.track=((i%TRACKS.length)+TRACKS.length)%TRACKS.length;save();if(SEQ.src){try{SEQ.src.stop()}catch(e){}SEQ.src=null}SEQ.T=build(TRACKS[S.track]);SEQ.step=0;SEQ.loops=0;if(ac)SEQ.next=ac.currentTime+.1;trSel.value=S.track;
- if(ac){const T=SEQ.T;renderSong(T).then(()=>renderSong(build(TRACKS[(S.track+1)%TRACKS.length])))}}
-function sched(){if(!SEQ.T||!ac)return;const T=SEQ.T,spb=60/T.bpm/4,L=T.len*spb;
+ if(ac&&!musicOff()){const T=SEQ.T;renderSong(T).then(()=>{if(!musicOff())renderSong(build(TRACKS[(S.track+1)%TRACKS.length]))})}}
+const musicOff=()=>S.muted||!(S.vol>0);
+function sched(){if(!SEQ.T||!ac)return;if(musicOff()){if(SEQ.src){try{SEQ.src.stop()}catch(e){}SEQ.src=null;SEQ.step=0;SEQ.loops=0}SEQ.next=ac.currentTime+.05;return}const T=SEQ.T,spb=60/T.bpm/4,L=T.len*spb;
 if(SEQ.src){if(ac.currentTime>=SEQ.end-.1){SEQ.src=null;playTrack(S.track+1)}return} /* the buffer is playing: wait for the song to end */
 if(SEQ.next<ac.currentTime-.25)SEQ.next=ac.currentTime+.05;
 while(SEQ.next<ac.currentTime+.15){if(SEQ.step===0&&SBUF[T.name]instanceof AudioBuffer){const src=ac.createBufferSource();src.buffer=SBUF[T.name];src.loop=true;src.connect(musicBus);src.start(SEQ.next);SEQ.end=SEQ.next+(2-SEQ.loops)*L;src.stop(SEQ.end+.05);SEQ.src=src;return}
@@ -92,7 +96,7 @@ const trSel=document.getElementById("track"),muteB=document.getElementById("mute
 TRACKS.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t.name;trSel.appendChild(o)});trSel.value=S.track;volI.value=S.vol;setVol();
 trSel.addEventListener("change",()=>{audioInit();playTrack(+trSel.value)});
 document.getElementById("nexttr").addEventListener("click",()=>{audioInit();playTrack(S.track+1)});
-muteB.addEventListener("click",()=>{audioInit();S.muted=!S.muted;save();setVol()});
-volI.addEventListener("input",()=>{audioInit();S.vol=+volI.value;if(S.muted&&S.vol>0)S.muted=false;save();setVol()});
+muteB.addEventListener("click",()=>{audioInit();S.muted=!S.muted;save();setVol();if(!musicOff())playTrack(S.track)});
+volI.addEventListener("input",()=>{audioInit();const was=musicOff();S.vol=+volI.value;if(S.muted&&S.vol>0)S.muted=false;save();setVol();if(was&&!musicOff())playTrack(S.track)});
 let toastT;function toast(m){const e=document.getElementById("toast");e.textContent=m;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 

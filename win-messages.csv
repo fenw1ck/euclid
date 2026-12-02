@@ -43,8 +43,8 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.41,A parallelogram is double a triangle,A parallelogram is double the triangle on its base!,3,1,0,1,75%,1 watched frame,line morph spin
 1.42,Make a parallelogram equal to a triangle,A triangle reshaped into a parallelogram with any angle!,14,2,1,1,88%,Prop 31; 1 watched frame,angcopy drop eqtri lay line morph par spin
 1.43,Complements of a parallelogram,The complements are equal!,9,3,2,1,75%,choose a point; Prop 31; 1 watched frame,angcopy line par piece place spin
-1.44,Apply a parallelogram to a line,Any area can be laid along any line!,10,7,2,5,59%,Prop 42; Prop 31; 5 watched frames,angcopy ext lay line par pgram
-1.45,A parallelogram equal to any straight-sided figure,Any straight-sided figure can become a parallelogram!,2,9,2,7,18%,Prop 42; Prop 44; 7 watched frames,apl lay line pgram
+1.44,Apply a parallelogram to a line,Any area can be laid along any line!,19,6,1,5,76%,Prop 31; 5 watched frames,angcopy carry drop eqtri ext lay line par
+1.45,A parallelogram equal to any straight-sided figure,Any straight-sided figure can become a parallelogram!,19,8,1,7,70%,Prop 42; 7 watched frames,carry drop eqtri ext lay line pgram
 1.46,A square on a line,A square on any line!,7,5,1,4,58%,Prop 31; 4 watched frames,angcopy carry eqtri line par rot
 1.47,The Pythagorean theorem,The square on the long side equals the other two squares!,16,6,3,3,73%,Prop 11; Prop 46 ×2; 3 watched frames,angcopy eqtri line morph perp rot spin sq
 1.48,Converse of the Pythagorean theorem,Squares that add up mean a right angle!,6,6,0,6,50%,6 watched frames,carry eqtri line rot

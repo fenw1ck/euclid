@@ -55,11 +55,12 @@ function renderSettings(){const box=document.getElementById("settings");box.styl
  <div class="row" style="margin-top:6px"><button class="btn" id="stkr">Reset the keys</button><span class="bn">T turns round, N switches the corner map.</span></div>
  <h3>Mouse</h3><div class="row"><label>Look speed <input type="range" id="stsens" min="0.3" max="2.5" step="0.1" value="${sens}"></label><label><input type="checkbox" id="stinv" ${S.invertY?"checked":""}> Invert looking up and down</label></div>
  <p class="bn">L, or hold the right mouse button, to look around; click to act on what is under the pointer.</p>
+ <h3>Phone</h3><div class="row"><label><input type="checkbox" id="stperf" ${PERF.on?"checked":""}> Show the speed meter</label></div><p class="bn">Frames a second, the slowest frame and the longest touch delay, at the top of the screen. If the game feels slow, these numbers say where.</p>
  <h3>Music</h3><div class="row musicslot" id="stmus"></div>`;
  document.getElementById("stx").onclick=menuClose;document.getElementById("stsch").onclick=()=>{setMode("scholar");renderSettings()};document.getElementById("stdc").onclick=()=>{setMode("crawler");renderSettings()};
  box.querySelectorAll("[data-rb]").forEach(b=>b.onclick=()=>{REBIND=REBIND===b.dataset.rb?null:b.dataset.rb;renderSettings()});
  document.getElementById("stkr").onclick=()=>{for(const a in KEYDEF)EN.keys.MAP[a]=KEYDEF[a].slice();delete S.keymap;save();REBIND=null;renderSettings()};
- document.getElementById("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};document.getElementById("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
+ document.getElementById("stperf").onchange=e=>{S.perf=e.target.checked;save();perfShow(S.perf)};document.getElementById("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};document.getElementById("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
  const m=document.getElementById("music");if(!MUSICPARENT)MUSICPARENT=m.parentNode;document.getElementById("stmus").appendChild(m)}
 /* a key pressed while Settings waits for one: bind it (and take it off any other action) */
 addEventListener("keydown",e=>{if(!REBIND||MENU!=="settings")return;e.preventDefault();e.stopImmediatePropagation();const k=e.key.toLowerCase();if(k==="escape"){REBIND=null;renderSettings();return}
@@ -119,4 +120,4 @@ document.getElementById("help").addEventListener("click",()=>{if(scene==="lock"&
 document.getElementById("bagb").addEventListener("click",()=>{audioInit();if(MENU==="inv")menuClose();else if(SHOP)bagClose();else menuOpen("inv")});
 document.getElementById("toolb").addEventListener("click",()=>{audioInit();if(PLQ)hidePlaque();else axCard()});
 document.getElementById("mapb").addEventListener("click",()=>{audioInit();if(MENU)menuClose();else menuOpen("map")});
-go("title");requestAnimationFrame(frame);
+perfShow(S.perf||/[?&]perf=1/.test(location.search));go("title");requestAnimationFrame(frame);

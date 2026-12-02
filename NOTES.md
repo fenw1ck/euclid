@@ -67,7 +67,7 @@ Features already in place: a control panel inside the figure (Solve, Step, Slowe
 - A `use` op's "away:X" hint is translated only at the level where it is written, so it passes correctly through nested uses (for example 32 → 31 → 23).
 - "Watch the proof again" restarts from the figure as it was before the proof animation began.
 - **Tidy-up after a `use`** (visual only): once every step of a "Use Proposition N" is done, its unlabelled helper points, the lines and rays touching them, and its circles are no longer drawn, and Fit ignores them. Logic is unchanged. `hideSegs:[...]` hides named segments left over from a use (e.g. `DE` in 42).
-- **Compressed versions (`BYID_M`, 24 Nov 2026)**: the first time a proof uses one of Props 1, 2, 3, 9, 10, 11, 23, 31 or 46, the learner does a compressed version of that proposition's own construction, built from moves they already know, so they see how the result is made. Later uses of the same proposition in that proof are a tap (the short version below); Slower still opens the full construction, from any compressed step (each carries the innermost `prop` and `path`). The last move of a compressed version shows the proposition's burst.
+- **Compressed versions (`BYID_M`, 24 Nov 2026)**: the first time a proof uses one of Props 1, 2, 3, 9, 10, 11, 23, 31, 42, 44 or 46 (42 and 44 added 1 Dec 2026: 42 halves the base, copies the angle and carries two lines across; 44 is its full construction with each parallel carried across instead of Prop 31), the learner does a compressed version of that proposition's own construction, built from moves they already know, so they see how the result is made. Later uses of the same proposition in that proof are a tap (the short version below); Slower still opens the full construction, from any compressed step (each carries the innermost `prop` and `path`). The last move of a compressed version shows the proposition's burst.
   - 1 (`eqtri`, reworked 26 Nov 2026): A and B flash; the learner grabs either end, and the third corner flashes. They swing that end round its circle (centred on the other end), so the line turns as a radius; the other side rises the same way at the same time, mirrored, and both circles light up and trace until the sides meet where the circles cross. This is Euclid's construction done by hand: two circles of radius AB, the corner where they cross. Prop 1's `core` is this too, so every use of Prop 1 (in 2, 9, 10, 11, 48, and through them every proof built on those) is this swing; there is no tap or pull version of Prop 1 anywhere. Solve grabs B.
   - 2: carry the line over (`carry`). 3: carry it, then swing it onto the line (`rot`).
   - 9: equal marks on both arms (automatic `mk`), join them, equilateral triangle on the join, join the corner to its apex.
@@ -116,6 +116,33 @@ Features already in place: a control panel inside the figure (Solve, Step, Slowe
 - In a phase, give equal parts the same `col` value (wedges, polys, paths); different `col` values mean "compared, not equal" and come out grey.
 - Dark mode lightens every colour in the order by 30% (`setPal`).
 - The learner can still double-click a line to colour it.
+
+### Prompts (rule set 1 Dec 2026)
+The words the learner reads come in three kinds. The **progress line** ("Next: …", made by `describe()` in figure.js) says
+the next move; on a game lock it is the plate caption. A **correction** (`say("…")`) answers a move that fell short. A
+**burst** ("Equal lines", "Prop 31", the win message) confirms what just happened.
+1. **One move, verb first.** A progress line names one move, starting with what the hands do: drag, swing, sweep,
+   pull, slide, turn, flip, drop, carry, push, tap. Use the same verb for the same move in every proof, so a learner
+   who has swung a line once knows "swing" for good. "tap" only for a tap.
+2. **Say where it ends.** Give the end of the move: "onto DF", "up to the flashing point", "until the arc crosses the
+   line". The learner should know when to let go.
+3. **Point at what glows.** Every prompt matches something pulsing, flashing or arrowed on the figure, and a prompt
+   never asks for a move nothing on screen shows. Name only lettered points; a point without a letter is "the glowing
+   point" or "the flashing end", never a helper's name.
+4. **Short enough for a phone.** A progress line is at most 14 words (the "(Prop N)" label not counted); a correction
+   at most 16; a burst 2–4 words, the win message one short sentence ending in "!". On a phone plate the caption has
+   about two lines. A reason or a "because" goes in the step list or Euclid's proof card, not the prompt.
+5. **Plain words.** Line, circle, point, corner, side, angle, triangle, square. Euclid's terms (perpendicular,
+   bisect, parallelogram) only where the step list and the burst already use them, and never as the only clue.
+6. **Corrections say what to do, not what went wrong.** "Drag it further, all the way past the arrow." Never blame,
+   never "wrong". One sentence, capital letter, full stop.
+7. **Form.** A progress line follows "Next: ", so it starts with a small letter and has no full stop. Corrections and
+   bursts are sentences. Points are capital letters run together (AB, the angle ABC).
+8. **A short version** of an earlier proposition reads "tap the glow to <its plain-English line> (Prop N)", using the
+   `SHORT` line from proofs.js, which is also the burst.
+9. **Check them.** `python3 tools/check-prompts.py` solves all 48 (every case), collects every progress line and
+   every correction, checks rules 1, 4 and 7 and writes `prompts.csv` (each prompt, where it appears, and any rule it
+   breaks). Run it after changing a proof, a move type or `describe()`. A new move type needs a `describe()` line.
 
 ### Patterns for kinds of proof
 - **Proof by contradiction** (6, 7, 14, 18–20, 27, …): the learner slides a point to a "wrong" spot, and the logic forces it back.

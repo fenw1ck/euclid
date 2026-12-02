@@ -17,11 +17,12 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 2. **When work is finished, it moves.** A finished Road Map item is ticked and moved to Completed, with the date. Work that was never on the Road Map is still added to Completed when it is done.
 3. **Claude says what comes next.** At the end of every piece of work, Claude tells the user in the chat what the next chunk of the Road Map is: the next unticked items from the top, about one session's worth.
 4. **The learner only makes moves that advance the proof.** The figure flashes what to touch next, with an arrow showing which way to drag. A click is not the learner's work; drags, swings, sweeps and slides are.
-5. **Colour only marks equal things**, in one colour-blind-safe order (`PAL`). Anything shaded but not equal is grey.
-6. **Change the build stamp whenever any `.js` file changes** (`BUILD` in `game/base.js`, and the `?v=` on every script tag in `game.html` and `index.html`), so phones never mix old cached files with new ones.
-7. **Keep phones fast.** Test on a phone-sized screen. Only the room you are in and the rooms next to it are kept in memory; the screen is redrawn only when something moves.
-8. **Art in `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
-9. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
+5. **Prompts follow the prompt rules** (NOTES.md, "Prompts"): one move, verb first, at most 14 words, pointing at what glows. Run `python3 tools/check-prompts.py` after changing any words or moves.
+6. **Colour only marks equal things**, in one colour-blind-safe order (`PAL`). Anything shaded but not equal is grey.
+7. **Change the build stamp whenever any `.js` file changes** (`BUILD` in `game/base.js`, and the `?v=` on every script tag in `game.html` and `index.html`), so phones never mix old cached files with new ones.
+8. **Keep phones fast.** Test on a phone-sized screen. Only the room you are in and the rooms next to it are kept in memory; the screen is redrawn only when something moves.
+9. **Art in `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
+10. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
 
 ### Files
 
@@ -34,13 +35,27 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 | `game.html`, `game/*.js` | The game, split into ten files that load in order |
 | `world.js` | The fixed plan of the house (made by `tools/make-world.py`) |
 | `win-messages.csv`, `tools-index.csv` | Step counts and tools per proof (made by `tools/make-win-messages.py`) |
+| `prompts.csv` | Every prompt, where it appears and any rule it breaks (made by `tools/check-prompts.py`) |
 
 ## Road Map
 
+### Mobile (top priority)
+- [ ] Play a few locks on an iPhone with the speed meter on (Settings → Phone) and report the three numbers: frames a second, slowest frame, touch delay. Front-door locks (1, 4) and a Home-proof lock (e.g. 1.3) separately.
+- [ ] If it is still slow: record a Safari Timeline on the real iPhone (iPhone plugged into a Mac, Safari → Develop → the iPhone → Timelines) while dragging on a lock, and fix what it shows.
+- [ ] Automatic quality: when the speed meter sees slow frames, drop the canvas resolution (2× → 1.5× → 1×) and the extra glow, without being asked.
+- [ ] Front-door locks (1 and 4) on their own small canvas over the plate, so a move repaints only the plate, never the whole screen.
+- [ ] Draw a drag's moving parts (the line under the finger, the ghost triangle) on their own layer, so a drag no longer rebuilds the whole figure each frame.
+- [ ] Bigger, friendlier touch targets on phones: a finger needs about 44 points (Apple's guideline); grab radius scaled to the screen, and a gentle snap when a drag ends near its target.
+- [ ] A bigger plate on phones: in portrait the proof plate uses most of the screen width, with larger lettering; pinch to zoom on the figure.
+- [ ] A landscape layout: the buttons and music bar move to the sides and the plate fills the height.
+- [ ] Install as an app (Add to Home Screen): a web app manifest and an offline cache, so the game opens full screen without Safari's bars, starts instantly and works offline.
+- [ ] Phone touches that are not the game: no double-tap zoom, no long-press menu, no text selection, no swipe-back by accident on the plate.
+- [ ] Keep the screen awake while a lock is open (Screen Wake Lock), and a buzz on Android when a step clicks into place.
+- [ ] Battery saver setting: music off, the reverb baked into the songs instead of played live, and still scenes redrawn even less often.
+
 ### Proof engine
-- [ ] Write the rules for how prompts are written (the progress line and the plate captions).
-- [ ] Compressed versions of Props 42 and 44, so 44 and 45 replay them instead of a tap.
-- [ ] Raise the hands-on share of 1.11 (43%) and 1.45 (18%) above 50%.
+- [ ] Raise the hands-on share of 1.11 (43%) above 50%.
+- [ ] `tools/check-prompts.py` also checks corrections built from a template (``say(`…${…}`)``), which can name a point that has no letter.
 - [ ] 1.23 and 1.31: the learner moves the lines over.
 - [ ] Sweep all 48 proofs: turn the remaining watched frames that move comparison pieces (e.g. 11, 16, 44, 46, 48) into drags the learner does.
 - [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map.
@@ -55,6 +70,9 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: the rules for prompts** (NOTES.md, "Prompts"): one move, verb first; say where it ends; point at what glows; at most 14 words for a phone; plain words; corrections say what to do. `tools/check-prompts.py` checks all 248 prompts over every proof and writes `prompts.csv`; the 12 that broke a rule were fixed (mostly a 21-word "swing round its circle" line), and it caught 1.45 showing an engine name ("_9").
+- **1 Dec: compressed versions of Props 42 and 44.** 42: halve the base, copy the angle, carry two lines across. 44: as in full, with each parallel carried across. 44 and 45 replay them instead of a tap, with the same finished figures (checked point by point, also with Slower). 1.44 hands-on 59% → 76%, 1.45 18% → 70%, the book 74% → 76%.
+- **1 Dec: iPhone lag, second round.** Measured with Safari's engine (WebKitGTK) slowed down, where a 0.6 s drag on a proof plate took 5.4 s to answer. Pulsing rings, blinking lines and arrows moved to their own pre-made layers that the graphics chip animates, so the figure is no longer repainted 60 times a second just to make the hints glow; hints pause while a finger is down; the figure is only rebuilt when it changes; the plate's place on screen is measured once per touch. Front-door locks repaint only the plate and draw the gold shine and finger trail in 6 strokes instead of up to 720; still locks redraw 30 times a second. Songs are rendered a bar at a time when the phone is idle (no more freeze at each change of song), and nothing is played or rendered while the music is off. The lock timer is a page element under the buttons (it used to cover them). The canvas is sized to the visible window, which fixes the squashed plate on iPhone. New: the speed meter (Settings → Phone, or `game.html?perf=1`).
 - **1 Dec: the proof engine is shared (no more iframe).** `figure.js` and `figure.css` hold the engine; the site and the game both use it. Lock plates and the Solved Puzzles tab draw the figure straight onto the plate instead of loading a second copy of the site.
 - **1 Dec: redraw only when needed.** Rooms, doors, the map and the title redraw every frame only while something moves; when still, 15–30 times a second (was up to 60).
 - **1 Dec: `game.html` split into ten files** in `game/` (base, audio, draw, intro, locks, halls, map, rooms, systems, ui), cached separately.

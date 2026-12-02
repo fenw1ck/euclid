@@ -202,8 +202,13 @@ function drawMinimap(){const RT=roomType(hallId),RW=CURG.RW,RL=CURG.RL,s=Math.mi
 let LT=null;
 function lockGate(id){if(solved(id))return true;if(scholar()){LT=null;return true}if(EN.locks.cooling(S,id)){toast(`This lock has sealed itself. It opens again in ${Math.ceil(EN.locks.left(S,id))} game minutes.`);sfxRattle();return false}
  const pf=PROOF(id),steps=(pf&&pf.steps&&pf.steps.length)||(FIGS[id]&&FIGS[id].steps&&FIGS[id].steps.length)||6;LT={n:id,t0:now(),limit:EN.locks.limit(steps)};return true}
-function drawLockTimer(){if(!LT||scene!=="lock")return;if(solved(LT.n)||lockId!==LT.n){LT=null;return}const T=now();if(paused())LT.t0+=T-(LT.seen||T);LT.seen=T;const el=(now()-LT.t0)/1000,left=LT.limit-el,u=clamp(left/LT.limit,0,1);
- ctx.fillStyle="rgba(0,0,0,.45)";ctx.fillRect(W/2-150,8,300,22);ctx.fillStyle=u<.2?"#e0402a":"#e0b040";ctx.fillRect(W/2-148,10,296*u,18);ctx.fillStyle="#fff";ctx.font="13px Georgia";ctx.textAlign="center";ctx.fillText(`${Math.floor(Math.max(0,left)/60)}:${String(Math.floor(Math.max(0,left)%60)).padStart(2,"0")} before the lock seals`,W/2,24);ctx.textAlign="left";
+/* the lock timer is a page element (#ltimer) under the buttons, not canvas pixels, so the canvas can stay still while a
+   proof is on the plate. Its bar shrinks by transform (the graphics chip does it) and its words change once a second. */
+const LTE=document.getElementById("ltimer");let LTW="";
+function lockTimerOff(){if(LTE.style.display!=="none")LTE.style.display="none";LTW=""}
+function drawLockTimer(){if(!LT||scene!=="lock")return lockTimerOff();if(solved(LT.n)||lockId!==LT.n){LT=null;return lockTimerOff()}const T=now();if(paused())LT.t0+=T-(LT.seen||T);LT.seen=T;const el=(now()-LT.t0)/1000,left=LT.limit-el,u=clamp(left/LT.limit,0,1);
+ if(LTE.style.display!=="block")LTE.style.display="block";const bar=LTE.firstChild;bar.style.transform=`scaleX(${u.toFixed(3)})`;const low=u<.2?"1":"";if(bar.dataset.low!==low)bar.dataset.low=low;
+ const w=`${Math.floor(Math.max(0,left)/60)}:${String(Math.floor(Math.max(0,left)%60)).padStart(2,"0")} before the lock seals`;if(w!==LTW){LTW=w;LTE.lastChild.textContent=w}
  if(left<=0&&!fade){const n=LT.n;LT=null;EN.locks.seal(S,n);hurt(EN.locks.DAMAGE,"the lock snapped shut on your fingers");setTimeout(()=>toast(`Out of time: lock ${n} seals for ${EN.locks.COOLDOWN_MIN} game minutes.`),1400);fadeTo(lockFrom,700)}}
 /* --- greenhouse trees: fruit to pick, then wood to cut --- */
 function treeTap(h){if(scholar())return;const P=h.pl,ready=!S.fruit[h.key]||EN.clock.now(S)-S.fruit[h.key]>EN.clock.DAY;

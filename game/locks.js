@@ -57,6 +57,14 @@ const BLANK=mkLock(),FULL=Object.assign(mkLock(),{dA:true,dB:true,AC:1,BC:1,C:1,
 let LK=mkLock();
 function covRuns(cov){if(cov.every(v=>v>0))return[[0,360]];const st=cov.findIndex(v=>v===0),runs=[];let i0=-1;for(let k=1;k<=360;k++){const i=(st+k)%360,on=cov[i]>0;if(on&&i0<0)i0=k;if(!on&&i0>=0){runs.push([(st+i0)%360,k-i0]);i0=-1}}return runs}
 const covered=(cov,d)=>cov[d]>0||cov[(d+359)%360]>0||cov[(d+1)%360]>0;
+/* the gold shine on a freshly cut circle and the finger's trail, drawn in a few strokes: pieces are grouped by
+   brightness into six steps instead of one stroke per degree or per finger move (a phone draws each stroke separately) */
+const SHINE_STEPS=6;
+function shineArc(cx,cy,r,cov,T,LIFE,gw,col="255,200,95"){const D2R=Math.PI/180,bk=Array.from({length:SHINE_STEPS},()=>[]);
+ for(let i=0;i<360;i++){const age=T-cov[i];if(cov[i]>1&&age<LIFE){const j=Math.min(SHINE_STEPS-1,Math.floor((1-age/LIFE)*SHINE_STEPS));const L=bk[j];if(L.length&&L[L.length-1][1]===i)L[L.length-1][1]=i+1;else L.push([i,i+1])}}
+ bk.forEach((L,j)=>{if(!L.length)return;const a=(j+.5)/SHINE_STEPS;ctx.strokeStyle=`rgba(${col},${a*.9})`;ctx.lineWidth=gw*(1+a*2.2);ctx.beginPath();for(const[s0,e0]of L){ctx.moveTo(cx+r*Math.cos(s0*D2R),cy+r*Math.sin(s0*D2R));ctx.arc(cx,cy,r,s0*D2R,(e0+.2)*D2R)}ctx.stroke()})}
+function drawTrail(tr,P,T,gw){const bk=Array.from({length:SHINE_STEPS},()=>[]);for(let i=1;i<tr.length;i++){if(tr[i].brk)continue;const a=1-(T-tr[i].t)/750;bk[Math.max(0,Math.min(SHINE_STEPS-1,Math.floor(a*SHINE_STEPS)))].push([P(tr[i-1].p),P(tr[i].p)])}
+ bk.forEach((L,j)=>{if(!L.length)return;const a=(j+.5)/SHINE_STEPS;ctx.strokeStyle=`rgba(255,205,110,${a*.95})`;ctx.lineWidth=1+a*gw*2.4;ctx.beginPath();for(const[p0,p1]of L){ctx.moveTo(...p0);ctx.lineTo(...p1)}ctx.stroke()})}
 function drawL1(cx,cy,R,lk,live){const T=now(),P=q=>[cx+q[0]*R,cy+q[1]*R],A=P(L1.A),B=P(L1.B),C=P(L1.C),r=L1.r*R,gw=Math.max(1.6,R*.02),D2R=Math.PI/180;
 groove(()=>{ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B)},gw);
 for(const[k,c]of[["cA",A],["cB",B]])for(const[s,n]of covRuns(lk[k]))groove(()=>{ctx.beginPath();ctx.arc(c[0],c[1],r,s*D2R,(s+n)*D2R)},gw);
@@ -65,11 +73,11 @@ const dot=p=>{ctx.fillStyle="rgba(40,20,4,.85)";circ(p[0]-gw*.2,p[1]-gw*.2,gw*1.
 dot(A);dot(B);if(lk.C)dot(C);
 /* the magic: newly cut grooves shine, then fade */
 ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";const LIFE=1500;
-for(const[k,c]of[["cA",A],["cB",B]]){const cov=lk[k];for(let i=0;i<360;i++){const age=T-cov[i];if(cov[i]>1&&age<LIFE){const a=1-age/LIFE;ctx.strokeStyle=`rgba(255,200,95,${a*.9})`;ctx.lineWidth=gw*(1+a*2.2);ctx.beginPath();ctx.arc(c[0],c[1],r,i*D2R,(i+1.2)*D2R);ctx.stroke()}}}
+for(const[k,c]of[["cA",A],["cB",B]])shineArc(c[0],c[1],r,lk[k],T,LIFE,gw);
 for(const[k,p,q]of[["AB",A,B],["AC",A,C],["BC",B,C]]){const age=T-lk[k];if(lk[k]>1&&age<LIFE){const a=1-age/LIFE;ctx.strokeStyle=`rgba(255,200,95,${a*.9})`;ctx.lineWidth=gw*(1+a*2.6);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke()}}
 if(lk.C>1&&T-lk.C<1200){const a=1-(T-lk.C)/1200;glow(C[0],C[1],R*.2*(1.4-a),a,[255,230,150]);for(let i=0;i<10;i++){const an=i*.628+T*.002,d=R*.15*(1-a);ctx.fillStyle=`rgba(255,240,190,${a})`;ctx.fillRect(C[0]+Math.cos(an)*d,C[1]+Math.sin(an)*d,2,2)}}
 if(lk.won>1){const age=(T-lk.won)/1000;if(age<2.4){const a=Math.sin(Math.PI*clamp(age/2.4))*.5;ctx.fillStyle=`rgba(255,200,90,${a})`;poly([A,B,C]);ctx.fill()}}
-if(live){lk.trail=lk.trail.filter(q=>T-q.t<750);const tr=lk.trail;for(let i=1;i<tr.length;i++){if(tr[i].brk)continue;const a=1-(T-tr[i].t)/750,p0=P(tr[i-1].p),p1=P(tr[i].p);ctx.strokeStyle=`rgba(255,205,110,${a*.95})`;ctx.lineWidth=1+a*gw*2.4;ctx.beginPath();ctx.moveTo(...p0);ctx.lineTo(...p1);ctx.stroke()}
+if(live){lk.trail=lk.trail.filter(q=>T-q.t<750);drawTrail(lk.trail,P,T,gw);
 if((lk.drag||lk.auto)&&lk.tip){const h=P(lk.tip);glow(h[0],h[1],R*.17,.85);glow(h[0],h[1],R*.05,1,[255,250,225]);for(let i=0;i<6;i++){const an=Math.random()*6.28,d=Math.random()*R*.09;ctx.fillStyle="rgba(255,236,180,.9)";ctx.fillRect(h[0]+Math.cos(an)*d,h[1]+Math.sin(an)*d,1.6,1.6)}}}
 ctx.restore();
 if(live&&!lk.won&&!lk.drag&&!lk.auto){const t=T/1000,pb=R*.035;if(!lk.dA)pulse(...B,pb,t);if(!lk.dB)pulse(...A,pb,t+.5);if(lk.dA&&lk.dB){if(!lk.AC){pulse(...A,pb,t);pulse(...C,pb,t)}else if(!lk.BC){pulse(...B,pb,t);pulse(...C,pb,t)}}}}
@@ -98,9 +106,14 @@ const nm=NAMES[id]||"";ctx.font=`600 ${big}px Georgia,serif`;const w=ctx.measure
 let LOCKBG=null;
 function lockBg(){const k=W+"|"+H+"|"+DPR+"|"+lockId;if(LOCKBG&&LOCKBG.k===k)return LOCKBG;const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);
 try{const{P,cx,cy}=lockGeo();ctx.drawImage(woodCanvas(),0,0,W,H);glow(cx,cy,P*1.6,.18,[255,170,60]);drawPlate(cx,cy,P);plateLabel(lockId,cx,cy,P)}finally{ctx=keep}return LOCKBG={k,c,shown:false}}
-function lockStill(){const b=lockBg();if(!EMB||fade||!b.shown){if(EMB&&!fade)b.shown=true;else b.shown=false;return false}
-if(LT){ctx.save();ctx.setTransform(1,0,0,1,0,0);const y=Math.round(4*DPR),h=Math.round(32*DPR);ctx.drawImage(b.c,0,y,b.c.width,h,0,y,b.c.width,h);ctx.restore()}return true}
-function drawLock(t){if(lockStill()){placeEmbed();return}ctx.drawImage(lockBg().c,0,0,W,H);const{R,P,cx,cy}=lockGeo(),T=now(),dt=Math.min(.05,(T-lastT)/1000);
+/* blit part of the backdrop back onto the screen (x,y,w,h in screen pixels) */
+function lockBlit(b,x,y,w,h){const k=DPR,X=Math.max(0,Math.floor(x*k)),Y=Math.max(0,Math.floor(y*k)),X2=Math.min(b.c.width,Math.ceil((x+w)*k)),Y2=Math.min(b.c.height,Math.ceil((y+h)*k));if(X2<=X||Y2<=Y)return;
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(b.c,X,Y,X2-X,Y2-Y,X,Y,X2-X,Y2-Y);ctx.restore()}
+/* Once the whole backdrop is on screen, a frame only repaints what can change: the plate (front-door locks). A Home
+   proof on the plate (EMB) is drawn by figure.js above the canvas, so then the canvas is not touched at all. */
+function lockStill(){const b=lockBg();if(fade||!b.shown){ctx.drawImage(b.c,0,0,W,H);b.shown=!fade;return!!EMB&&b.shown}
+ if(EMB)return true;const{P,cx,cy}=lockGeo(),e=P*1.25;lockBlit(b,cx-e,cy-e,2*e,2*e);return false}
+function drawLock(t){if(lockStill()){placeEmbed();return}const{R,P,cx,cy}=lockGeo(),T=now(),dt=Math.min(.05,(T-lastT)/1000);
 if(LKF&&LKF.drag&&LKF.drag.k==="copy"&&LKF.tip){const s_=LKF.def.steps[LKF.step];if(s_&&s_.t==="copy")gcopy(LKF,LKF.drag,LKF.tip,s_,dt)}if(EMB)placeEmbed();else if(lockId===4)drawL4(cx,cy,R,LK4,true);else if(FIGS[lockId])drawFig(cx,cy,R,LKF,true);else{stepAuto(dt);drawL1(cx,cy,R,LK,true)}drawHelp(cx,cy,R)}
 function toLocal(x,y){const{R,cx,cy}=lockGeo();return[(x-cx)/R,(y-cy)/R]}
 const angDeg=(c,p)=>Math.atan2(p[1]-c[1],p[0]-c[0])*180/Math.PI;
@@ -153,7 +166,7 @@ if(lk.won>1){const age=(T-lk.won)/1000;if(age<2.4){const a=Math.sin(Math.PI*clam
 if(live){const g=lk.ghost;if(g&&g.t==="s"){ctx.strokeStyle="rgba(255,205,110,.5)";ctx.lineWidth=gw*1.8;ctx.beginPath();ctx.moveTo(...P(g.p));ctx.lineTo(...P(g.q));ctx.stroke()}
 else if(g&&g.t==="a"){const V=P(g.V),d=wrapA(g.a2-g.a1);ctx.fillStyle="rgba(255,200,90,.32)";ctx.beginPath();ctx.moveTo(...V);ctx.arc(V[0],V[1],R*.16,g.a1,g.a1+d,d<0);ctx.closePath();ctx.fill()}
 else if(g&&g.t==="t"){const q=Object.values(g.pts).map(P);ctx.fillStyle="rgba(255,200,90,.16)";poly(q);ctx.fill();ctx.strokeStyle="rgba(255,210,120,.55)";ctx.lineWidth=gw*1.2;poly(q);ctx.stroke()}
-lk.trail=lk.trail.filter(q=>T-q.t<750);const tr=lk.trail;for(let i=1;i<tr.length;i++){if(tr[i].brk)continue;const a=1-(T-tr[i].t)/750,p0=P(tr[i-1].p),p1=P(tr[i].p);ctx.strokeStyle=`rgba(255,205,110,${a*.95})`;ctx.lineWidth=1+a*gw*2.4;ctx.beginPath();ctx.moveTo(...p0);ctx.lineTo(...p1);ctx.stroke()}
+lk.trail=lk.trail.filter(q=>T-q.t<750);drawTrail(lk.trail,P,T,gw);
 if(lk.drag&&lk.tip){const h=P(lk.tip);glow(h[0],h[1],R*.17,.85);glow(h[0],h[1],R*.05,1,[255,250,225])}}
 ctx.restore();
 /* what to touch next pulses */
@@ -293,7 +306,7 @@ for(const n of lk.vis){const p=Q(n);ctx.fillStyle="rgba(40,20,4,.85)";circ(p[0]-
 ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";
 const sh=(t0,f,w)=>{const age=T-t0;if(t0>1&&age<LIFE){const a=1-age/LIFE;ctx.strokeStyle=`rgba(255,200,95,${a*.9})`;ctx.lineWidth=w*(1+a*2.4);f();ctx.stroke()}};
 for(const k in lk.lines){const[a,b]=k.split("|");sh(lk.lines[k],()=>{ctx.beginPath();ctx.moveTo(...Q(a));ctx.lineTo(...Q(b))},gw)}
-for(const o of lk.circs){const c=Q(o.c);for(let i=0;i<360;i++){const age=T-o.cov[i];if(o.cov[i]>1&&age<LIFE){const a=1-age/LIFE;ctx.strokeStyle=`rgba(255,200,95,${a*.9})`;ctx.lineWidth=gw*(1+a*2.2);ctx.beginPath();ctx.arc(c[0],c[1],o.r*R,i*D2R,(i+1.2)*D2R);ctx.stroke()}}}
+for(const o of lk.circs){const c=Q(o.c);shineArc(c[0],c[1],o.r*R,o.cov,T,LIFE,gw)}
 for(const m of lk.marks){const c=EQC[(m.n-1)%EQC.length],age=T-m.t;if(m.t>1&&age<LIFE){const a=1-age/LIFE;ctx.strokeStyle=`rgba(${c},${a*.95})`;ctx.lineWidth=gw*.8*(1+a*2.6);mk(m)();ctx.stroke()}}
 for(const n of lk.vis){const sp=lk.spark&&lk.spark[n];if(sp&&T-sp<1200){const a=1-(T-sp)/1200,p=Q(n);glow(p[0],p[1],R*.2*(1.4-a),a,[255,230,150])}}
 if(lk.won>1){const age=(T-lk.won)/1000;if(age<2.4){const a=Math.sin(Math.PI*clamp(age/2.4));for(const gl of def.glow){if(gl[0]==="w"){const V=Q(gl[1]),a1=ang2(pos(gl[1]),pos(gl[2])),dd=wrapA(ang2(pos(gl[1]),pos(gl[3]))-a1);ctx.fillStyle=`rgba(255,200,90,${a*.35})`;ctx.beginPath();ctx.moveTo(...V);ctx.arc(V[0],V[1],R*.3,a1,a1+dd,dd<0);ctx.closePath();ctx.fill()}else if(gl.length===3){ctx.fillStyle=`rgba(255,200,90,${a*.45})`;poly(gl.map(Q));ctx.fill()}else{ctx.strokeStyle=`rgba(255,205,100,${a*.8})`;ctx.lineWidth=gw*4;ctx.beginPath();ctx.moveTo(...Q(gl[0]));ctx.lineTo(...Q(gl[1]));ctx.stroke()}}}}
@@ -303,7 +316,7 @@ else if(g&&g.t==="poly"){const q=g.pts.map(P);ctx.fillStyle="rgba(255,200,90,.18
 else if(g){ctx.strokeStyle="rgba(255,205,110,.55)";ctx.lineWidth=gw*1.8;ctx.beginPath();ctx.moveTo(...P(g.p));ctx.lineTo(...P(g.q));ctx.stroke()}
 if(lk.ext){const e=Q(lk.ext.e);ctx.strokeStyle="rgba(255,205,110,.6)";ctx.lineWidth=gw*1.6;ctx.beginPath();ctx.moveTo(...e);ctx.lineTo(...P(lk.ext.q));ctx.stroke()}
 if(lk.drag&&lk.drag.k==="pretend")for(const[a,b]of st.lines||[]){ctx.strokeStyle="rgba(255,205,110,.5)";ctx.lineWidth=gw*1.6;ctx.beginPath();ctx.moveTo(...Q(a));ctx.lineTo(...Q(b));ctx.stroke()}
-lk.trail=lk.trail.filter(q=>T-q.t<750);const tr=lk.trail;for(let i=1;i<tr.length;i++){if(tr[i].brk)continue;const a=1-(T-tr[i].t)/750,p0=P(tr[i-1].p),p1=P(tr[i].p);ctx.strokeStyle=`rgba(255,205,110,${a*.95})`;ctx.lineWidth=1+a*gw*2.4;ctx.beginPath();ctx.moveTo(...p0);ctx.lineTo(...p1);ctx.stroke()}
+lk.trail=lk.trail.filter(q=>T-q.t<750);drawTrail(lk.trail,P,T,gw);
 if((lk.drag||lk.auto)&&lk.tip){const h=P(lk.tip);glow(h[0],h[1],R*.17,.85);glow(h[0],h[1],R*.05,1,[255,250,225])}}
 ctx.restore();
 if(live&&lk.ghost&&lk.ghost.t==="a"){const g=lk.ghost,V=P(g.V),d=wrapA(g.a2-g.a1);ctx.beginPath();ctx.moveTo(...V);ctx.arc(V[0],V[1],R*.17,g.a1,g.a1+d,d<0);ctx.closePath();ctx.fillStyle="rgba(255,214,120,.62)";ctx.fill();ctx.strokeStyle="rgba(120,70,10,.8)";ctx.lineWidth=gw;ctx.stroke()}
