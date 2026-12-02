@@ -42,6 +42,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 | `win-messages.csv`, `tools-index.csv` | Step counts and tools per proof (made by `tools/make-win-messages.py`) |
 | `items.csv` | Every item: the game reads it at start (`tools/make-items.py` explains the columns) |
 | `minds.csv` | The mathematicians for the statues |
+| `tools/test-android.py` | Tests every lock on a simulated Android phone |
 | `prompts.csv` | Every prompt, where it appears and any rule it breaks (made by `tools/check-prompts.py`) |
 
 ## Road Map
@@ -53,13 +54,13 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
-- [ ] Test every lock on a simulated Android phone (Chrome's phone emulation with touch; a full Android emulator needs hardware this workspace lacks) after the December performance work.
 - [ ] If the lock plates are still slow on phones, draw the proof figure into the game's canvas instead of an SVG layer over it.
 - [ ] Decide on the old top-down garden walk (`enterGreen` in `game/rooms.js`, unreachable since the glass doors lead straight to rooms): bring it back or delete it.
 
 ## Completed
 
 ### December 2026
+- **2 Dec: every lock tested on a simulated Android phone: 48 of 48 pass.** `tools/test-android.py` runs Chrome as a Pixel 7 (screen, pixel ratio, Android user agent, touch only). Lock 1 is played by real touch (two circle sweeps, two joins); lock 4 opens, takes a touch drag and wins; each of the 46 proof plates opens (419–480 ms, 440 on average), takes a touch drag on the figure, and is solved in the plate. Slowest frame while solving: 33 ms (locks 5, 29, 45); no page errors.
 - **2 Dec: 1.26 both cases in a row; 1.43 letters in order.** 1.26 already had Euclid's second case (BH = EF, AH, Proposition 16), but only behind a "Case 2" button, which the game's lock plate does not show. Now winning case 1 goes straight on to case 2, and the proposition (and its lock) is won after both. Any proposition with `cases` works this way. 1.43's points are lettered in the order they are made: E on the diagonal, F and G on the first parallel, H and J on the second (complements FBJE and HEGD).
 - **2 Dec: statues, finished busts.** A rebuilt statue becomes a carved bust of its person on a pedestal (`statues.js`), in marble or bronze, drawn to the classical proportions (eyes halfway down the head, ears between brow and nose) with each person's recorded features: Galileo's full beard, Kepler's pointed beard and ruff, Descartes's and Pascal's long hair, Fermat's curls and bands, Newton's and Leibniz's wigs, Euler's headcloth and half-closed eye, Gauss's skullcap, Lovelace's parted hair, Kovalevskaya's fringe, Poincaré's beard and pince-nez, Hilbert's hat and glasses, Einstein's hair and moustache, Noether's glasses and knot, Ramanujan's combed hair and jacket. The bust also heads its plaque.
 - **2 Dec: statues, the rebuild game.** "Set the pieces" opens the statue large, with ten gaps (head, shoulders, chest, the arm, the robe and its hem). The fragments you carry wait below as the pieces that fit them; drag each into its own gap and it clicks in (a wrong gap sends it back). Pieces set are kept (`S.statueM`); at ten the statue is whole and its plaque opens.
