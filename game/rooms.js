@@ -1,0 +1,479 @@
+/* game/rooms.js: vines and the ax, greenhouses, room types and sizes, floors, bedrooms, items, chests and the bag.
+   Part of game.html, split into files (1 Dec 2026). The files share one global scope and load in order. */
+"use strict";
+/* ---------- the ax and the vines ----------
+   Vines grow over every door (art: vines.js, from Art-Assets). Only the ax cuts them, and only on a door whose lock
+   you may open (amber: everything it relies on is solved). On a covered door the ax bounces off. A solved door's
+   vines are cut back. The ax is a tool kept for good: the Bronze Ax waits by the front doors, and it is upgraded
+   to the Iron Ax after 12 solved locks and the Starmetal Ax after 30 (until the statue shop sells them).
+   The vines get tougher deeper in the book (26 Nov 2026): proofs 1-12 wear wisteria, 13-24 Virginia creeper,
+   25-36 English ivy and 37-48 muscadine, which take 6, 10, 15 and 20 blows of the Bronze Ax. The Iron and Starmetal
+   Axes cut them in 0.6 and 0.3 as many blows (their TOOLS.AXES strikes over the Bronze Ax's), never fewer than one.
+   Every tap is a blow: the swing starts on the press and lasts only as long as the press, so a door comes clear as
+   fast as you can tap. Damage per door is saved in S.vd. */
+const AXUP=[0,12,30];
+const axT=()=>S.ax?TOOLS.AXES[S.ax-1]:null;
+const VINEBAND=[[12,"wisteria",6],[24,"virginia-creeper",10],[36,"english-ivy",15],[48,"muscadine",20]];
+const vineBand=id=>VINEBAND.find(b=>id<=b[0])||VINEBAND[3];
+const vineSeed=id=>id*101+7,vineOf=id=>{const k=vineBand(id)[1],bl=VINES.KINDS[k].blooms;return{kind:k,bloom:bl[(id*7+3)%bl.length]}};
+/* blows to cut a door's vines back with the ax you carry (tier t: 0 Bronze, 1 Iron, 2 Starmetal) */
+const axStrikes=(id,t=S.ax-1)=>Math.max(1,Math.round(vineBand(id)[2]*TOOLS.AXES[t].strikes/TOOLS.AXES[0].strikes));
+const vineDmg=id=>solved(id)?1:clamp(S.vd[id]||0);
+const vined=id=>!scholar()&&id>0&&id<100&&!!window.VINES&&!solved(id)&&vineDmg(id)<.999;
+function checkAx(){if(!window.TOOLS)return;if(!S.ax&&S.solved.length)S.ax=1;if(!S.ax)return;let t=1;AXUP.forEach((n,i)=>{if(S.solved.length>=n)t=i+1});
+  if(t>S.ax){S.ax=t;save();const a=axT();setTimeout(()=>{sfxChime(true);toast(`${a.name}: vines come down in fewer blows`)},900)}axIcon()}
+/* the vines on one door, drawn once per damage step and kept */
+const VC=new Map();
+function vineCanvas(id,aspect,lock,px){const d=vineDmg(id),rw=[48,80,128,200,300].find(b=>b>=px)||300,key=`${id}|${rw}|${aspect}|${lock[1].toFixed(3)}|${Math.round(d*100)}`;
+  rTouch("VC",key);let c=VC.get(key);if(c)return c;const v=vineOf(id);c=document.createElement("canvas");c.width=rw;c.height=Math.ceil(rw*aspect);const g=c.getContext("2d");
+  try{VINES.render(g,v.kind,rw,rw*aspect,{seed:vineSeed(id),damage:d,state:d>=.999?"cut":undefined,bloom:v.bloom,lock})}catch(e){console.warn(e)}
+  VC.set(key,c);if(VC.size>90)VC.delete(VC.keys().next().value);c._aspect=aspect;c._lock=lock;return c}
+const VMETA={};  /* the aspect and lock of each door's vines, for the falling leaves */
+const vShake={};
+function shakeOf(id,k){const s=vShake[id];if(!s)return[0,0];const u=(now()-s)/350;if(u>1)return[0,0];const a=(1-u)*k;return[Math.sin(u*40)*a,Math.cos(u*33)*a*.5]}
+/* front doors: the vines lie flat on the leaf, w x h, origin top-left (inside drawLeaf's transform) */
+function vineOnLeaf(id,w,h){if(!window.VINES||scholar())return;const aspect=Math.round(h/w*20)/20,lock=[.5,.5];VMETA[id]={aspect,lock};const c=vineCanvas(id,aspect,lock,w*DPR),[jx,jy]=shakeOf(id,w*.02);ctx.drawImage(c,jx,jy,w,w*aspect)}
+/* a hall door on a side wall: the vine image mapped in narrow strips so it follows the perspective, clipped to the arch */
+function vineOnWall(id,at,clip,aspect,lock){if(!window.VINES||scholar())return;VMETA[id]={aspect,lock};const a=at(.5,0),b=at(.5,1),hp=dist(a,b);if(hp<8)return;
+  const img=vineCanvas(id,aspect,lock,hp/aspect*DPR),iw=img.width,ih=img.height,N=8,[jx,jy]=shakeOf(id,hp*.01);ctx.save();poly(clip);ctx.clip();ctx.translate(jx,jy);
+  for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
+    ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
+  ctx.restore()}
+
+/* the ax lying by the front doors, until it is picked up */
+function axSpot(){const D=doorLayout(),fw=D.lw*.14,size=Math.min(D.dh*.36,W*.42);return{x:Math.min(D.x0+D.tw+fw*1.7,W-size*.2),y:D.y0+D.dh+size*.02,size}} /* on a narrow screen it leans on the door itself */
+function drawAxSpot(t){if(S.ax||scholar()||!window.TOOLS)return;const p=axSpot(),b=TOOLS.bitPoint(0,p.size,-.32,false);glow(p.x+b[0]*.6,p.y+b[1]*.6,p.size*.55,.22+.12*Math.sin(t*3),[255,200,120]);
+  ctx.save();ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(p.x-p.size*.05,p.y,p.size*.12,p.size*.025,0,0,7);ctx.fill();ctx.restore();
+  TOOLS.drawAx(ctx,0,p.x,p.y,p.size,-.32,{glint:Math.max(0,Math.sin(t*2.2))**12});if(AXNEED&&now()-AXNEED<2600)pulse(p.x+b[0]*.55,p.y+b[1]*.55,p.size*.12,t)}
+function axSpotHit(x,y){if(S.ax||scholar()||!window.TOOLS)return false;const p=axSpot();return x>p.x-p.size*.3&&x<p.x+p.size*.3&&y>p.y-p.size*1.05&&y<p.y+p.size*.08}
+/* the Bronze Sword leaning by the left front door, until it is picked up (taking it wields it) */
+const SWORD0="weapon-sword-bronze";
+function swordSpot(){const D=doorLayout(),fw=D.lw*.14,size=Math.min(D.dh*.3,W*.36);return{x:Math.max(D.x0-fw*1.9,size*.25),y:D.y0+D.dh+size*.02,size}}
+function drawSwordSpot(t){if(S.sword||scholar()||!window.ITEMART)return;const p=swordSpot();glow(p.x,p.y-p.size*.55,p.size*.5,.2+.1*Math.sin(t*3+1),[255,210,140]);
+  ctx.save();ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(p.x+p.size*.05,p.y,p.size*.1,p.size*.022,0,0,7);ctx.fill();ctx.translate(p.x,p.y);ctx.rotate(.18);ITEMART.draw(ctx,SWORD0,0,0,p.size,{});ctx.restore()}
+function swordSpotHit(x,y){if(S.sword||scholar()||!window.ITEMART)return false;const p=swordSpot();return x>p.x-p.size*.3&&x<p.x+p.size*.4&&y>p.y-p.size*1.05&&y<p.y+p.size*.08}
+function takeSword(){S.sword=1;const w=EN.combat.weapon(SWORD0);if(!S.wield)S.wield={id:SWORD0,left:w.dur};else addInv(SWORD0);save();hudUpdate();bagIcon();sfxChime(true);toast(S.wield.id===SWORD0?`${w.name}: wielded. Press F or tap a creature to strike.`:`${w.name}: in your bag.`)}
+let AXNEED=0;
+function takeAx(){S.ax=1;save();checkAx();sfxChime(true);const a=axT();toast(a.name);document.getElementById("toolb").animate([{transform:"scale(1.6)"},{transform:"scale(1)"}],{duration:500,easing:"ease-out"})}
+
+/* the swing, the strike and the falling leaves */
+let SW=null;const VP=[];
+function chopTap(id,x,y,map,blocked){if(!S.ax){AXNEED=now();vShake[id]=now();sfxRustle();toast(scene==="doors"?"Vines cover the lock. Find an ax.":"Vines cover the lock. The ax is by the front doors.");return}
+  SW={id,x,y,map,blocked,t0:now(),hit:true,up:0,side:x>W*.5?1:-1,scene0:scene};strike()} /* every tap is a blow at once; a tap during a swing starts a new one */
+let SWQ=null;
+function strike(){const s=SW,id=s.id;vShake[id]=now();
+  if(s.blocked){sfxClang();for(let i=0;i<9;i++)VP.push({spark:1,x:s.x,y:s.y,vx:(Math.random()-.5)*420,vy:-Math.random()*320,t0:now(),life:.45});setTimeout(()=>{sfxRattle();toast("Not yet: its lock is covered.")},160);return}
+  const n=axStrikes(id),d0=vineDmg(id),d1=d0+1/n>.995?1:d0+1/n;S.vd[id]=d1;S.kindling=(S.kindling||0)+EN.fuel.KINDLING_PER_STRIKE;save();sfxChop(d1>=1);
+  const m=VMETA[id],v=vineOf(id);if(m){const top=s.map(.5,0),bot=s.map(.5,1),hp=dist(top,bot),wp=hp/m.aspect;
+    for(const l of VINES.removed(v.kind,m.aspect,vineSeed(id),d0,d1,m.lock)){const p=s.map(l.x,l.y/m.aspect);VP.push({leaf:v.kind,x:p[0],y:p[1],a:l.a,s:Math.max(4,l.s*wp),col:l.col,vx:(Math.random()-.5)*90+(p[0]-s.x)*.6,vy:-40-Math.random()*90,vr:(Math.random()-.5)*5,t0:now()+Math.random()*120,life:1.4+Math.random()*.8,ph:Math.random()*6})}}
+  for(let i=0;i<7;i++)VP.push({chip:1,x:s.x,y:s.y,vx:(Math.random()-.5)*260,vy:-60-Math.random()*220,a:Math.random()*6,vr:(Math.random()-.5)*14,t0:now(),life:.9,s:3+Math.random()*4});
+  if(d1>=1)setTimeout(()=>{sfxChime(true)},350)}
+const SWING_BACK=140; /* ms: the recoil after you let go */
+function drawSwing(){if(!SW||!window.TOOLS)return;const s=SW;let u=TOOLS.HIT;if(s.up){u=TOOLS.HIT+(1-TOOLS.HIT)*(now()-s.up)/SWING_BACK;if(u>=1){SW=null;return}}else if(now()-s.t0>1500){s.up=now()} /* held: the bit stays in the vines; let go: it bounces off */
+  /* first person: the hands are just below the screen, and the ax is aimed so its bit lands on the tapped spot */
+  if(!s.hp){const dx=(H-s.y)*.3,hp=[s.x-s.side*dx,H+12],k=Math.hypot(...TOOLS.bitPoint(S.ax-1,1,TOOLS.STRIKE));s.size=Math.min(H*.8,dist(hp,[s.x,s.y])/k);
+    const a0=s.side<0?TOOLS.STRIKE:-TOOLS.STRIKE,b=TOOLS.bitPoint(S.ax-1,s.size,a0,s.side<0);s.hp=hp;s.off=Math.atan2(s.y-hp[1],s.x-hp[0])-Math.atan2(b[1],b[0])}
+  const P=TOOLS.swing(u),a=TOOLS.STRIKE+(P.angle-TOOLS.STRIKE)*.55,ang=(s.side<0?a:-a)+s.off; /* a narrower arc than the side view: the ax comes over from behind */
+  ctx.save();ctx.globalAlpha=clamp(Math.min(u*6,(1-u)*5));TOOLS.drawAx(ctx,S.ax-1,s.hp[0],s.hp[1]-P.lift*s.size,s.size,ang,{mirror:s.side<0,glint:Math.max(0,1-Math.abs(u-TOOLS.HIT)*9)});ctx.restore()}
+function drawVP(){const T=now(),dt=Math.min(.05,(T-lastT)/1000);for(let i=VP.length-1;i>=0;i--){const p=VP[i],age=(T-p.t0)/1000;if(age<0)continue;if(age>p.life){VP.splice(i,1);continue}
+  const al=clamp((p.life-age)/.35);if(p.leaf){p.vy+=260*dt;p.vy*=.985;p.vx*=.98;p.x+=(p.vx+Math.sin(age*5+p.ph)*40)*dt;p.y+=p.vy*dt;p.a+=p.vr*dt;ctx.globalAlpha=al;VINES.drawLeaf(ctx,p.leaf,p.x,p.y,p.a,p.s,p.col);ctx.globalAlpha=1}
+  else if(p.chip){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.vr*dt;ctx.save();ctx.globalAlpha=al;ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle="#e6d2a0";ctx.fillRect(-p.s/2,-p.s/5,p.s,p.s/2.5);ctx.restore()}
+  else{p.vy+=700*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=`rgba(255,230,150,${al})`;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}}}
+/* sounds */
+function sfxChop(last){if(!ac)return;const t=ac.currentTime+.005;noiseHit(t,.11,.55,"lowpass",900,sfxBus,1.5);tone(120,t,.02,"sine",.3,sfxBus,{a:.002,r:.12,slide:55});noiseHit(t+.03,.3,.12,"highpass",3500,sfxBus,.7);if(last)[.12,.22,.36].forEach(d=>noiseHit(t+d,.35,.1,"highpass",2500,sfxBus,.6))}
+function sfxClang(){if(!ac)return;const t=ac.currentTime+.005;[1180,1730,2470,3310].forEach((f,i)=>tone(f,t,.01,"sine",.09/(i+1),sfxBus,{a:.001,r:.5-i*.08}));noiseHit(t,.06,.3,"bandpass",4800,sfxBus,3)}
+function sfxRustle(){if(!ac)return;const t=ac.currentTime+.005;[0,.08,.17].forEach(d=>noiseHit(t+d,.22,.1,"highpass",3200,sfxBus,.6))}
+/* the tool slot: the ax you carry; tap it to see what it is */
+function axIcon(){bagIcon();const b=document.getElementById("toolb");if(!b)return;b.style.display=S.ax&&!scholar()&&(scene==="doors"||scene==="hall"||scene==="map")?"":"none";const c=b.querySelector("canvas");if(!c||!S.ax||!window.TOOLS)return;
+  const g=c.getContext("2d"),k=c.width;g.clearRect(0,0,k,k);const keep=ctx;ctx=g;try{TOOLS.drawAx(g,S.ax-1,k*.2,k*.97,k*1.08,.72)}finally{ctx=keep}b.title=axT().name}
+function axCard(){const a=axT();if(!a)return;const nx=TOOLS.AXES[S.ax],need=nx?AXUP[S.ax]:0;
+  plq.innerHTML=`<canvas id="axc" width="200" height="160" style="width:200px;height:160px"></canvas><h2>${esc(a.name)}</h2><div class="d">${esc(a.metal)} head, ${esc(a.wood)} haft</div><div class="a">${esc(a.desc)}</div><div class="src">Blows: ${VINEBAND.map(b=>`${esc(VINES.KINDS[b[1]].title)} ${axStrikes(b[0])}`).join(" · ")}</div>${nx?`<div class="src">${esc(nx.name)} after ${need} locks · ${S.solved.length}/${need}</div>`:""}<div class="x">Tap to close</div>`;
+  plq.style.display="block";PLQ=true;const g=document.getElementById("axc").getContext("2d");TOOLS.drawAx(g,S.ax-1,62,152,180,.95);sfxChime(false)}
+
+/* on a computer, the pointer becomes the ax over vines it can cut */
+let AXCUR={};function axCursor(x,y){let on=false;if(S.ax&&!SW){if(scene==="doors"){const D=doorLayout();if(y>D.y0&&y<D.y0+D.dh&&x>D.x0&&x<D.x0+D.tw)on=vined(x<D.x0+D.lw?1:4)}else if(scene==="hall")on=hallHits.some(h=>h.kind==="door"&&h.st!=="open"&&vined(h.id)&&inPoly([x,y],h.poly))}
+  if(on&&!AXCUR[S.ax]){const c=document.createElement("canvas");c.width=c.height=40;TOOLS.drawAx(c.getContext("2d"),S.ax-1,24,38,38,-.7,{mirror:true});AXCUR[S.ax]=`url(${c.toDataURL()}) 6 10, pointer`}
+  cv.style.cursor=on?AXCUR[S.ax]:(scene==="doors"&&(axSpotHit(x,y)||swordSpotHit(x,y))?"pointer":"")}
+
+/* ---------- greenhouses you walk through ----------
+   A glass door between two halls opens into a greenhouse: a walled garden from garden.js (Art-Assets), its own size
+   and layout for each pair of halls (8×16 up to 50×50 cells), with beds of plants and wild floors (irregular flagstone
+   or dirt paths, grass creeping in). Walk with WASD, the arrow keys, a controller (left stick or d-pad) or by tapping
+   where to go. Beds and the fountain block the way. The gate at the bottom leads back; the glass door at the top
+   leads on into the other hall. */
+let GHS=null;const KEYS=new Set();
+/* a junction greenhouse's garden: both gates lead back into the greenhouse */
+function enterGarden(n){const g=gardenOf(n);if(!g||!window.GARDEN)return;const P=GARDEN.plan(g.seed,{w:g.w,h:g.h}),gx=P.gate.x;
+  GHS={from:n,to:n,P,img:null,x:gx,y:P.h-1.4,dir:-Math.PI/2,walk:0,target:null,armed:false,top:{x:gx,y:.5}};fadeTo("green",800);return}
+function enterGreen(from,to){if(!window.GARDEN){enterHall(to);return}const a=Math.min(from,to),b=Math.max(from,to),P=GARDEN.plan(a*1000+b),gx=P.gate.x;
+  GHS={from,to,P,img:null,x:gx,y:P.h-1.4,dir:-Math.PI/2,walk:0,target:null,armed:false,top:{x:gx,y:.5}};fadeTo("green",800);
+  if(!S.walkHint){S.walkHint=1;save();setTimeout(()=>toast("Walk with WASD, the arrow keys, a controller, or tap where to go."),900)}}
+function greenFree(x,y){const P=GHS.P,R=.28;if(x<R||y<R||x>P.w-R||y>P.h-R)return false;
+  for(const[dx,dy]of[[-R,-R],[R,-R],[-R,R],[R,R]]){const cx=Math.floor(x+dx),cy=Math.floor(y+dy);if(cx<0||cy<0||cx>=P.w||cy>=P.h||P.cell[cy*P.w+cx]===2)return false}
+  if(P.fountain&&Math.hypot(x-P.fountain.x-.5,y-P.fountain.y-.5)<1.45)return false;return true}
+function greenInput(){let ix=0,iy=0;if(held("left"))ix--;if(held("right"))ix++;if(held("up"))iy--;if(held("down"))iy++;
+  const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.22){ix+=ax;iy+=ay}const b=i=>g.buttons[i]&&g.buttons[i].pressed;if(b(14))ix--;if(b(15))ix++;if(b(12))iy--;if(b(13))iy++}
+  if(ix||iy)GHS.target=null;else if(GHS.target){const dx=GHS.target[0]-GHS.x,dy=GHS.target[1]-GHS.y,d=Math.hypot(dx,dy);if(d<.12)GHS.target=null;else{ix=dx/d;iy=dy/d}}
+  const m=Math.hypot(ix,iy);return m>1?[ix/m,iy/m]:[ix,iy]}
+function drawGreen(t){const G=GHS;if(!G){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return}const P=G.P,dt=Math.min(.05,(now()-lastT)/1000);
+  if(!G.img)G.img=GARDEN.render(P,32,{wild:true});
+  /* move: one axis at a time, so you slide along beds instead of sticking */
+  const[ix,iy]=greenInput(),sp=3.4*bootSpeed()*dt;if(ix||iy){G.dir=Math.atan2(iy,ix);G.walk+=dt*9;const nx=G.x+ix*sp,ny=G.y+iy*sp;let moved=false;if(greenFree(nx,G.y)){G.x=nx;moved=true}if(greenFree(G.x,ny)){G.y=ny;moved=true}if(!moved)G.target=null}
+  if(G.y<P.h-2)G.armed=true;
+  if(!fade&&G.armed&&G.y>P.h-.62&&Math.abs(G.x-P.gate.x)<1.3){hallId=G.from;fadeTo("hall",700);return}
+  if(!fade&&G.y<.62&&Math.abs(G.x-G.top.x)<1.3){const to=G.to;GHS=null;enterHall(to);return}
+  /* camera follows, kept inside the glasshouse */
+  const s=clamp(Math.min(W,H)/10,30,70),vw=W/s,vh=H/s,cx=P.w<vw-2?P.w/2:clamp(G.x,vw/2-1,P.w-vw/2+1),cy=P.h<vh-2?P.h/2:clamp(G.y,vh/2-1,P.h-vh/2+1),ox=W/2-cx*s,oy=H/2-cy*s,X=x=>ox+x*s,Y=y=>oy+y*s;
+  ctx.fillStyle="#1a2420";ctx.fillRect(0,0,W,H);
+  /* the glass walls: a frame of panes round the garden */
+  const fw=.7;ctx.fillStyle="rgba(150,210,190,.25)";ctx.fillRect(X(-fw),Y(-fw),(P.w+2*fw)*s,(P.h+2*fw)*s);ctx.strokeStyle="rgba(230,250,240,.55)";ctx.lineWidth=Math.max(1,s*.05);
+  for(let i=0;i<=P.w;i+=2){ctx.beginPath();ctx.moveTo(X(i),Y(-fw));ctx.lineTo(X(i),Y(0));ctx.moveTo(X(i),Y(P.h));ctx.lineTo(X(i),Y(P.h+fw));ctx.stroke()}
+  for(let j=0;j<=P.h;j+=2){ctx.beginPath();ctx.moveTo(X(-fw),Y(j));ctx.lineTo(X(0),Y(j));ctx.moveTo(X(P.w),Y(j));ctx.lineTo(X(P.w+fw),Y(j));ctx.stroke()}
+  ctx.strokeStyle="#3d4a44";ctx.lineWidth=Math.max(2,s*.12);ctx.strokeRect(X(-fw),Y(-fw),(P.w+2*fw)*s,(P.h+2*fw)*s);ctx.strokeRect(X(0),Y(0),P.w*s,P.h*s);
+  ctx.drawImage(G.img,X(0),Y(0),P.w*s,P.h*s);
+  if(P.fountain)GARDEN.fountain(ctx,X(P.fountain.x+.5),Y(P.fountain.y+.5),s,t);
+  for(const q of P.props)if(q.t==="lantern")GARDEN.lantern(ctx,X(q.x),Y(q.y),s,t);
+  /* the way back (gate, bottom) and the glass door on (top), with the hall numbers */
+  GARDEN.gate(ctx,X(P.gate.x),Y(P.h+fw*.35),s);ctx.fillStyle="rgba(190,240,215,.55)";ctx.fillRect(X(G.top.x-.8),Y(-fw),1.6*s,fw*s);ctx.strokeStyle="#e8fff2";ctx.lineWidth=2;ctx.strokeRect(X(G.top.x-.8),Y(-fw),1.6*s,fw*s);
+  ctx.font=`600 ${Math.round(s*.36)}px Georgia,serif`;ctx.textAlign="center";ctx.fillStyle="#f3e6c4";ctx.fillText("1."+G.to,X(G.top.x),Y(-fw-.15));ctx.fillText("1."+G.from,X(P.gate.x),Y(P.h+fw+.55));
+  pulse(X(G.top.x),Y(.2),s*.35,t,"180,255,210");
+  if(G.target){ctx.strokeStyle="rgba(255,240,200,.6)";ctx.lineWidth=2;circ(X(G.target[0]),Y(G.target[1]),s*.25);ctx.stroke()}
+  /* you, seen from above: a cloak, a hood, a step in your stride */
+  const px=X(G.x),py=Y(G.y),bob=Math.sin(G.walk)*.04*s,r=s*.3;ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(px+2,py+r*.5,r*1.05,r*.5,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(px,py-bob);ctx.rotate(G.dir+Math.PI/2);ctx.fillStyle="#2e3f73";ctx.beginPath();ctx.ellipse(0,r*.15,r,r*.8,0,0,7);ctx.fill();ctx.strokeStyle="#1c2748";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle="#d9b38c";ctx.beginPath();ctx.arc(0,-r*.35,r*.45,0,7);ctx.fill();ctx.fillStyle="#3a2a1c";ctx.beginPath();ctx.arc(0,-r*.2,r*.45,0,Math.PI);ctx.fill();ctx.restore();
+  /* light through the glass roof */
+  const lg=ctx.createRadialGradient(W*.3,H*.2,0,W*.5,H*.5,Math.max(W,H)*.8);lg.addColorStop(0,"rgba(255,250,220,.12)");lg.addColorStop(1,"rgba(0,20,10,.35)");ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
+function greenTap(x,y){const G=GHS;if(!G)return;const s=clamp(Math.min(W,H)/10,30,70),P=G.P,vw=W/s,vh=H/s,cx=P.w<vw-2?P.w/2:clamp(G.x,vw/2-1,P.w-vw/2+1),cy=P.h<vh-2?P.h/2:clamp(G.y,vh/2-1,P.h-vh/2+1);
+  G.target=[clamp(cx+(x-W/2)/s,.3,P.w-.3),clamp(cy+(y-H/2)/s,0,P.h)]}
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if((scene==="green"||scene==="hall")&&!MENU&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
+
+
+/* ---------- room types ----------
+   Every hall is a room of one type, chosen at random the first time you walk into it after solving its lock, and kept:
+   corridor (stone, paintings), greenhouse (glass walls and roof, grass, a flagstone path, beds of plants along the walls)
+   or library (panelled walls of bookshelves, wall-to-wall carpet, armchairs and side tables with lamps).
+   All rooms share the corridor's view and its doors, and you can walk them. Art: plants.js, furniture.js (Art-Assets). */
+const ROOMTYPES=["corridor","greenhouse","library","bedroom","kitchen"];
+/* (27 Nov 2026) the words: a proposition is a door lock, not a room; a room is one of five types, and "hall" is one of them
+   (the long stone room with statues, paintings and lights, called "corridor" in the code and in world.js). roomName gives
+   the word the player sees. */
+const ROOMNAMES={corridor:"hall",greenhouse:"greenhouse",library:"library",bedroom:"bedroom",kitchen:"kitchen"},roomName=n=>ROOMNAMES[roomType(n)]||roomType(n);
+const ROOMLOOK={greenhouse:{wl:[150,190,170],wr:[140,182,162],ce:[178,208,212],fa:[86,130,60],fb:[78,120,54],far:[150,186,168],rug:null,win:false},
+  bedroom:{wl:[184,166,146],wr:[176,158,138],ce:[160,146,130],fa:[120,100,80],fb:[112,94,76],far:[184,166,146],rug:null,win:false},
+  kitchen:{wl:[206,186,150],wr:[198,178,142],ce:[150,120,90],fa:[150,90,60],fb:[140,84,56],far:[206,186,150],rug:null,win:false},
+  library:{wl:[92,60,38],wr:[86,56,36],ce:[66,44,30],fa:[118,38,40],fb:[110,34,38],far:[92,60,38],rug:[46,52,96],win:false}};
+function roomType(n){const r=WR(n);return r&&ROOMTYPES.includes(r.kind)?r.kind:"corridor"} /* fixed by the building plan (world.js) */
+/* a junction greenhouse's garden: its seed and its size, fixed in the plan */
+const gardenOf=n=>WR(n)&&WR(n).garden;
+let CAM={x:0,z:0,target:null};
+/* looking around (25 Nov 2026, ENGINE.look): L toggles look mode (pointer lock: move the mouse to turn, forward to look up,
+   a click acts on what is under the crosshair, Esc stops); holding the right mouse button looks too; so does a pad's right
+   stick. The room renderer moves its vanishing point (shearing), clamped by the engine to angles that still look right. */
+const VIEW={yaw:0,pitch:0,ty:0,tp:0};let VIEWT=0,LOOKHINT=false;
+function hallCentre(){const f=Math.min(W,H)*.62,sh=EN.look.shear({yaw:0,pitch:VIEW.pitch},f);return[W/2,H*.47+sh[1],f]}
+function lookStep(){const t=now(),dt=Math.min(.05,(t-(VIEWT||t))/1000);VIEWT=t;const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const rx=g.axes[2]||0,ry=g.axes[3]||0;if(Math.hypot(rx,ry)>.2&&typeof lookFeed==="function")lookFeed(rx*EN.look.STICK*dt/EN.look.SENS,ry*EN.look.STICK*dt/EN.look.SENS)}EN.look.step(VIEW,dt)}
+const looking=()=>document.pointerLockElement===cv;
+/* (27 Nov 2026) look all the way round: hold the right mouse button (or L) and keep moving the mouse. The view pans up to 45°
+   either way; past that it turns a quarter, to face the next wall, and pans on from the other side, so you can turn a full
+   circle in any room. You stay where you stand (the camera is placed again in the room for the new facing). */
+const LOOK_YAW=Math.PI/4;window.ENGINE.look.MAX_YAW=LOOK_YAW;
+function lookFeed(dx,dy){EN.look.feed(VIEW,0,dy);VIEW.ty+=dx*EN.look.SENS;
+ while(VIEW.ty>LOOK_YAW){lookTurn(1);VIEW.ty-=Math.PI/2;VIEW.yaw-=Math.PI/2}while(VIEW.ty<-LOOK_YAW){lookTurn(-1);VIEW.ty+=Math.PI/2;VIEW.yaw+=Math.PI/2}}
+function lookTurn(d){if(scene!=="hall")return;const F=curView().F,R=[-F[1],F[0]],nF=d>0?R:[-R[0],-R[1]],p=toP(vframe(hallId,F),CAM.x,CAM.z);
+ RV[hallId]=viewOf(hallId,nF);delete LEDGES[hallId];const q=toV(vframe(hallId,nF),p),G=roomGeo(hallId);CURG=G;
+ CAM.x=clamp(q.x,-(G.RW-.3),G.RW-.3);CAM.z=clamp(q.z,0,Math.max(0,G.RL-.3));CAM.target=null;STRIP.in=false}
+function lookToggle(){if(scene!=="hall")return;if(looking())document.exitPointerLock();else{try{cv.requestPointerLock()}catch(e){}}}
+function hallMove(){const dt=Math.min(.05,(now()-lastT)/1000);let ix=0,iz=0;if(held("left"))ix--;if(held("right"))ix++;if(held("up"))iz++;if(held("down"))iz--;
+  const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.22){ix+=ax;iz-=ay}const b=i=>g.buttons[i]&&g.buttons[i].pressed;if(b(14))ix--;if(b(15))ix++;if(b(12))iz++;if(b(13))iz--}
+  if(ix||iz){CAM.target=null;const C=Math.cos(VIEW.yaw),Sn=Math.sin(VIEW.yaw),a=ix,b=iz;ix=a*C+b*Sn;iz=-a*Sn+b*C}else if(CAM.target){const dx=CAM.target[0]-CAM.x,dz=CAM.target[1]-CAM.z,d=Math.hypot(dx,dz);if(d<.05)CAM.target=null;else{ix=dx/d;iz=dz/d}}
+  const m=Math.hypot(ix,iz)||1,sp=2.6*bootSpeed()*dt/Math.max(1,m);stepWithLedges(CAM.x+ix*sp,CAM.z+iz*sp,dt)}
+/* a tap on the floor walks you there */
+function hallFloorTap(x,y){const[vx,vy,f]=hallCentre();if(y<=vy+8)return;const d=(1.1+PLY.y)*f/(y-vy),rt=(x-vx)*d/f,C=Math.cos(VIEW.yaw),Sn=Math.sin(VIEW.yaw),g=Math.max(0,d-1)/d,dx=(rt*C+d*Sn)*g,dz=(-rt*Sn+d*C)*g;CAM.target=[clamp(CAM.x+dx,-(CURG.RW-.45),CURG.RW-.45),clamp(CAM.z+dz,0,Math.max(0,CURG.RL-.6))]}
+/* floors and walls that differ by room */
+function roomSurfaces(RT,pr,col,quad,f,Zr,t){const FY=1.1,CY=-1.75,ZN=.4,RW=CURG.RW,RL=CURG.RL,CZ=CAM.z,a=-CZ,b=RL-CZ,XS=RW/1.5;
+  if(RT==="greenhouse"){ /* glazing bars on the walls and the roof (through the camera), then the beds, path and grass */
+    ctx.strokeStyle="rgba(232,248,240,.75)";ctx.lineWidth=1.5;ctx.beginPath();
+    for(let z=0;z<=RL;z+=.5){const r=z-CZ;for(const sd of[-1,1])line3([sd*RW,FY,r],[sd*RW,CY,r]);line3([-RW,CY,r],[RW,CY,r])}
+    for(const y of[-.3,-1.1])for(const sd of[-1,1])line3([sd*RW,y,a],[sd*RW,y,b]);for(const x of[-.75,0,.75])line3([x*XS,CY,a],[x*XS,CY,b]);
+    for(let x=-RW;x<=RW+1e-6;x+=.5)for(const z of[a,b])line3([x,FY,z],[x,CY,z]);ctx.stroke();
+    drawGround(pr,col,quad,f,CZ,ZN,XS,FY); /* beds, path and grass: fixed in the room (27 Nov 2026) */
+    const lg=ctx.createLinearGradient(0,0,0,H*.5);lg.addColorStop(0,"rgba(220,245,255,.18)");lg.addColorStop(1,"rgba(220,245,255,0)");ctx.fillStyle=lg;ctx.fillRect(0,0,W,H*.5)}
+  else if(RT==="library"){ /* a dado rail all round */
+    ctx.strokeStyle="rgba(200,160,90,.45)";ctx.lineWidth=1.5;ctx.beginPath();for(const sd of[-1,1])line3([sd*RW,.2,a],[sd*RW,.2,b]);for(const z of[a,b])line3([-RW,.2,z],[RW,.2,z]);ctx.stroke()}}
+/* furniture and plants that differ by room */
+const SHELF={},shelfImg=seed=>{rTouch("SHELF",seed);return SHELF[seed]||(SHELF[seed]=FURNITURE.bookshelf(220,380,seed))};
+function shelfOnWall(pr,col,s,za,zb,seed){const HW=1.49,ya=-1.0,yb=1.1,img=shelfImg(seed),iw=img.width,ih=img.height,at=(u,v)=>pr(s*HW,ya+v*(yb-ya),s<0?za+u*(zb-za):zb-u*(zb-za)),N=8;
+  for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
+    ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
+  const zc=(za+zb)/2;ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(zc-1)*.15)*1.15,0,.8)})`;poly([at(0,0),at(1,0),at(1,1),at(0,1)]);ctx.fill()}
+
+
+/* ---------- room sizes, indoor floors and bedrooms ----------
+   Rooms differ in width (and bedrooms are square): roomGeo(n) gives the half-width RW and the length RL, in metres.
+   The hall's layout (doors, lights, paintings, statues) is designed on a 3 m × 13 m corridor; drawHall stretches it
+   across (XS) and along (ZS) to fit each room. Every room that is not a greenhouse has an indoor floor from
+   floors.js (stone or wood), drawn one screen row at a time so it stays true in perspective, with a carpet on it. */
+let CURG={RW:1.5,RL:13};
+/* (27 Nov 2026, fixed rooms) a room is as wide and as deep as its cells on the plan: every cell is CELLM metres square, so
+   a room keeps its size whichever way you face; roomGeo gives the half-width RW and the depth RL for a view (F, or the
+   way you face now). axis is "x" or "y", the plan's axis you look along.
+   Everything in a room has one place in it (in metres from the room's north-west corner, "plan" coordinates), worked
+   out once from the room's number in its canonical view (looking down its length, east or south: canonF) and kept.
+   vframe/toV/toP turn plan metres into the view's x (across, 0 in the middle, + to your right) and z (down the room
+   from the wall behind you) and back. fitView(n,o) moves an object kept in view coordinates (o.x, o.z, o.vf = the view
+   it is in) to where the same spot is in the current view. */
+const CELLM=3.3;
+const roomM=n=>{const b=WBOX[n];return[(b[2]-b[0])*CELLM,(b[3]-b[1])*CELLM]};
+const canonF=n=>{const[a,b]=roomM(n);return a>=b?[1,0]:[0,1]};
+const viewF=n=>RV[n]?RV[n].F:canonF(n),fkey=F=>F.join(",");
+function vframe(n,F){const[Wx,Wy]=roomM(n),R=[-F[1],F[0]],cs=[[0,0],[Wx,0],[0,Wy],[Wx,Wy]],fs=cs.map(c=>vdot(c,F)),rs=cs.map(c=>vdot(c,R));return{F,R,loF:Math.min(...fs),cR:(Math.min(...rs)+Math.max(...rs))/2}}
+const toV=(fr,p)=>({x:vdot(p,fr.R)-fr.cR,z:vdot(p,fr.F)-fr.loF});
+const toP=(fr,x,z)=>[fr.F[0]*(z+fr.loF)+fr.R[0]*(x+fr.cR),fr.F[1]*(z+fr.loF)+fr.R[1]*(x+fr.cR)];
+function fitView(n,o,F){F=F||viewF(n);const k=fkey(F);if(!o||o.vf===k)return o;if(o.vf){const p=toP(vframe(n,o.vf.split(",").map(Number)),o.x,o.z),v=toV(vframe(n,F),p);o.x=v.x;o.z=v.z}o.vf=k;return o}
+function roomGeo(n,F){const r=WR(n);if(!r)return{RW:1.5,RL:13,axis:"x"};F=Array.isArray(F)?F:viewF(n);const[Wx,Wy]=roomM(n),ax=F[0]?"x":"y";
+  return{RW:(ax==="x"?Wy:Wx)/2,RL:ax==="x"?Wx:Wy,axis:ax}}
+const FLOORTEX={};
+/* (27 Nov 2026) floors by the book's depth: the rooms of proofs 1-12 are sandstone, 13-24 aventurine, 25-36 marble and
+   37-48 Salamanca golden sandstone. A room's proofs are its own lock (a lock room) or the locks in its walls (a connecting
+   room; one with none takes the part of the book the house was growing at). Kitchens are always black and white linoleum.
+   Greenhouses keep their grass and beds; their flagstone path is cut from the band's stone. */
+const roomBand=n=>Math.min(3,Math.floor((clamp(hostsOf(n).length?Math.min(...hostsOf(n)):lvl(n),1,48)-1)/12));
+const BANDSTONE=[{name:"sandstone",pal:[[214,185,140],[201,168,119],[221,195,154],[191,156,108]],ashlar:1},
+ {name:"aventurine",pal:[[74,128,92],[62,112,80],[88,142,104],[54,98,70]],sparkle:1},
+ {name:"marble",pal:[[236,234,228],[226,224,218],[244,242,238],[214,212,206]],veins:[120,120,124]},
+ {name:"Salamanca golden sandstone",pal:[[214,160,72],[200,146,62],[226,174,88],[186,132,54]],ashlar:1,veins:[168,92,40]}];
+function bandFloor(b,wU,lU,ppu,seed){const c=document.createElement("canvas");c.width=Math.max(4,Math.round(wU*ppu));c.height=Math.max(4,Math.round(lU*ppu));const g=c.getContext("2d"),R=rng(seed),W0=c.width,H0=c.height,P=BANDSTONE[b],rc=a=>`rgb(${a.map(v=>Math.round(v)).join(",")})`,pk=()=>P.pal[Math.floor(R()*P.pal.length)];
+ g.fillStyle=rc(P.pal[3].map(v=>v*.55));g.fillRect(0,0,W0,H0);const gr=Math.max(1,ppu*.03);
+ const slab=(x,y,w,h)=>{const a=pk(),d=(R()-.5)*14;g.fillStyle=rc(a.map(v=>v+d));g.fillRect(x+gr/2,y+gr/2,w-gr,h-gr);const sh=g.createLinearGradient(x,y,x+w,y+h);sh.addColorStop(0,"rgba(255,250,235,.12)");sh.addColorStop(1,"rgba(0,0,0,.1)");g.fillStyle=sh;g.fillRect(x+gr/2,y+gr/2,w-gr,h-gr);
+  if(P.ashlar)for(let i=0;i<w*h/60;i++){g.fillStyle=R()<.5?"rgba(90,60,20,.12)":"rgba(255,240,210,.12)";g.fillRect(x+R()*w,y+R()*h,1+R()*2,1)}
+  if(P.sparkle)for(let i=0;i<w*h/45;i++){g.fillStyle=R()<.6?"rgba(220,255,230,.55)":"rgba(30,60,40,.25)";g.fillRect(x+R()*w,y+R()*h,1,1)}
+  if(P.veins){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.strokeStyle=`rgba(${P.veins.join(",")},${P.ashlar?.35:.45})`;for(let k=0;k<1+R()*2;k++){g.lineWidth=.6+R()*1.2;g.beginPath();let px=x+R()*w,py=y;g.moveTo(px,py);while(py<y+h){px+=(R()-.5)*ppu*.35;py+=ppu*.12;g.lineTo(px,py)}g.stroke()}g.restore()}};
+ if(P.ashlar){for(let v=0;v<lU;){const rh=.45+R()*.35;let u=-R()*.6;while(u<wU){const L=.5+R()*.8;slab(u*ppu,v*ppu,L*ppu,rh*ppu);u+=L}v+=rh}}
+ else{const q=b===1?.6:1.0;for(let v=0;v<lU;v+=q)for(let u=-(wU%q)/2;u<wU;u+=q)slab(u*ppu,v*ppu,q*ppu,q*ppu)}
+ return c}
+function linoFloor(wU,lU,ppu){const c=document.createElement("canvas");c.width=Math.max(4,Math.round(wU*ppu));c.height=Math.max(4,Math.round(lU*ppu));const g=c.getContext("2d"),q=.3*ppu;
+ for(let y=0,j=0;y<c.height;y+=q,j++)for(let x=c.width/2-Math.ceil(c.width/2/q)*q,i=0;x<c.width;x+=q,i++){g.fillStyle=(i+j)%2?"#f1efe8":"#18181a";g.fillRect(x,y,q+.5,q+.5)}
+ const sh=g.createLinearGradient(0,0,c.width,0);sh.addColorStop(0,"rgba(255,255,255,0)");sh.addColorStop(.5,"rgba(255,255,255,.08)");sh.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=sh;g.fillRect(0,0,c.width,c.height);return c}
+/* (27 Nov 2026) the floor is fixed in the room too: it is made once in the room's canonical view, with its rug woven in,
+   and turned to the way you face (a quarter, half or three-quarter turn of the same picture), so the stones and the rug
+   stay where they are when you turn round */
+function indoorFloor(n,RT,G,hasRug){const F=viewF(n),key=n+RT+fkey(F);rTouch("FLOORTEX",key);rTouch("FLOORTEX","base"+n+RT);if(FLOORTEX[key])return FLOORTEX[key];const ppu=40,kind=RT==="kitchen"?"lino":BANDSTONE[roomBand(n)].name;
+  const bk="base"+n+RT;let base=FLOORTEX[bk];
+  if(!base){const Fc=canonF(n),Gc=roomGeo(n,Fc),c=RT==="kitchen"?linoFloor(2*Gc.RW,Gc.RL,ppu):bandFloor(roomBand(n),2*Gc.RW,Gc.RL,ppu,n*17+3);let rug=null;
+   if(RT==="bedroom")rug={x0:-Gc.RW*.45,x1:Gc.RW*.45,z0:Gc.RL*.28,z1:Gc.RL*.72};else if(RT==="library")rug={x0:-(Gc.RW-1.0),x1:Gc.RW-1.0,z0:1.2,z1:Gc.RL-1.6};else if(hasRug&&RT!=="kitchen")rug={x0:-.42,x1:.42,z0:1.3,z1:Math.max(1.6,Gc.RL-1.3)};
+   if(rug&&rug.x1>rug.x0&&rug.z1>rug.z0){const rc=FLOORS.carpet(rug.x1-rug.x0,rug.z1-rug.z0,ppu,n*29+5);c.getContext("2d").drawImage(rc,(rug.x0+Gc.RW)*ppu,rug.z0*ppu)}
+   base=FLOORTEX[bk]={c,Fc,Gc}}
+  /* turn the canonical picture into this view: canonical pixel (u, v) is plan point toP(frc, u/ppu - RWc, v/ppu); here it is at ((x + RW)·ppu, z·ppu) */
+  const frc=vframe(n,base.Fc),fr=vframe(n,F),at=(u,v)=>{const q=toV(fr,toP(frc,u/ppu-base.Gc.RW,v/ppu));return[(q.x+G.RW)*ppu,q.z*ppu]},o=at(0,0),ax=at(1,0),ay=at(0,1);
+  const c=document.createElement("canvas");c.width=Math.max(4,Math.round(2*G.RW*ppu));c.height=Math.max(4,Math.round(G.RL*ppu));const g=c.getContext("2d");g.setTransform(ax[0]-o[0],ax[1]-o[1],ay[0]-o[0],ay[1]-o[1],o[0],o[1]);g.drawImage(base.c,0,0);
+  return FLOORTEX[key]={c,ppu,rug:null,kind}}
+/* a bedroom's furnishings, chosen once per room: 1 or 2 beds (a bunk bed is one), a nightstand by each,
+   maybe a mobile, a bookcase, an armchair, the statues */
+const BEDL={};
+function bedLayout(n){if(BEDL[n])return BEDL[n];const R=rng(n*577+9),p=a=>a[Math.floor(R()*a.length)];
+  return BEDL[n]={beds:R()<.5?2:1,t1:p(BEDROOM.BEDS),t2:p(BEDROOM.BEDS),light1:p(BEDROOM.LIGHTS),light2:p(BEDROOM.LIGHTS),mobile:R()<.65?p(BEDROOM.MOBILES):null,shelf:R()<.5,chair:R()<.5,statue:R()<.5,side:R()<.5?-1:1}}
+
+/* ---------- items in rooms, chests, and the bag (25 Nov 2026) ----------
+   Every room holds 1–3 items, chosen once per room by weights for its room type (KINDROOMS, or an item's own
+   `rooms`; 0 keeps it out of a room type). About one room in three has a chest: open it for coins (coinRoll) and one
+   random item; once empty it can be picked up and placed in another room like any item. The bag holds bagSize() items
+   (coins are a count; worn clothes don't take space). Items can be used (scrolls inside their locks), dropped where
+   you stand and picked up again. Art: items.js (Art-Assets). Saved: S.taken, S.opened, S.drops. */
+/* the bag's size comes from the backpack you carry (S.pack): the satchel you start with (16), then the Rucksack (24)
+   and the Expedition Pack (32), each bought once at the statue shop (after Stardew Valley's Large and Deluxe Packs).
+   A backpack is not a bag item: buying one swaps it in. Art: items.js backpack. */
+const PACKS=[["backpack-satchel",16],["backpack-rucksack",24],["backpack-expedition",32]];
+const bagSize=()=>(PACKS.find(p=>p[0]===S.pack)||PACKS[0])[1],nextPack=()=>PACKS[PACKS.findIndex(p=>p[0]===(S.pack||PACKS[0][0]))+1];
+const KINDROOMS={scroll:{library:3,corridor:1,bedroom:1,greenhouse:0},necklace:{bedroom:3,library:1,corridor:1,greenhouse:0},ring:{bedroom:3,library:1,corridor:1,greenhouse:0},crown:{bedroom:2,library:1,corridor:1,greenhouse:0},
+ sword:{corridor:2,bedroom:1,library:0,greenhouse:0},cape:{bedroom:3,corridor:1,library:0,greenhouse:0},gloves:{bedroom:2,corridor:1,library:1,greenhouse:1},boots:{bedroom:3,corridor:1,library:0,greenhouse:0},shirt:{bedroom:2,corridor:1,library:0,greenhouse:0},pants:{bedroom:2,corridor:1,library:0,greenhouse:0},
+ treasure:{corridor:2,library:2,bedroom:1,greenhouse:1},soil:{greenhouse:3,corridor:0,library:0,bedroom:0,kitchen:0},cooking:{corridor:0,library:0,bedroom:0,greenhouse:0,kitchen:0},food:{corridor:0,library:0,bedroom:0,greenhouse:0},potion:{greenhouse:3,corridor:1,library:1,bedroom:1},tool:{corridor:0,library:0,bedroom:0,greenhouse:0}};
+const ITEMROOMS={"necklace-fire-powerful":{corridor:.15,library:.15,bedroom:.3,greenhouse:.1,kitchen:.1},"necklace-poison-powerful":{corridor:.15,library:.15,bedroom:.3,greenhouse:.1,kitchen:.1},"necklace-heal-reckless":{corridor:.1,library:.1,bedroom:.2,greenhouse:.1,kitchen:.05},"potion-strongest":{greenhouse:1,corridor:.3,library:.3,bedroom:.3,kitchen:0},"potion-weak":{kitchen:0},"potion-strong":{kitchen:0},"health-minor":{corridor:1.5,library:1,bedroom:1.5,greenhouse:1,kitchen:1.5},"health-greater":{corridor:.7,library:.6,bedroom:.8,greenhouse:.5,kitchen:.8},"health-supreme":{corridor:.2,library:.2,bedroom:.25,greenhouse:.15,kitchen:.25},"backpack-rucksack":{corridor:0,library:0,bedroom:0,greenhouse:0,kitchen:0},"backpack-expedition":{corridor:0,library:0,bedroom:0,greenhouse:0,kitchen:0},map:{library:3,corridor:1,bedroom:0,greenhouse:0},astrolabe:{library:3},compass:{library:3},straightedge:{library:3},hourglass:{library:2,bedroom:2},lamp:{library:2,bedroom:2},amphora:{greenhouse:2,corridor:2},tile:{greenhouse:2},"crown-elements":{corridor:0,library:0,bedroom:0,greenhouse:0}};
+/* the ax upgrades can also be found (tiered: iron 20–40, starmetal 30–48); picking one up swaps it for your ax */
+Object.assign(ITEMROOMS,{"iron-ax":{corridor:.5,library:.3,bedroom:.3,greenhouse:.5,kitchen:.2},"starmetal-ax":{corridor:.35,library:.2,bedroom:.2,greenhouse:.35,kitchen:.1}});
+const itemById=id=>id==="chest"?{id:"chest",kind:"container",name:"Chest",price:12,desc:"Empty now. Carry it and set it down in any room."}:ITEMS.find(x=>x.id===id)||foodItem(id);
+/* food from the greenhouse (25 Nov 2026): harvested, not found. A raw potato must be cooked (in the Bag, in any room:
+   over its lamps or torches) before it can be eaten; other produce is eaten as it is. Art: items.js potato / produce. */
+function foodItem(id){id=String(id||"");const sk=id.match(/^potato-(red|purple|brown)$/),H0=EN&&EN.cook;
+ if(sk)return{id,kind:"food",ingredient:1,name:`Raw Potato (${sk[1]})`,price:3,desc:"Fresh from the soil, eyes and all. An ingredient: cook it in a kitchen oven or a cauldron over a greenhouse campfire."};
+ if(id==="potato-baked")return{id,kind:"food",name:"Baked Potato",price:6,hp:14,desc:"Split open and steaming, with a pat of butter."};
+ if(id==="burnt")return{id,kind:"food",name:"Burnt Lump",price:0,hp:2,desc:"It was food once. Edible, just."};
+ const dr=id.match(/^dish-(.+)$/);if(dr){const r=EN.cook.RECIPES.find(x=>x.id===dr[1]);if(r)return{id,kind:"food",name:r.name,price:4+r.needs.length*4,hp:r.hp,desc:`Cooked from ${r.needs.map(n=>n.replace(/_/g," ")).join(", ")}.`}}
+ const ck=id.match(/^cooked-(.+)$/),PC=ck&&window.PLANTS&&PLANTS.byId[ck[1]];if(PC)return{id,kind:"food",name:"Cooked "+PC.common_name.toLowerCase(),price:5,hp:EN.cook.COOKED_HP,desc:"Roasted until tender."};
+ const m=id.match(/^produce-(.+)$/),P=m&&window.PLANTS&&PLANTS.byId[m[1]];if(P){const H=PLANTS.harvest(P);return{id,kind:H.food?"food":"flower",ingredient:H.ingredient?1:0,name:P.common_name+({fruit:"",root:"",flower:" (flowers)",leaf:" (leaves)"}[H.part]||""),price:2,hp:H.food&&!H.ingredient?EN.cook.RAW_HP:0,
+  desc:H.ingredient?`The ${H.part} of a ${P.common_name.toLowerCase()} plant. An ingredient: it must be cooked before it can be eaten.`:H.food?`The ${H.part} of a ${P.common_name.toLowerCase()} plant, good to eat as it is.`:`Flowers from a ${P.common_name.toLowerCase()} plant: pretty, not food.`}}
+ const wm=id.match(/^(weapon-[a-z]+-[a-z]+)(?:@(\d+))?$/),w=wm&&EN.combat.weapon(wm[1]);if(w){const left=wm[2]!=null?+wm[2]:w.dur,st=EN.combat.wear(left,w.dur);return{id,kind:"weapon",name:w.name+(st==="perfect"?"":` (${st})`),price:Math.max(1,Math.round(w.price*(.3+.7*left/w.dur))),dur:w.dur,left,desc:`${w.dmg} damage, reach ${w.reach} m. ${left} of ${w.dur} uses left.`}}
+ if(id==="firewood")return{id,kind:"fuel",name:"Firewood",price:EN.fuel.FIREWOOD_PRICE,desc:"A split log. A cauldron dish takes 2."};
+ return null}
+function itemW(it,RT,n){if(it.find||!tierOK(it,n))return 0; /* the speed boots are one-time finds (BOOTFIND), never random */const w=(ITEMROOMS[it.id]||{})[RT];if(it.id==="crown-elements"&&RT!=="greenhouse")return .3;return w!=null?w:((KINDROOMS[it.kind]||{})[RT]??1)}
+function pickItem(R,RT,n){const pool=ITEMS.map(it=>[it,itemW(it,RT,n)]).filter(x=>x[1]>0),tot=pool.reduce((a,x)=>a+x[1],0);let u=R()*tot;for(const[it,w]of pool){u-=w;if(u<=0)return it.id}return pool[0][0].id}
+const RITEMS={};
+/* a kitchen is stocked with 3–5 Ingredients on its table or island (once per room, seeded): usually everything one
+   recipe needs, topped up with other things that must be cooked, so there is always a dish to make at the oven. */
+const KSTOCK=["potato","onion","garlic","eggplant","tomato_determinate","pepper_bell","squash_summer","squash_winter","bean_bush","bean_pole","rhubarb","strawberry","asparagus","carrot"];
+function kitchenStock(n,G){const R=rng(n*4721+13),k=3+Math.floor(R()*3),rec=EN.cook.RECIPES[Math.floor(R()*EN.cook.RECIPES.length)],out=[];
+ const pid=need=>need==="potato"?"potato-"+["red","purple","brown"][Math.floor(R()*3)]:"produce-"+(KSTOCK.find(x=>x===need||x.startsWith(need+"_"))||need);
+ for(const nd of rec.needs)if(out.length<k)out.push(pid(nd));
+ const must=KSTOCK.filter(x=>window.PLANTS&&PLANTS.byId[x]&&PLANTS.harvest(PLANTS.byId[x]).ingredient);while(out.length<k)out.push(pid(must[Math.floor(R()*must.length)]));
+ const C=fixturesOf(n).find(o=>o.kind==="island"||o.kind==="ktable")||{cx:0,cz:G.RL*.5,top:.86};return out.filter(id=>itemById(id)).map((id,i)=>({uid:`${n}:k${i}`,id,x:C.cx+((i%2)-.5)*.14,z:C.cz+(i-(out.length-1)/2)*.22,lift:C.top,small:1}))} /* along the counter, which runs along its side wall */
+function roomItems(n){if(scholar())return[];if(RITEMS[n]){for(const it of RITEMS[n])fitView(n,it);return RITEMS[n]}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),ik=n;const R=rng(n*7919+11),k=1+Math.floor(R()*3),L=[],ci=R()<.35?Math.floor(R()*k):-1; /* about one room in three has a chest */
+ /* (27 Nov 2026) nothing lies on the floor: each find sits on a table (library side tables, bedside tables, the kitchen
+    table), and what has no table to go on goes into a chest; the room's ledge may take one out to sit up there (ledgeOf). */
+ const FX=fixturesOf(n),spots=FX.filter(o=>o.top&&o.kind!=="island"&&o.kind!=="ktable"),picks=[];let chest=null;
+ for(let i=0;i<k;i++){if(i===ci){chest={uid:`${n}:${i}`,id:"chest",holds:[pickItem(R,RT,lvl(n))]};continue}picks.push([i,pickItem(R,RT,lvl(n))])}
+ for(const[i,id]of picks){const sp=spots.shift();if(sp){L.push({uid:`${n}:${i}`,id,x:sp.cx+(R()-.5)*.08,z:sp.cz-.03,lift:sp.top,on:sp.kind});continue}
+  if(!chest)chest={uid:`${n}:${i}`,id:"chest",holds:[]};chest.holds.push(id)}
+ if(chest){const at=FX.wallSpot(n,.7,R);chest.x=at[0];chest.z=at[1];L.push(chest)}
+ if(RT==="kitchen")L.push(...kitchenStock(n,G));
+ for(const it of L)it.vf=fkey(Fc);RITEMS[ik]=L;return roomItems(n)}
+S.taken=S.taken||{};S.opened=S.opened||{};S.drops=S.drops||{};
+const bagCount=()=>S.inv.filter(id=>!(S.worn&&Object.values(S.worn).includes(id))).length;
+function addInv(id){if(/^(iron|starmetal)-ax$/.test(id)&&window.TOOLS){const t=TOOLS.AXES.findIndex(a=>a.id===id)+1;
+  if(t>(S.ax||0)){S.ax=t;save();axIcon();toast(`${TOOLS.AXES[t-1].name}: vines come down in fewer blows`);return true}
+  const c=Math.floor((itemById(id).price||0)/2);S.coins=(S.coins||0)+c;save();toast(`Your ax is as good already: the ${itemById(id).name} is worth ${c} coins.`);return true}
+ if(bagCount()>=bagSize()){toast("Your bag is full. Drop or sell something first.");return false}S.inv.push(id);if((itemById(id)||{}).speed)S.got[id]=1;save();bagIcon();return true}
+/* items lying in this room: the room's own (not yet taken) and anything dropped here */
+function roomFloorItems(n){if(scholar())return[];for(const d of S.drops[n]||[])fitView(n,d);return roomItems(n).filter(it=>!S.taken[it.uid]).concat(bootFind(n),S.drops[n]||[])}
+/* boots: three speed upgrades, each found once, hidden at the far end of a set hall, in order (the next only appears
+   once you have the one before, found or bought). Worn boots multiply walking speed. */
+const BOOTFIND=[[3,"boots-sandals"],[15,"boots-wayfarer"],[30,"boots-winged"]];
+S.got=S.got||{};S.worn=S.worn||{};S.sold=S.sold||[];
+function bootFind(n){const k=BOOTFIND.findIndex(b=>b[0]===n);if(k<0)return[];const id=BOOTFIND[k][1];if(S.got[id]||(k>0&&!S.got[BOOTFIND[k-1][1]]))return[];
+ const Fc=canonF(n),G=roomGeo(n,Fc);return[fitView(n,{uid:`${n}:boots`,id,x:(n%2?1:-1)*(G.RW-.3),z:G.RL-.55,hidden:1,vf:fkey(Fc)})]} /* tucked behind the far statue */
+const bootSpeed=()=>{const b=S.worn.boots&&itemById(S.worn.boots);return(b&&b.speed)||1};
+function drawRoomItems(addR,P,f,CZ,t){if(!window.ITEMART)return;const FY=1.1;
+ for(const it of roomFloorItems(hallId)){const z=it.z;addR(z,()=>{const r=z-CZ,fw=fwd3(it.x,r);if(fw<.6)return;const p=P(it.x,FY-(it.ledge||0)-(it.lift||0),r),chest=it.id==="chest",h=(chest?.5:it.small?.2:.3)*f/fw,open=chest&&(S.opened[it.uid]||it.opened);
+   drawItemS(ctx,it.id,p[0],p[1],h,{seed:(it.uid+'').length*7+3,state:open?"open":undefined,fill:open?0:.7});
+   const tw=(.5+.5*Math.sin(t*3+it.x*5))*(it.hidden?(r<3?.6:0):1);if(!open){ctx.save();ctx.globalCompositeOperation="lighter";ctx.fillStyle=`rgba(255,240,190,${.35*tw})`;ctx.beginPath();ctx.arc(p[0]+h*.25,p[1]-h*.9,Math.max(2,h*.08),0,7);ctx.fill();ctx.restore()}
+   const w=Math.max(28,h*1.1);hallHits.push({kind:"item",it,poly:[[p[0]-w/2,p[1]-h*1.1],[p[0]+w/2,p[1]-h*1.1],[p[0]+w/2,p[1]+6],[p[0]-w/2,p[1]+6]]})})}}
+function itemTap(it){if(it.ledge&&PLY.base<it.ledge-.05){toast(it.ledge>EN.moves.JUMP_H?"Out of reach, up on the ledge. Climb up (C).":"Out of reach, up on the ledge. Jump up (Space).");return}const chest=it.id==="chest",dropped=!!(S.drops[hallId]||[]).includes(it),open=chest&&(S.opened[it.uid]||it.opened);
+ if(chest&&!open&&!dropped){const c=coinRoll(Math.min(48,Math.max(1,lvl(hallId)))),picks=it.holds&&it.holds.length?it.holds:[pickItem(Math.random,roomType(hallId),lvl(hallId))],got=[];S.coins=(S.coins||0)+c;S.opened[it.uid]=1;
+  sfxChime(true);picks.forEach((pick,j)=>{if(addInv(pick))got.push(itemById(pick).name);else(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now()+j,id:pick,x:it.x+(it.x>0?-.3:.3),z:it.z-.2*(j+1)})});save();toast(`+${c} coin${c>1?"s":""}${got.length?" · "+got.join(", "):""}`);bagIcon();return} /* a chest you carried and set down is empty */
+ if(!addInv(it.id))return;if(dropped)S.drops[hallId]=S.drops[hallId].filter(x=>x!==it);else if(!it.hidden)S.taken[it.uid]=1;save();sfxChime(!!it.hidden);toast(itemById(it.id).name+(it.hidden?": hidden here all along! Wear them (Bag) to walk faster.":""))}
+/* the bag */
+function bagIcon(){const b=document.getElementById("bagb");if(!b)return;b.style.display=!scholar()&&(scene==="doors"||scene==="hall"||scene==="map"||scene==="lock")?"":"none";document.getElementById("bagn").textContent=bagCount()||""}
+let BAGSEL=-1;
+function bagOpen(){const box=document.getElementById("bag");box.style.display="block";renderBag()}
+function bagClose(){if(MENU==="inv"){MENU=null;syncTabs()}const tp=document.getElementById("stip");if(tp)tp.style.display="none";document.getElementById("bag").style.display="none";BAGSEL=-1;SHOP=false}
+/* the wardrobe: eight carved hollows, one per slot (the necklace hollow, under the hat, added 26 Nov 2026) (the gem-and-hollow idea from the locks). Drag clothes from the bag
+   into the hollow they fit, and back out to take them off; Wear / Take off buttons do the same. Worn clothes leave the bag. */
+/* (27 Nov 2026) two more hollows either side of the necklace: the sword (the weapon in your hand, S.wield) and the shield */
+const SLOTS=[["sword","Sword"],["hat","Hat"],["shield","Shield"],["necklace","Necklace"],["cape","Cape"],["shirt","Shirt"],["gloves","Gloves"],["rings","Rings"],["pants","Trousers"],["boots","Boots"]];
+const slotOf=it=>!it?null:it.kind==="weapon"?"sword":it.kind==="shield"?"shield":it.kind==="crown"?"hat":it.kind==="necklace"?"necklace":it.id==="ring"?"rings":["boots","cape","gloves","shirt","pants"].includes(it.kind)?it.kind:null;
+const wornId=k=>k==="sword"?(S.wield?weaponId(S.wield):null):S.worn[k];
+function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==="sword")return wieldItem(i);S.inv.splice(i,1);if(S.worn[sl])S.inv.push(S.worn[sl]);S.worn[sl]=id;save();sfxChime(false);BAGSEL=-1;bagIcon();renderBag();
+ const sp=itemById(id).speed;if(sp)toast(`Walking speed ×${sp}`)}
+function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(S.inv.length>=bagSize()){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];save();BAGSEL=-1;bagIcon();renderBag()}
+let BDRAG=null;
+function bagDrag(box){
+ box.onpointerdown=e=>{const el=e.target.closest(".bslot,.whol");if(!el)return;const id=el.dataset.i!=null?S.inv[+el.dataset.i]:wornId(el.dataset.s);if(!id||!slotOf(itemById(id)))return;
+  BDRAG={el,id,x:e.clientX,y:e.clientY,on:false,from:el.dataset.s||null,i:el.dataset.i!=null?+el.dataset.i:-1}};
+ box.onpointermove=e=>{const d=BDRAG;if(!d)return;if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.on=true;try{box.setPointerCapture(e.pointerId)}catch(_){}const g=document.createElement("canvas");g.width=g.height=96;g.className="bghost";ITEMART.draw(g.getContext("2d"),d.id,48,86,72,{fill:0});document.body.appendChild(g);d.g=g;
+   const sl=slotOf(itemById(d.id));box.querySelectorAll(".whol").forEach(h=>h.classList.toggle("fit",!d.from&&h.dataset.s===sl))}
+  if(d.on){d.g.style.left=e.clientX-36+"px";d.g.style.top=e.clientY-60+"px";e.preventDefault()}};
+ box.onpointerup=box.onpointercancel=e=>{const d=BDRAG;BDRAG=null;if(!d||!d.on)return;d.g.remove();box.querySelectorAll(".whol.fit").forEach(h=>h.classList.remove("fit"));d.dragged=true;BDRAG_T=now();
+  const at=document.elementFromPoint(e.clientX,e.clientY),h=at&&at.closest(".whol"),sl=slotOf(itemById(d.id));
+  if(!d.from){if(!h)return;if(h.dataset.s!==sl){toast(`That fits the ${SLOTS.find(x=>x[0]===sl)[1].toLowerCase()} hollow.`);return}wear(d.i)}
+  else if(!h||h.dataset.s!==d.from)unwear(d.from)}}
+let BDRAG_T=-1e9;
+/* the statue shop: a blue statue in every greenhouse room. It sells the boots and the scrolls, buys at half price,
+   and sells back (at full price) anything you sold it. */
+let SHOP=false,SHOPSEL=null;
+function shopOpen(){SHOP=true;SHOPSEL=null;const box=document.getElementById("bag");box.style.display="block";sfxChime(false);renderBag()}
+const owns=id=>S.inv.includes(id)||Object.values(S.worn).includes(id);
+/* the shop keeps to the room's tier too: a statue in a room of proposition 12 sells the weak potions, one in 44 the strong */
+function shopStock(){const n=lvl(hallId);return shopAll().filter((id,i,a)=>a.indexOf(id)===i&&(S.sold.includes(id)||tierOK(itemById(id),n)))}
+function shopAll(){return["health-minor","health-greater","health-supreme","necklace-fire-weak","necklace-poison-weak","necklace-heal-gentle",...(nextPack()?[nextPack()[0]]:[]),"firewood",...EN.combat.allWeapons()].concat(ITEMS.filter(it=>(it.speed||it.kind==="scroll"||it.kind==="soil"||it.ghost||it.kind==="shield")&&!(it.speed&&owns(it.id))).map(it=>it.id).concat(S.sold.filter((x,i,a)=>a.indexOf(x)===i&&!itemById(x).speed&&itemById(x).kind!=="scroll")))}
+function shopBuy(id){const it=itemById(id),p=it.price;if((S.coins||0)<p){toast(`You need ${p-(S.coins||0)} more coin${p-(S.coins||0)===1?"":"s"}.`);return}if(it.kind==="pack"){S.coins-=p;S.pack=id;save();sfxChime(true);toast(`${it.name}: your bag now holds ${it.slots}.`);SHOPSEL=null;bagIcon();renderBag();return}if(id==="firewood"){S.coins-=p;S.wood=(S.wood||0)+1;save();sfxChime(false);toast(`Bought a log: firewood ${S.wood}.`);hudUpdate();renderBag();return}if(!addInv(id))return;S.coins-=p;const k=S.sold.indexOf(id);if(k>=0)S.sold.splice(k,1);save();sfxChime(true);toast(`Bought: ${it.name}`);SHOPSEL=null;renderBag()}
+function shopSell(i){const id=S.inv[i],it=itemById(id),p=Math.floor((it.price||0)/2);S.inv.splice(i,1);S.coins=(S.coins||0)+p;S.sold.push(id);save();bagIcon();sfxChime(false);toast(`Sold: ${it.name} · +${p} coin${p===1?"":"s"}`);SHOPSEL=null;renderBag()}
+function drawShopStatue(pr,f,col,s,z,t,xl){const x=xl!=null?xl:s*1.08,k=f/Math.max(.3,fwd3(x*CURG.RW/1.5,z));statue(pr,f,col,s,z,null,x);
+ ctx.save();ctx.globalCompositeOperation="lighter";const c=pr(x,-.2,z),R=1.1*k,g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],R);g.addColorStop(0,`rgba(90,160,255,${.5+.1*Math.sin(t*2)})`);g.addColorStop(1,"rgba(90,160,255,0)");ctx.fillStyle=g;ctx.fillRect(c[0]-R,c[1]-R,2*R,2*R);
+ for(let i=0;i<6;i++){const a=t*.8+i*1.05,p=pr(x+.3*Math.cos(a),-.3+.6*Math.sin(a*1.3+i),z),tw=.5+.5*Math.sin(t*4+i*2);ctx.fillStyle=`rgba(190,225,255,${.7*tw})`;ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.5,.025*k),0,7);ctx.fill()}ctx.restore();
+ hallHits.push({kind:"shop",poly:[pr(x-.35,1.1,z),pr(x+.35,1.1,z),pr(x+.35,-1.05,z),pr(x-.35,-1.05,z)]})}
+
+const SCROLLFOR={"scroll-circles":[1,2,3,22],"scroll-lines":[9,10,11,12],"scroll-angles":[13,26],"scroll-parallels":[27,34],"scroll-areas":[35,45],"scroll-squares":[46,48]};
+const scrollFits=(id,n)=>{const r=SCROLLFOR[id];if(!r)return false;return r.length>2?r.includes(n):n>=r[0]&&n<=r[1]};
+function useItem(i){const id=S.inv[i],it=itemById(id);
+ if(it.id==="map"){if(scene!=="hall"&&scene!=="doors"){toast("Unroll it in a room.");return}REVEAL=true;bagClose();mapPrev=scene;sfxRustle();fadeTo("map",500);return}
+ if(it.kind==="scroll"){if(scene!=="lock"){toast("Open one of its locks, then use it there.");return}if(!scrollFits(id,lockId)){toast("This scroll doesn't fit this lock.");return}
+  S.inv.splice(i,1);save();bagClose();bagIcon();document.getElementById("help").click();toast(`${it.name}: the next step glows.`);return}
+ if(it.ghost){S.inv.splice(i,1);S.ghost=EN.clock.now(S)+it.ghost;save();bagClose();bagIcon();sfxChime(true);toast("You drink the Ghost Draught. For an hour, no trap can touch you.");return}
+ if(it.heal){const mx=EN.health.MAX,before=EN.health.hp(S);if(before>=mx){toast("You're already at full health. Keep it for later.");return}S.inv.splice(i,1);EN.health.heal(S,it.heal);const got=Math.round(EN.health.hp(S)-before);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(true);toast(`You drink the ${it.name.toLowerCase()}. +${got} health.`);return}
+ if(it.kind==="potion"){if(scene!=="hall"&&scene!=="doors"){toast("Take it to a door with vines, or a plant.");return}HOLD={id};bagClose();toast("Tap vines or a plant to pour it. Tap anywhere else to put it away.");return}
+ if(it.kind==="soil"){if(scene!=="hall"){toast("Take it to a greenhouse with potatoes.");return}HOLD={id};bagClose();toast("Tap a growing potato to earth it up. Tap anywhere else to put the sack away.");return}
+ if(it.kind==="food"){if(it.ingredient){toast("An ingredient: cook it first, in a kitchen oven or a cauldron over a greenhouse campfire.");return}S.inv.splice(i,1);EN.health.heal(S,it.hp||EN.cook.RAW_HP);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(false);toast(`You eat the ${it.name.toLowerCase()}. +${it.hp||EN.cook.RAW_HP} health.`);return}
+ toast("Nothing to use it on here.")}
+/* weed killer: Pour from the bag, then tap. On a door's vines it withers a share of them at once (weak 0.4, strong 0.7,
+   strongest all: the same cuts in work as the Iron and Starmetal Axes make), on a garden plant it kills it (S.dead).
+   Either way the flask is used up. */
+let HOLD=null;S.dead=S.dead||{};
+function pourDone(){const i=S.inv.indexOf(HOLD.id);if(i>=0)S.inv.splice(i,1);HOLD=null;save();bagIcon()}
+function pour(id,x,y,map,blocked){const it=itemById(HOLD.id);if(blocked){sfxRattle();toast("Not yet: its lock is covered.");HOLD=null;return}
+ const d0=vineDmg(id),d1=d0+it.cut>.995?1:d0+it.cut;S.vd[id]=d1;vShake[id]=now();pourDone();sfxRustle();
+ const m=VMETA[id],v=vineOf(id);if(m){const top=map(.5,0),bot=map(.5,1),wp=dist(top,bot)/m.aspect;
+  for(const l of VINES.removed(v.kind,m.aspect,vineSeed(id),d0,d1,m.lock)){const p=map(l.x,l.y/m.aspect);VP.push({leaf:v.kind,x:p[0],y:p[1],a:l.a,s:Math.max(4,l.s*wp),col:"#7a6a3a",vx:(Math.random()-.5)*40,vy:20+Math.random()*40,vr:(Math.random()-.5)*3,t0:now()+Math.random()*500,life:1.6+Math.random()*.8,ph:Math.random()*6})}}
+ toast(d1>=1?"The vines wither away.":`${it.name}: the vines wither back.`);if(d1>=1)setTimeout(()=>sfxChime(true),500)}
+/* the greenhouse plants (25 Nov 2026): about one in four is still growing when you first see it, and is ready (mature)
+   once you have solved another lock. Tap a ready plant to harvest it: what it gives (PLANTS.harvest: fruit, root,
+   flower or leaf) goes in the bag and the plant is gone (S.picked). Pour a Sack of Soil on a growing potato to earth
+   it up (S.hill, up to 3): 3 potatoes, plus 2 for each time. Saved: S.grow, S.hill, S.picked. */
+S.grow=S.grow||{};S.hill=S.hill||{};S.picked=S.picked||{};
+/* a ripe plant shows its crop: the item it gives (items.js produce / potato) floats over it in a soft gold ring, bobbing,
+   so you can see from across the room what is ready to pick. Trees show it only while they have fruit. */
+function readyCue(pl,key,seed,x,y,h,t){if(!window.ITEMART||h<40||scholar())return; /* only plants near enough to read */const H=PLANTS.harvest(pl,{seed});if(!H||!H.food&&H.part!=="flower")return;if(EN.fuel.TREES.test(pl.id)&&S.fruit[key]&&EN.clock.now(S)-S.fruit[key]<=EN.clock.DAY)return;
+ const id=pl.id==="potato"?"potato-"+PLANTS.potatoSkin(seed):H.item,r=clamp(h*.16,7,26),yy=y-r*.6+Math.sin(t*2.2+seed)*r*.15;ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createRadialGradient(x,yy,0,x,yy,r*1.5);g.addColorStop(0,"rgba(255,226,140,.45)");g.addColorStop(1,"rgba(255,226,140,0)");ctx.fillStyle=g;ctx.fillRect(x-r*1.5,yy-r*1.5,r*3,r*3);ctx.restore();
+ ctx.strokeStyle=`rgba(255,226,140,${.55+.25*Math.sin(t*3+seed)})`;ctx.lineWidth=Math.max(1,r*.08);ctx.beginPath();ctx.arc(x,yy,r,0,7);ctx.stroke();ITEMART.draw(ctx,id,x,yy+r*.62,r*1.3,{seed})}
+function plantStage(key,seed){if(S.dead[key])return"dead";if(rng(seed*13+1)()>=.27)return"mature";
+ if(S.grow[key]==null){S.grow[key]=EN.clock.now(S);save()}return EN.clock.grown(S,S.grow[key])?"mature":"young"} /* ready ENGINE.clock.GROW_HOURS game hours after first seen */
+function plantTap(h){if(scholar()){sfxChime(false);toast(h.pl.name||"A plant.");return}const P=h.pl,st=plantStage(h.key,h.seed),pot=P.id==="potato",hill=S.hill[h.key]||0;if(st!=="dead"&&EN.fuel.TREES.test(P.id)){treeTap(h);return}
+ if(st==="dead"){toast(`The ${P.common_name.toLowerCase()} is dead.`);return}
+ if(st==="young"){toast(pot?`A growing potato${hill?` (earthed up ${hill}×)`:""}. Pour soil on it for a bigger harvest; it's ready in a few game hours.`:`The ${P.common_name.toLowerCase()} is still growing. It's ready after your next lock.`);return}
+ const H=PLANTS.harvest(P,{hill,seed:h.seed});if(!H){toast(`The ${P.common_name.toLowerCase()} has nothing to harvest.`);return}
+ const skin=pot?PLANTS.potatoSkin(h.seed):"",id=pot?"potato-"+skin:H.item;let got=0;
+ for(let k=0;k<H.count;k++){if(bagCount()>=bagSize()){(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now()+k,id,x:h.x*(CURG.RW/1.5)*.85,z:h.z*(CURG.RL/13)});continue}S.inv.push(id);got++}
+ S.picked[h.key]=1;save();bagIcon();sfxChime(true);const nm=itemById(id).name;
+ toast(`Harvested: ${H.count} × ${nm}${got<H.count?` (${H.count-got} left on the floor: bag full)`:""}`)}
+function pourSoil(h){if(h.pl.id!=="potato"){toast("Only potatoes want earthing up.");HOLD=null;return}const st=plantStage(h.key,h.seed),n=S.hill[h.key]||0;
+ if(st!=="young"){toast(st==="dead"?"It's dead.":"It's ready: harvest it instead.");HOLD=null;return}if(n>=3){toast("It's earthed up as high as it goes.");HOLD=null;return}
+ S.hill[h.key]=n+1;pourDone();sfxRustle();toast(`Earthed up (${n+1} of 3): ${3+2*(n+1)} potatoes at harvest.`)}
+function pourPlant(key){S.dead[key]=1;pourDone();sfxRustle();toast("The plant withers and dies.")}
+function drawHold(t){if(!HOLD||!window.ITEMART||(scene!=="hall"&&scene!=="doors"))return;const sz=Math.min(W,H)*.2;ctx.save();ctx.translate(W-sz*.9,H-sz*.8+Math.sin(t*2)*4);ctx.rotate(-.35);ITEMART.draw(ctx,HOLD.id,0,0,sz,{});ctx.restore()}
+function dropItem(i){if(scene!=="hall"){toast("Go into a room to set it down.");return}const id=S.inv[i];S.inv.splice(i,1);(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now(),id,x:clamp(CAM.x,-(CURG.RW-.6),CURG.RW-.6),z:Math.min(CURG.RL-.8,CAM.z+1.7),vf:fkey(viewF(hallId)),opened:id==="chest"?1:undefined});save();bagIcon();renderBag();toast(`Set down: ${itemById(id).name}`);stripDrop(hallId)}
+const itemCanvas=(sel,ids)=>document.querySelectorAll(sel).forEach((cv,i)=>{const g=cv.getContext("2d"),it=itemById(ids[i])||{};try{ITEMART.draw(g,ids[i],48,86,72,{seed:i*7+3,state:ids[i]==="chest"?"open":it.kind==="weapon"?EN.combat.wear(it.left,it.dur):undefined,fill:0})}catch(e){}});
+const coinsTxt=n=>`${n} coin${n===1?"":"s"}`;
+const itemHp=it=>it.heal||(it.kind==="food"&&!it.ingredient?(it.hp||EN.cook.RAW_HP):0);
+function renderBag(){const box=document.getElementById("bag"),inv=S.inv;if(SHOP)return renderShop(box);
+ if(scholar()){box.innerHTML=`<div class="bh"><b>Inventory</b><span></span><button class="btn" id="bagx">✕</button></div><p class="bn">Scholar mode has no items: only the locks and the rooms between them. Switch to Dungeon Crawler in Settings for the bag, tools, food and creatures.</p>`;document.getElementById("bagx").onclick=bagClose;return}
+ box.innerHTML=`<div class="bh"><b>Inventory</b><span>${bagCount()} / ${bagSize()} · ${coinsTxt(S.coins||0)} · firewood ${S.wood||0}, kindling ${S.kindling||0} · ${EN.clock.isNight(S.time)?"☾":"☀"} ${EN.clock.fmt(S.time)}</span><button class="btn" id="bagx">✕</button></div><p class="bn">Tools: ${S.ax?esc(axT().name)+" (tap the ax at the bottom left for its card)":"none"}</p><p class="bn">In hand: ${S.wield?`${esc(itemById(S.wield.id).name)}, ${S.wield.left} of ${itemById(S.wield.id).dur} uses left <button class="btn" id="bunw">Put away</button>`:"nothing (fists). Wield a knife, sword or staff from the bag."}</p>
+ <div class="ward">${SLOTS.map(([k,nm])=>`<button class="whol w-${k}${wornId(k)?" on":""}" data-s="${k}" aria-label="${nm}">${wornId(k)?`<canvas width="96" height="96"></canvas>`:""}<i>${nm}</i></button>`).join("")}</div>
+ <div class="bgrid">${Array.from({length:bagSize()},(_,i)=>`<button class="bslot${i===BAGSEL?" sel":""}" data-i="${i}" ${i<inv.length?"":"disabled"}>${i<inv.length?`<canvas width="96" height="96"></canvas>`:""}</button>`).join("")}</div><div class="bdet" id="bdet"></div>`;
+ itemCanvas("#bag .bslot canvas",inv);itemCanvas("#bag .whol canvas",SLOTS.map(x=>wornId(x[0])).filter(Boolean));bagDrag(box);
+ box.querySelectorAll(".bslot").forEach(b=>b.onclick=()=>{if(now()-BDRAG_T<300)return;BAGSEL=+b.dataset.i;renderBag()});
+ box.querySelectorAll(".whol").forEach(b=>b.onclick=()=>{if(now()-BDRAG_T<300)return;BAGSEL=b.dataset.s;renderBag()});document.getElementById("bagx").onclick=bagClose;
+ const d=document.getElementById("bdet");
+ if(typeof BAGSEL==="string"){const id=wornId(BAGSEL);if(!id){d.innerHTML=`<p class="bn">The ${SLOTS.find(x=>x[0]===BAGSEL)[1].toLowerCase()} hollow is empty. Drag clothes from your bag into it.</p>`;return}
+  const it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${BAGSEL==="sword"?`in hand, ${S.wield.left} of ${it.dur} uses left`:BAGSEL==="shield"?`worn, ${3-((S.shieldHits||{})[id]||0)} blows left`:"worn"}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="boff">Take off</button></div>`;document.getElementById("boff").onclick=()=>unwear(BAGSEL);return}
+ if(BAGSEL<0||BAGSEL>=inv.length){d.innerHTML=`<p class="bn">Tap an item to see it. Drag clothes into the hollows above to wear them, a weapon into the sword hollow to hold it, a shield into the shield hollow.${inv.length?"":" Items lie in every room: tap one to pick it up."}</p>`;return}
+ const it=itemById(inv[BAGSEL]),sl=slotOf(it);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${esc(it.heal?"health potion":it.kind)}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}${itemHp(it)?` · +${itemHp(it)} health`:""} · sells for ${coinsTxt(Math.floor((it.price||0)/2))}</p><p>${esc(it.desc)}</p><div class="bbtn">${sl?`<button class="btn" id="bwear">Wear</button>`:""}${it.use||it.kind==="scroll"||it.kind==="potion"||it.kind==="soil"||(it.kind==="food"&&!it.ingredient)?`<button class="btn" id="buse">${it.heal?"Drink":it.kind==="potion"||it.kind==="soil"?"Pour":it.kind==="food"?"Eat":"Use"}</button>`:""}${it.kind==="weapon"?`<button class="btn" id="bwield">Wield</button>`:""}${it.kind!=="tool"?`<button class="btn" id="bdrop">${it.id==="chest"?"Place it here":"Drop"}</button>`:""}</div>`;
+ const bun=document.getElementById("bunw");if(bun)bun.onclick=unwield;const bw=document.getElementById("bwear");if(bw)bw.onclick=()=>wear(BAGSEL);const bwi=document.getElementById("bwield");if(bwi)bwi.onclick=()=>wieldItem(BAGSEL);
+ const u=document.getElementById("buse");if(u)u.onclick=()=>useItem(BAGSEL);const dr=document.getElementById("bdrop");if(dr)dr.onclick=()=>{dropItem(BAGSEL);BAGSEL=-1;renderBag()}}
+/* hover (or tap) an item in the shop: its name, price and what it does, in a tip by the pointer (25 Nov 2026) */
+function useLine(it){if(!it)return"";const bits=[];if(it.heal)bits.push(`Drink: +${it.heal>=100?"all":it.heal} health`);else if(it.kind==="food"&&!it.ingredient)bits.push(`Eat: +${it.hp||EN.cook.RAW_HP} health`);else if(it.ingredient)bits.push("Ingredient: cook it first");
+ if(it.slots)bits.push(`Bag holds ${it.slots}`);if(it.speed)bits.push(`Walk ×${it.speed}`);if(it.cut)bits.push(`Withers ${it.cut>=1?"all":Math.round(it.cut*10)+"/10"} of a door's vines`);if(it.kind==="weapon")bits.push(it.desc);if(it.kind==="scroll")bits.push("Use inside a lock it fits: the next step glows");
+ if(it.id==="map")bits.push("Use: shows creatures, chests, the nearest shop");if(it.kind==="treasure"&&!it.use)bits.push("Treasure: sell it");if(slotOf(it))bits.push(`Wear it (${slotOf(it)})`);return bits.join(" · ")||it.desc}
+function shopTip(box,list){let tip=document.getElementById("stip");if(!tip){tip=document.createElement("div");tip.id="stip";tip.style.cssText="position:fixed;z-index:60;pointer-events:none;max-width:260px;background:rgba(24,18,12,.94);color:#f3e6c4;border:1px solid #c9a55a;border-radius:8px;padding:7px 10px;font:13px/1.35 Georgia,serif;display:none";document.body.appendChild(tip)}
+ box.querySelectorAll("[data-b],[data-s]").forEach(b=>{const id=b.dataset.b!=null?list.buy[+b.dataset.b]:list.sell[+b.dataset.s],it=itemById(id),price=b.dataset.b!=null?it.price:Math.floor((it.price||0)/2);b.title=`${it.name}: ${useLine(it)}`;
+  b.onpointerenter=e=>{tip.innerHTML=`<b>${esc(it.name)}</b> · ${coinsTxt(price)}${b.dataset.s!=null?" (sells for)":""}<br>${esc(useLine(it))}`;tip.style.display="block";b.onpointermove(e)};
+  b.onpointermove=e=>{const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,e.clientX+14)+"px";tip.style.top=Math.max(8,e.clientY-r.height-12)+"px"};b.onpointerleave=()=>tip.style.display="none"})}
+function renderShop(box){const stock=shopStock(),inv=S.inv,sell=inv.map((id,i)=>[id,i]).filter(([id])=>itemById(id).kind!=="tool");
+ box.innerHTML=`<div class="bh"><b>The blue statue</b><span>${coinsTxt(S.coins||0)}</span><button class="btn" id="bagx">✕</button></div>
+ <p class="bn">Buy</p><div class="bgrid">${stock.map((id,i)=>`<button class="bslot${SHOPSEL&&SHOPSEL.b===i?" sel":""}" data-b="${i}"><canvas width="96" height="96"></canvas><em>${itemById(id).price}</em></button>`).join("")}</div>
+ <p class="bn" style="margin-top:10px">Sell (half price)</p><div class="bgrid">${sell.length?sell.map(([id],j)=>`<button class="bslot${SHOPSEL&&SHOPSEL.s===j?" sel":""}" data-s="${j}"><canvas width="96" height="96"></canvas><em>${Math.floor((itemById(id).price||0)/2)}</em></button>`).join(""):`<span class="bn">Your bag is empty.</span>`}</div><div class="bdet" id="bdet"></div>`;
+ itemCanvas("#bag [data-b] canvas",stock);itemCanvas("#bag [data-s] canvas",sell.map(x=>x[0]));shopTip(box,{buy:stock,sell:sell.map(x=>x[0])});document.getElementById("bagx").onclick=bagClose;
+ box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
+ box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{SHOPSEL={b:+b.dataset.b};renderBag()});box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{SHOPSEL={s:+b.dataset.s};renderBag()});
+ const d=document.getElementById("bdet");if(!SHOPSEL){d.innerHTML=`<p class="bn">The statue glows blue. It always sells health potions, and the next size of backpack; also boots, scrolls, weapons and firewood. It buys anything at half price, and will sell back what you sold it.</p>`;return}
+ if(SHOPSEL.b!=null){const id=stock[SHOPSEL.b],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${coinsTxt(it.price)}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}${S.sold.includes(id)?" · you sold this":""}</p><p><b>${esc(useLine(it))}</b></p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bbuy">Buy</button></div>`;document.getElementById("bbuy").onclick=()=>shopBuy(id)}
+ else{const[id,i]=sell[SHOPSEL.s],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">sells for ${coinsTxt(Math.floor((it.price||0)/2))}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bsell">Sell</button></div>`;document.getElementById("bsell").onclick=()=>shopSell(i)}}
+

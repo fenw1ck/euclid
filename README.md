@@ -1,0 +1,72 @@
+# Euclid's Elements, Book I: build it yourself
+
+Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github.io/euclid/game.html
+
+## Overview
+
+### Goals
+
+- **Learn geometry by building it.** Each of the 48 propositions in Book I of Euclid's *Elements* is an interactive figure. The learner makes the construction with their own hands (drag, swing, sweep, pull, slide, turn) and then watches the proof play out.
+- **Minimal wordage.** Intuition comes first. The figure carries the idea; words are kept short. The interactive part needs no maths and no English. Euclid's own proof is folded away under each figure for readers who want it.
+- **Faithful to Euclid.** Every figure starts from the proposition's "Let…" sentence and ends matching the diagram in Fitzpatrick's translation (`Elements_Text_Fitzpatrick.pdf`).
+- **The game.** *Elemental Geometry* turns the book into a house to explore: each proof is a lock on a door, and solving it opens the rooms beyond. It runs on phones as well as computers.
+
+### Rules
+
+1. **This file is the plan.** It has three parts: Overview (goals and rules), Road Map (a checklist of the work still to do, in order) and Completed (work that is done).
+2. **When work is finished, it moves.** A finished Road Map item is ticked and moved to Completed, with the date. Work that was never on the Road Map is still added to Completed when it is done.
+3. **Claude says what comes next.** At the end of every piece of work, Claude tells the user in the chat what the next chunk of the Road Map is: the next unticked items from the top, about one session's worth.
+4. **The learner only makes moves that advance the proof.** The figure flashes what to touch next, with an arrow showing which way to drag. A click is not the learner's work; drags, swings, sweeps and slides are.
+5. **Colour only marks equal things**, in one colour-blind-safe order (`PAL`). Anything shaded but not equal is grey.
+6. **Change the build stamp whenever any `.js` file changes** (`BUILD` in `game/base.js`, and the `?v=` on every script tag in `game.html` and `index.html`), so phones never mix old cached files with new ones.
+7. **Keep phones fast.** Test on a phone-sized screen. Only the room you are in and the rooms next to it are kept in memory; the screen is redrawn only when something moves.
+8. **Art in `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
+9. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
+
+### Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The Home site: the 48 proofs and the relationship map |
+| `figure.js`, `figure.css` | The proof engine, shared by the site and the game's lock plates |
+| `proofs.js` | Every proof's data: figure, steps, words, short versions |
+| `thumbs.js` | Finished figures for the Home page (made by `tools/make-thumbs.py`) |
+| `game.html`, `game/*.js` | The game, split into ten files that load in order |
+| `world.js` | The fixed plan of the house (made by `tools/make-world.py`) |
+| `win-messages.csv`, `tools-index.csv` | Step counts and tools per proof (made by `tools/make-win-messages.py`) |
+
+## Road Map
+
+### Proof engine
+- [ ] Write the rules for how prompts are written (the progress line and the plate captions).
+- [ ] Compressed versions of Props 42 and 44, so 44 and 45 replay them instead of a tap.
+- [ ] Raise the hands-on share of 1.11 (43%) and 1.45 (18%) above 50%.
+- [ ] 1.23 and 1.31: the learner moves the lines over.
+- [ ] Sweep all 48 proofs: turn the remaining watched frames that move comparison pieces (e.g. 11, 16, 44, 46, 48) into drags the learner does.
+- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map.
+- [ ] Make `tools/make-thumbs.py` repeatable: a proof's delayed redraws can land before or after the snapshot (seen on 1.28 and 1.29).
+
+### Game
+- [ ] Test every lock on a real iPhone and a real Android phone after the December performance work.
+- [ ] If the lock plates are still slow on real phones, draw the proof figure into the game's canvas instead of an SVG layer over it.
+- [ ] Load the game in stages (title and doors first, the rest while the opening plays).
+- [ ] Decide on the old top-down garden walk (`enterGreen` in `game/rooms.js`, unreachable since the glass doors lead straight to rooms): bring it back or delete it.
+
+## Completed
+
+### December 2026
+- **1 Dec: the proof engine is shared (no more iframe).** `figure.js` and `figure.css` hold the engine; the site and the game both use it. Lock plates and the Solved Puzzles tab draw the figure straight onto the plate instead of loading a second copy of the site.
+- **1 Dec: redraw only when needed.** Rooms, doors, the map and the title redraw every frame only while something moves; when still, 15–30 times a second (was up to 60).
+- **1 Dec: `game.html` split into ten files** in `game/` (base, audio, draw, intro, locks, halls, map, rooms, systems, ui), cached separately.
+- **1 Dec: this README** (Overview, Road Map, Completed).
+- **1 Dec: mobile lock lag fixed** (PR #60). The static plate is drawn once, the proof redraws at most once a frame, the HUD only writes what changed. Only the current and neighbouring rooms stay in memory (160 MB → 4 MB of pictures after 14 rooms). Dead code and three stale `.patch` files removed.
+
+### November 2026
+- **The game: the house.** One fixed building for every player (`world.js`), Scholar and Dungeon Crawler modes, a real 3D camera in rooms, looking all the way round, the house-plan map and minimap, the marker and the compass, the menu (Inventory, Map, Solved Puzzles, Settings, rebindable keys).
+- **The game: rooms and things in them.** Corridors, libraries, bedrooms, kitchens and greenhouses with gardens; bookshelves, armchairs, floors; items, chests, the bag, the wardrobe, the statue shop, coins, potions, harvesting and cooking.
+- **The game: danger.** The ax and the door vines, traps (pressure plates, the Euler path trap), ledges and jumping, creatures and combat, health, time of day, lock timers.
+- **The game: locks.** Every proof is a lock. Locks 1 and 4 are cut in bronze on the front doors; all others show the Home site's proof on the plate. The opening scene, ten songs, sound effects, great minds on plaques, paintings and blueprints.
+- **Art.** House style (back-lit silhouettes on `ENGINE.skeleton`), plants, vines, tools, furniture, floors and bedrooms from Art-Assets.
+- **Proof engine: all 48 propositions are interactive** (Batches 1–11), with Solve, Step and Slower, zoom, Euclid's proof card, the relationship map with Joyce markers, citations, dark mode and touch.
+- **Proof engine: the learner does the work.** Short and compressed versions of 1, 2, 3, 9, 10, 11, 23, 31 and 46; the pretend system; gem hollows; area tiles and the string; quick fixes (roadmap step 1); step counts and the tools index. Hands-on share across the book went from 39% to 74%.
+- **Lettering and colour rules**: helper points unlabelled, I and J skipped, primes after Z, labels in the clearest spot; colour only marks equal things.
