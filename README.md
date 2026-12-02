@@ -50,7 +50,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 ### Proof engine
 - [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map.
-- [ ] Make `tools/make-thumbs.py` repeatable: a proof's delayed redraws can land before or after the snapshot (seen on 1.28 and 1.29).
 
 ### Game
 - [ ] Test every lock on a real iPhone and a real Android phone after the December performance work.
@@ -61,6 +60,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: `tools/make-thumbs.py` is repeatable.** It waits until a finished figure has stayed the same for three looks in a row (150 ms apart) before taking it, so a late redraw (1.28, 1.29) can't land on either side of the snapshot; two runs now give the same `thumbs.js` byte for byte. It is only run when a proof's finished figure changes; re-run now to bring the thumbnails up to date (differences were tenths of a pixel, plus this month's proof changes).
 - **1 Dec: checked on the iPhone:** the installed app works on its side and in Airplane Mode.
 - **1 Dec: 1.44, 76% → 91%; the sweep of watched comparison frames is done** (1.11, 1.16, 1.31, 1.44, 1.46, 1.48). In 1.44 you drag angle ABM onto GBE (vertical angles, a half turn), which shows ABM = D, instead of watching it; the frames that only repeated the construction are gone, and one closing frame shades the equal areas (the complements LB and BF, Prop 43, and triangle C). `core` keeps the construction alone for 1.45.
 - **1 Dec: 1.16, 65% → 92%.** The five watched frames that only recapped what you had just done are gone: AE = EC, BE = EF, the vertical angles at E, and angle BAE = angle ECF now each take one colour the moment the move that shows them is done (`mark`), and the step notes say why. One closing frame remains, for the new part (BCG is bigger than ABC in the same way).
