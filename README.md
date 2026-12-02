@@ -19,7 +19,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 4. **The learner only makes moves that advance the proof.** The figure flashes what to touch next, with an arrow showing which way to drag. A click is not the learner's work; drags, swings, sweeps and slides are.
 5. **Prompts follow the prompt rules** (NOTES.md, "Prompts"): one move, verb first, at most 14 words, pointing at what glows. Run `python3 tools/check-prompts.py` after changing any words or moves.
 6. **Colour only marks equal things**, in one colour-blind-safe order (`PAL`). Anything shaded but not equal is grey.
-7. **Change the build stamp whenever any `.js` file changes** (`BUILD` in `game/base.js`, and the `?v=` on every script tag in `game.html` and `index.html`), so phones never mix old cached files with new ones.
+7. **Change the build stamp whenever any `.js` file changes** (`BUILD` in `game/base.js`, the `?v=` on every script tag in `game.html` and `index.html`, and `V` in `sw.js`; a new game file also goes in `sw.js`'s list), so phones never mix old cached files with new ones.
 8. **Keep phones fast.** Test on a phone-sized screen. A phone that struggles gets Simple mode (no glow), by itself if need be; every proof must still be playable without glow.
 9. **Memory follows the place you are in** (`game/draw.js`):
    - Only what is on screen is built.
@@ -46,10 +46,8 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 ### Mobile (top priority)
 - [ ] If it is still slow, with no Mac: report the speed meter numbers; or inspect the iPhone's Safari from Windows or Linux (ios-webkit-debug-proxy, or the paid inspect.dev) and record a timeline while dragging on a lock.
-- [ ] A landscape layout: the buttons and music bar move to the sides and the plate fills the height.
-- [ ] Install as an app (Add to Home Screen): a web app manifest and an offline cache, so the game opens full screen without Safari's bars, starts instantly and works offline.
-- [ ] Battery saver, second step: the reverb baked into the songs instead of played live, so music can stay on in battery saver.
-- [ ] iPhone Safari's own swipe from the screen edge (back a page) cannot be stopped by a web page; installing the game to the Home Screen (above) removes it.
+
+- [ ] On the iPhone: install the game (Settings → Site says how), open it from the Home Screen, try it with the phone on its side, and once with Airplane Mode on.
 
 ### Proof engine
 - [ ] Raise the hands-on share of 1.11 (43%) above 50%.
@@ -68,9 +66,12 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: install as an app.** The game can be added to the Home Screen (Settings → Site says how; Android gets an Install button). Installed, it opens full screen with no Safari bars, so Safari's edge swipe can't leave the game, and it has its own icon (a bronze plate with Proposition 1). An offline copy of the game and the site (`sw.js`, `app.webmanifest`, `icons/`) means it works with no connection. When online it still fetches the newest build first (falling back to the copy after 3 s), so updates show at once.
+- **1 Dec: a landscape layout for phones.** With the phone on its side, the buttons stand in a column on the left; the lock timer, speed meter and the plate's instructions move into the free space on the right, so nothing covers the plate, which keeps the full height. The proof on a phone's plate is drawn wider in both orientations. Buttons keep clear of the notch and rounded corners in an installed app. The computer-only hint "Press L (or hold the right mouse button)" no longer shows on a touch screen.
+- **1 Dec: Battery saver keeps the music.** Each song's echo is now built into the song when it is rendered, so the live echo (the costliest sound node) is no longer used for music at all. Battery saver now leaves the music on: it switches the live echo off for sound effects, plays songs only from their rendering, and still redraws still scenes a third as often.
 - **1 Dec: no accidental phone gestures.** No long-press menu or picked-up text anywhere in the game or on the site's figures; no double-tap zoom on the site's buttons; no grey flash on a tap; no pull-to-refresh or bounce. A touch that starts at the very edge of the screen on the playing area or the plate is kept by the game (Android's browser and some others start "back" there). iPhone Safari's own edge swipe is the phone's, not the page's: see the Road Map.
 - **1 Dec: the screen stays awake in a lock** (Screen Wake Lock: iPhone with iOS 16.4 or later, Android Chrome), and is let go as soon as you leave the lock or switch app. **A short buzz** on Android when a step of a lock clicks into place, and a double buzz when it opens (iPhones do not let web pages vibrate).
-- **1 Dec: Battery saver** (Settings → Speed): music off (nothing is played or rendered), and scenes that are standing still are redrawn a third as often (front doors: 18 → 6.5 redraws a second). Turning it off brings the music back if it was playing.
+- **1 Dec: Battery saver** (Settings → Speed): music off (nothing is played or rendered; since changed, see above), and scenes that are standing still are redrawn a third as often (front doors: 18 → 6.5 redraws a second). Turning it off brings the music back if it was playing.
 - **1 Dec: one Settings.** ⚙ opens the same Settings everywhere (title, front doors, rooms, map, inside a lock), in four parts: **Sound** (music on or off, song, volume), **Controls** (Scholar or Dungeon Crawler; look by moving the phone and the touch help on a phone, the keys and mouse on a computer), **Speed** (Simple mode, Sharpness, speed meter) and **Site** (back to Elemental Geometry). The small ⚙ panel and the Bag's Settings tab are gone; the Bag keeps Inventory, Map and Solved Puzzles.
 - **1 Dec: the plate's own layer is deleted.** On the iPhone, practising lock 1 gave 31 fps / slowest 49 ms / touch 33 ms without it and 31 / 37 / 35 with it (50 ms once the triangle formed): no clear gain, and it was slower in Chrome and WebKit, so it and Practise lock 1 are removed.
 - **1 Dec: bigger touch targets.** On a touch screen a point, line or piece can be grabbed from at least about 24 screen pixels away on the site and on the plates (30 on the front-door locks), Apple's 44-point target, however small the figure is drawn; the snap distances at the end of a drag grow the same way, so a drag that ends near its target clicks into place. A mouse is unchanged. Tested: a touch 21 px from a point used to miss, now grabs it.

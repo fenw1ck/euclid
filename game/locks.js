@@ -90,9 +90,9 @@ g.strokeStyle="rgba(30,15,5,.25)";g.lineWidth=1;for(let k=0;k<9;k++){const xx=x+
 for(const yy of[.1,.9]){g.fillStyle="#2d2a27";g.fillRect(0,H*yy-14,W,28);g.fillStyle="#8a8278";for(let x=pw/2;x<W;x+=pw){g.beginPath();g.arc(x,H*yy,5,0,7);g.fill()}}
 const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.75)");g.fillStyle=vg;g.fillRect(0,0,W,H);woodC={c,w:W,h:H,d:DPR};return c}
 /* the figure sits inside the lettering: FK is its size as a share of the plate */
-/* on a phone held upright (1 Dec 2026) the plate (already the full width) keeps its size, its lettering is larger and the proof
-   on it is drawn wider (EMB_W), so the figure's letters are big enough to read */
-const FK=.74,portrait=()=>H>W*1.25,lockGeo=()=>{const P=Math.min(W,H)*.45,R=P*FK;return{R,P,cx:W/2,cy:H/2}},EMB_W=()=>portrait()?2:1.5;
+/* on a phone (1 Dec 2026), upright or on its side, the plate already fills the short side; the proof on it is drawn wider
+   (EMB_W) so the figure's letters are big enough to read, and upright its lettering is larger */
+const FK=.74,portrait=()=>H>W*1.25,lockGeo=()=>{const P=Math.min(W,H)*.45,R=P*FK;return{R,P,cx:W/2,cy:H/2}},EMB_W=()=>Math.min(W,H)<600?2:1.5;
 /* names and win words come from proofs.js, the same file the site reads */
 const PROOF=id=>(typeof ALL!=="undefined"&&ALL.find(p=>p.id===id))||null,NAMES={};for(let i=1;i<=48;i++)NAMES[i]=(PROOF(i)||{}).t||"";
 const winToast=id=>{const p=PROOF(id);if(p&&p.winTxt)setTimeout(()=>toast(p.winTxt),400)};

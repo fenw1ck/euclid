@@ -209,7 +209,7 @@ kids.forEach((id,i)=>{const[s,z0]=slots[i],gh=isGreen(id);if(s===0||s===9){const
 /* everything in the room has its place in it (fixturesOf): the same whichever way you face */
 drawFixtures(addR,pr,P,col,quad,f,CZ,ZN,XS,ZF,t,HS,RT);drawRoomItems(addR,P,f,CZ,t);
 obj.sort((a,b)=>b.z-a.z).forEach(o=>o.d());
-ctx.drawImage(vignette(),0,0,W,H);if(ghostOn()){ctx.fillStyle="rgba(170,210,255,.13)";ctx.fillRect(0,0,W,H)}drawFX(P,f,CZ,t);if(!BP)drawCornerMap(t);if(looking()){ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(W/2-9,H/2);ctx.lineTo(W/2-3,H/2);ctx.moveTo(W/2+3,H/2);ctx.lineTo(W/2+9,H/2);ctx.moveTo(W/2,H/2-9);ctx.lineTo(W/2,H/2-3);ctx.moveTo(W/2,H/2+3);ctx.lineTo(W/2,H/2+9);ctx.stroke()}if(!LOOKHINT&&t>1.2){LOOKHINT=true;if(!S.lookHint){S.lookHint=1;save();toast(EN.l10n.t("look_hint"))}}if(BP)drawBlueprint(t)}
+ctx.drawImage(vignette(),0,0,W,H);if(ghostOn()){ctx.fillStyle="rgba(170,210,255,.13)";ctx.fillRect(0,0,W,H)}drawFX(P,f,CZ,t);if(!BP)drawCornerMap(t);if(looking()){ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(W/2-9,H/2);ctx.lineTo(W/2-3,H/2);ctx.moveTo(W/2+3,H/2);ctx.lineTo(W/2+9,H/2);ctx.moveTo(W/2,H/2-9);ctx.lineTo(W/2,H/2-3);ctx.moveTo(W/2,H/2+3);ctx.lineTo(W/2,H/2+9);ctx.stroke()}if(!LOOKHINT&&t>1.2){LOOKHINT=true;if(!S.lookHint){S.lookHint=1;save();if(!matchMedia("(pointer:coarse)").matches)toast(EN.l10n.t("look_hint"))}}if(BP)drawBlueprint(t)}
 let HBG=null,VIG=null;
 function hallBG(key,draw){if(HBG&&HBG.key===key&&!HBG.low){ctx.drawImage(HBG.c,0,0,W,H);for(const h of HBG.hits)hallHits.push(h);return}
  /* while you walk the room is redrawn at a lower resolution; the moment you stop it is drawn sharp again */
