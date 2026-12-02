@@ -55,7 +55,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] 1.43: letters in alphabetical order (the alphabet rule; K is placed first now). Decided 2 Dec: yes.
 
 ### Game
-- [ ] Statues: the rebuild game (drag ten fragments into the gaps).
 - [ ] Statues: finished statues drawn as each person (features from the "look" column of `minds.csv`).
 - [ ] Test every lock on a simulated Android phone (Chrome's phone emulation with touch; a full Android emulator needs hardware this workspace lacks) after the December performance work.
 - [ ] If the lock plates are still slow on phones, draw the proof figure into the game's canvas instead of an SVG layer over it.
@@ -64,6 +63,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: statues, the rebuild game.** "Set the pieces" opens the statue large, with ten gaps (head, shoulders, chest, the arm, the robe and its hem). The fragments you carry wait below as the pieces that fit them; drag each into its own gap and it clicks in (a wrong gap sends it back). Pieces set are kept (`S.statueM`); at ten the statue is whole and its plaque opens.
 - **2 Dec: statues, first step.** Sixteen statues, one per person from `minds.csv`, stand only in rooms 1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47 (no repeats; the other rooms have none). Each starts broken: no head, a cracked robe, chips on the floor. Statue fragments are now a count, not a bag item (`S.frags`, shown in the bag header): every room has a heap of them, 4, 3 and 3 in rooms 1–3 (ten by room 3), then 3 or 4 a room. Tap a broken statue to see how many pieces are in place; with ten set, it is whole and its plaque shows the dates, the quote and the bio. (For now "Set the pieces" sets them all at once; the drag game comes next.)
 - **2 Dec: items table (`items.csv`), read by the game.** 132 items, one row each: id, name, image (`icons/items/<id>.png`, 132 pictures), kind, description, attributes (`key=value; …`), levels, rooms, consumable, ingredient, buy price, sale price. The game loads it at start and uses it over the list in the code (kept as the fallback); the offline copy includes it. Weapon damage and wear stay in `engine.js`. `tools/make-items.py` redraws the pictures (and, with `--table`, rebuilds the table from the code).
 - **2 Dec: mathematicians table (`minds.csv`).** 30 people considered; 16 complete (a portrait or photograph from life, a sourced quote, a 3–4 sentence bio, dates), one for each statue room: 1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, in order of birth. The other 14 are reserves, each with the reason it was left out (Euclid, Archimedes, Eratosthenes, Hypatia and Sophie Germain have no portrait from life). A "look" column records each person's features for the finished statue.
