@@ -52,6 +52,8 @@
    whole, which a phone's graphics chip does on its own. */
 .efig svg.hint{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:640/420;pointer-events:none;overflow:visible;background:none!important;border:0!important;border-radius:0!important}
 .efig svg.hint *{animation:none!important}
+/* the drag layer sits over the figure: multiply keeps the figure's lines dark under the see-through triangle, as when it was drawn beneath them */
+.efig svg.hdg{mix-blend-mode:multiply}
 .efig svg.hfl{animation:hfl .9s infinite;will-change:opacity}@keyframes hfl{50%{opacity:.2}}
 .efig svg.har{animation:har 1s infinite;will-change:opacity}@keyframes har{50%{opacity:.35}}
 .efig svg.hzn{animation:hzn 1.2s infinite;will-change:opacity}@keyframes hzn{50%{opacity:.29}}

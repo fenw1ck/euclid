@@ -67,8 +67,8 @@ function moving(T){if(fade||T<WAKE||PADS)return true;if(!IDLE_MS[scene])return t
  return false}
 const hasProgress=()=>S.solved.length>0;
 function go(s){scene=s;sceneT0=now();wake();if(s!=="lock"&&typeof EMB!=="undefined"&&EMB)hideEmbed();if(typeof BP!=="undefined"){BP=null;hidePlaque()}const show=(id,on)=>document.getElementById(id).style.display=on?"":"none";
-show("back",s==="lock"||s==="hall"||s==="green");show("mapb",s==="doors"||s==="hall"||s==="map");show("relock",s==="hall");show("turnb",s==="hall");show("help",s==="lock");document.getElementById("menu").style.display=s==="title"?"flex":"none";if(typeof syncTitle==="function")syncTitle();
-document.getElementById("mapb").textContent="☰ Menu";if(s!=="map"&&s!=="hall"&&s!=="doors"&&typeof MENU!=="undefined"&&MENU){MENU=null;syncTabs();hideDlgs()}HELP=null;SW=null;SWQ=null;VP.length=0;if(s==="doors"||s==="hall")checkAx();axIcon();if(typeof hudUpdate==="function")hudUpdate();if(s!=="hall"&&typeof cookClose==="function"&&COOK)cookClose()}
+show("back",s==="lock"||s==="hall"||s==="green");show("setb",s==="doors"||s==="hall"||s==="map");show("relock",s==="hall");show("turnb",s==="hall");show("help",s==="lock");document.getElementById("menu").style.display=s==="title"?"flex":"none";if(typeof syncTitle==="function")syncTitle();
+if(s!=="map"&&s!=="hall"&&s!=="doors"&&typeof MENU!=="undefined"&&MENU){MENU=null;syncTabs();hideDlgs()}HELP=null;SW=null;SWQ=null;VP.length=0;if(s==="doors"||s==="hall")checkAx();axIcon();if(typeof hudUpdate==="function")hudUpdate();if(s!=="hall"&&typeof cookClose==="function"&&COOK)cookClose()}
 function fadeTo(s,ms=700,cb){if(fade)return;fade={t0:now(),ms,s,cb,sw:false}}
 /* ---------- the speed meter (Settings → Phone, or game.html?perf=1) ----------
    Frames a second, the slowest frame and the longest touch delay over the last two seconds, measured on the phone
@@ -88,13 +88,18 @@ function perfTick(T){if(!PERF.on)return;if(PERF.lastF)PERF.ft.push([T,T-PERF.las
    itself, with a note saying where to switch it back. */
 const SLOW={n:0,bad:0,t0:0,last:0};
 function setLite(on){S.lite=!!on;save();LOCKBG=null;HBG=null;if(EMB&&EMB.box)EMB.box.classList.toggle("lite",S.lite);const sv=document.getElementById("svf");if(sv)sv.classList.toggle("lite",S.lite)}
-function slowWatch(T,active){const dt=T-SLOW.last;SLOW.last=T;if(S.lite||S.liteAuto||!active||dt>500||!(scene==="lock"||scene==="hall"||scene==="doors"))return;if(!SLOW.t0)SLOW.t0=T;SLOW.n++;if(dt>50)SLOW.bad++;
- if(T-SLOW.t0>3000){if(SLOW.n>=6&&SLOW.bad/SLOW.n>.5){S.liteAuto=1;setLite(true);if(typeof syncToggles==="function")syncToggles();toast("Glow is off so the game runs smoothly on this phone. Settings → Phone turns it back on.")}SLOW.n=SLOW.bad=0;SLOW.t0=T}}
+/* automatic quality: first glow off (Simple mode), then, if frames are still slow, fewer canvas pixels (2 → 1.5 → 1 per
+   CSS pixel). Each step waits for another 3 s of moving frames. A sharpness the player chose (S.resAuto 0) is left alone. */
+function setRes(r,auto){r=r>=2?2:r>=1.5?1.5:1;S.res=r;S.resAuto=auto?1:0;save();if(r===RESCAP)return;RESCAP=r;resize();LOCKBG=null;HBG=null;if(typeof wake==="function")wake()}
+function slowWatch(T,active){const dt=T-SLOW.last;SLOW.last=T;const lite=S.lite,canStep=lite&&S.liteAuto&&S.resAuto!==0&&DPR>1;
+ if((lite&&!canStep)||(!lite&&S.liteAuto)||!active||dt>500||!(scene==="lock"||scene==="hall"||scene==="doors"))return;if(!SLOW.t0)SLOW.t0=T;SLOW.n++;if(dt>50)SLOW.bad++;
+ if(T-SLOW.t0>3000){if(SLOW.n>=6&&SLOW.bad/SLOW.n>.5){if(!lite){S.liteAuto=1;setLite(true);if(typeof syncToggles==="function")syncToggles();toast("Glow is off so the game runs smoothly on this phone. Settings → Phone turns it back on.")}
+  else{setRes(DPR>1.5?1.5:1,true);toast("The picture is a little less sharp so the game keeps up. Settings → Phone → Sharpness sets it back.")}}SLOW.n=SLOW.bad=0;SLOW.t0=T}}
 function frame(){const T=now(),t=(T-sceneT0)/1000,tick=Math.min(.1,(T-lastTick)/1000);lastTick=T;perfTick(T);slowWatch(T,moving(T));
 if(!moving(T)&&T-lastT<IDLE_MS[scene]){sysTick(tick);if(!fade)roomWatch();requestAnimationFrame(frame);return}
 ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
 if(scene==="title")drawTitle(t);else if(scene==="intro")drawIntro(t);else if(scene==="doors")drawDoors(t);else if(scene==="lock")drawLock(t);else if(scene==="hall")drawHall(t);else if(scene==="map")drawMap(t);else if(scene==="green")drawGreen(t);
 if(scene==="doors"||scene==="hall"){drawVP();drawSwing();drawHold(now()/1000)}if(scene==="hall")drawSwingFP();drawLockTimer();cookDraw();sysTick(tick);
 if(fade){const u=(T-fade.t0)/fade.ms;if(u>=.5&&!fade.sw){fade.sw=true;go(fade.s);fade.cb&&fade.cb()}const a=u<.5?u*2:Math.max(0,2-u*2);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H);if(u>=1)fade=null}
-if(!fade)roomWatch();lastT=T;requestAnimationFrame(frame)}
+lockLayerSync();if(!fade)roomWatch();lastT=T;requestAnimationFrame(frame)}
 
