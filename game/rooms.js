@@ -127,7 +127,7 @@ let AXCUR={};function axCursor(x,y){let on=false;if(S.ax&&!SW){if(scene==="doors
   cv.style.cursor=on?AXCUR[S.ax]:(scene==="doors"&&(axSpotHit(x,y)||swordSpotHit(x,y))?"pointer":"")}
 
 const KEYS=new Set();
-addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&!(typeof KN!=="undefined"&&KN)&&!(typeof HAN!=="undefined"&&HAN)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&!(typeof KN!=="undefined"&&KN)&&!(typeof HAN!=="undefined"&&HAN)&&!(typeof OBS!=="undefined"&&OBS)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
 addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
 
 
@@ -304,7 +304,7 @@ function kitchenStock(n,G){const R=rng(n*4721+13),k=3+Math.floor(R()*3),rec=EN.c
  for(const nd of rec.needs)if(out.length<k)out.push(pid(nd));
  const must=KSTOCK.filter(x=>window.PLANTS&&PLANTS.byId[x]&&PLANTS.harvest(PLANTS.byId[x]).ingredient);while(out.length<k)out.push(pid(must[Math.floor(R()*must.length)]));
  const C=fixturesOf(n).find(o=>o.kind==="island"||o.kind==="ktable")||{cx:0,cz:G.RL*.5,top:.86};return out.filter(id=>itemById(id)).map((id,i)=>({uid:`${n}:k${i}`,id,x:C.cx+((i%2)-.5)*.14,z:C.cz+(i-(out.length-1)/2)*.22,lift:C.top,small:1}))} /* along the counter, which runs along its side wall */
-function roomItems(n){if(scholar())return[];if(RITEMS[n]){for(const it of RITEMS[n])fitView(n,it);return RITEMS[n]}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),ik=n;const R=rng(n*7919+11),k=1+Math.floor(R()*3),L=[],ci=R()<.35?Math.floor(R()*k):-1; /* about one room in three has a chest */
+function roomItems(n){if(scholar()||n===48)return[]; /* 48 is the observatory: its one find is the crown (observatory.js) */if(RITEMS[n]){for(const it of RITEMS[n])fitView(n,it);return RITEMS[n]}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),ik=n;const R=rng(n*7919+11),k=1+Math.floor(R()*3),L=[],ci=R()<.35?Math.floor(R()*k):-1; /* about one room in three has a chest */
  /* (27 Nov 2026) nothing lies on the floor: each find sits on a table (library side tables, bedside tables, the kitchen
     table), and what has no table to go on goes into a chest; the room's ledge may take one out to sit up there (ledgeOf). */
  const FX=fixturesOf(n),spots=FX.filter(o=>o.top&&o.kind!=="island"&&o.kind!=="ktable"),picks=[];let chest=null;
