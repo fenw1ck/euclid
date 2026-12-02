@@ -83,18 +83,21 @@ const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 function obsCam(W,H,T){const B=OBS.books.list,k0=OBS.out,per=3.2,cams=[{t:k0,x:W/2,y:H/2,z:1}];
  B.forEach((bk,i)=>cams.push({t:k0+4+i*per,x:bk.cx,y:bk.cy,z:Math.min(1.8,.5*Math.min(W,H)/bk.w)}));
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const bk of B){x0=Math.min(x0,bk.cx-bk.w/2);x1=Math.max(x1,bk.cx+bk.w/2);y0=Math.min(y0,bk.cy-bk.h/2);y1=Math.max(y1,bk.cy+bk.h/2)}
- cams.push({t:cams[cams.length-1].t+5,x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min(W*.92/(x1-x0),H*.92/(y1-y0))});OBS.end=cams[cams.length-1].t+1;
+ const zAll=Math.min(W*.92/(x1-x0),H*.92/(y1-y0)),ex=(x0+x1)/2,ey=(y0+y1)/2,Es=Math.max(x1-x0,y1-y0);cams.push({t:cams[cams.length-1].t+5,x:ex,y:ey,z:zAll});
+ if(!OBS.galaxy)OBS.galaxy=obsGalaxy(ex,ey,Es);const G=OBS.galaxy;OBS.zAll=zAll;
+ cams.push({t:cams[cams.length-1].t+3,x:ex,y:ey,z:zAll});cams.push({t:cams[cams.length-1].t+14,x:G.cx,y:G.cy,z:Math.min(W/G.L*1.05,H/(G.s*7))});OBS.end=cams[cams.length-1].t+1;
  if(T<=cams[0].t)return cams[0];for(let i=1;i<cams.length;i++)if(T<=cams[i].t){const a=cams[i-1],b=cams[i],u=smooth((T-a.t)/(b.t-a.t)),lz=Math.log(a.z)+(Math.log(b.z)-Math.log(a.z))*u;return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:Math.exp(lz)}}return cams[cams.length-1]}
 /* through the eyepiece: the Book I map lights up, the creatures rise, then the view pans out across the rest of Euclid */
 function obsStars(g,W,H,T){const M=OBS.map,cx=W/2,cy=H/2,S0=Math.min(W,H),open=Math.min(1,T/1.2);
  const sx=Math.min(W*.66/M.Wd,H*.58/M.Hd),sy=Math.min(H*.5/M.Hd,sx*2.2),ox=cx-M.Wd*sx/2,oy=cy-M.Hd*sy/2;
- if(!OBS.books||OBS.books.W!==W||OBS.books.H!==H){OBS.books=obsBooks(W,H,M,sx,sy,ox,oy);OBS.books.W=W;OBS.books.H=H}
+ if(!OBS.books||OBS.books.W!==W||OBS.books.H!==H){OBS.books=obsBooks(W,H,M,sx,sy,ox,oy);OBS.books.W=W;OBS.books.H=H;OBS.galaxy=null}
  const cam=obsCam(W,H,T),z=cam.z,V=([x,y])=>[(x-cam.x)*z+cx,(y-cam.y)*z+cy],per=3.2;
  g.fillStyle="#000";g.fillRect(0,0,W,H);g.save();g.beginPath();g.arc(cx,cy,Math.hypot(W,H)/2*open,0,7);g.clip();
  const bg=g.createRadialGradient(cx,cy,10,cx,cy,Math.hypot(W,H)/2);bg.addColorStop(0,"#141a38");bg.addColorStop(1,"#03040c");g.fillStyle=bg;g.fillRect(0,0,W,H);
  const after=Math.max(0,T-OBS.end);g.save();g.translate(cx,cy);g.rotate(after*.02);g.translate(-cx,-cy);
  for(const[x,y,b,ph]of OBS.field){const tw=.6+.4*Math.sin(T*1.3+ph);g.fillStyle=`rgba(225,232,255,${(.15+b*.7)*tw})`;const X=(x-.5)*Math.hypot(W,H)*1.1+cx,Y=(y-.5)*Math.hypot(W,H)*1.1+cy;g.fillRect(X,Y,1+b*1.5,1+b*1.5)}
  g.restore();const sway=Math.sin(after*.15)*.025;g.translate(cx,cy);g.rotate(sway);g.translate(-cx,-cy);
+ const ga=OBS.galaxy&&z<OBS.zAll*.98?Math.min(1,Math.log(OBS.zAll/z)/Math.log(3)):0;if(ga>0)obsDrawGalaxy(g,W,H,V,z,ga);g.globalAlpha=1-.45*ga;
  const star=(p,l,r0)=>{const[x,y]=V(p),r=Math.max(.8,(r0+3*l)*Math.sqrt(z));if(x<-20||y<-20||x>W+20||y>H+20)return;if(l>0&&r>1.5){l*=Math.min(1,z*1.6);const gl=g.createRadialGradient(x,y,0,x,y,r*4);gl.addColorStop(0,`rgba(255,255,255,${.35*l})`);gl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gl;g.beginPath();g.arc(x,y,r*4,0,7);g.fill()}
   g.fillStyle=l>0?`rgb(${125+130*l},${132+123*l},${148+107*l})`:"#5d6474";g.beginPath();g.arc(x,y,r,0,7);g.fill()};
  const line=(a,b,al,u=1)=>{const A=V(a),B=V(b);g.strokeStyle=al;g.beginPath();g.moveTo(...A);g.lineTo(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u);g.stroke()};
@@ -113,3 +116,24 @@ function obsStars(g,W,H,T){const M=OBS.map,cx=W/2,cy=H/2,S0=Math.min(W,H),open=M
   g.lineWidth=1;for(const[a,b]of C.e)line(pt(a),pt(b),`rgba(200,214,255,${.35*br})`);
   C.s.forEach((_,j)=>{const[x,y]=V(pt(j)),tw=.8+.2*Math.sin(T*2+j);g.fillStyle=`rgba(240,236,255,${br*tw})`;g.beginPath();g.arc(x,y,Math.max(.8,(1.6+1.6*br)*Math.sqrt(z)),0,7);g.fill()})});
  g.restore();const vg=g.createRadialGradient(cx,cy,Math.min(W,H)*.35,cx,cy,Math.hypot(W,H)/2);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");g.fillStyle=vg;g.fillRect(0,0,W,H)}
+/* the Milky Way of mathematics (part 3): past Euclid, a vast band of unknown, unlabelled clusters, each a little web of
+   stars, in a haze of dust. None of them is a real map: they stand for all the mathematics not drawn here. Euclid sits
+   off to one side of the band, as the Sun does in ours. */
+function obsGalaxy(ex,ey,Es){const R=rng(4848),gs=()=>{let s=0;for(let i=0;i<4;i++)s+=R();return(s-2)/.577},L=Es*34,s=Es*2.4,ang=-.32,ca=Math.cos(ang),sa=Math.sin(ang),
+  cx=ex+ca*L*.18-sa*s*.55,cy=ey+sa*L*.18+ca*s*.55,at=(u,v)=>[cx+ca*u-sa*v,cy+sa*u+ca*v],cl=[];
+ for(let i=0;i<360;i++){const u=gs()*L*.22,bul=1+1.2*Math.exp(-((u/(L*.12))**2)),v=gs()*s*.45*bul,[x,y]=at(u,v);if(Math.hypot(x-ex,y-ey)<Es*.9)continue;
+  const n=8+Math.floor(R()*R()*70),rc=Es*(.06+R()*.22)*Math.sqrt(n/30),P=[],E=[];
+  for(let j=0;j<n;j++){P.push([x+gs()*rc*.5,y+gs()*rc*.5]);if(j){let b=-1,bd=1e18;for(let k=0;k<j;k++){const d=(P[k][0]-P[j][0])**2+(P[k][1]-P[j][1])**2;if(d<bd){bd=d;b=k}}E.push([b,j]);if(R()<.35){const k=Math.floor(R()*j);if(k!==b)E.push([k,j])}}}
+  cl.push({x,y,rc,P,E,b:.45+R()*.55})}
+ /* the glow, a dark dust lane and fine dust, painted once onto a canvas laid along the band */
+ const LW=L*1.5,LH=s*11,cw=2600,ch=Math.round(cw*LH/LW),cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const q=cv.getContext("2d"),k=cw/LW,U=u=>(u+LW/2)*k,Vv=v=>(v+LH/2)*k;
+ for(let i=0;i<1400;i++){const u=gs()*L*.22,bul=Math.exp(-((u/(L*.1))**2)),v=gs()*s*.45*(1+.45*bul),r=(s*(.3+R()*.6)+bul*s*.25)*k,x=U(u),y=Vv(v),G=q.createRadialGradient(x,y,0,x,y,r),w=bul>.4;
+  G.addColorStop(0,w?`rgba(255,220,186,${.01+bul*.022})`:`rgba(150,170,255,.012)`);G.addColorStop(1,"rgba(0,0,0,0)");q.fillStyle=G;q.fillRect(x-r,y-r,2*r,2*r)}
+ for(let i=0;i<420;i++){const u=gs()*L*.2,v=s*(.08+Math.sin(u/L*9)*.12)+gs()*s*.12,r=s*(.1+R()*.22)*k,x=U(u),y=Vv(v),G=q.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,"rgba(2,3,10,.07)");G.addColorStop(1,"rgba(2,3,10,0)");q.fillStyle=G;q.fillRect(x-r,y-r,2*r,2*r)}
+ for(let i=0;i<30000;i++){const u=gs()*L*.23,bul=1+1.4*Math.exp(-((u/(L*.12))**2)),v=gs()*s*.5*bul,a=.1+R()*.45;q.fillStyle=R()<.2?`rgba(255,230,200,${a})`:`rgba(215,224,255,${a})`;q.fillRect(U(u),Vv(v),R()<.1?2:1,R()<.1?2:1)}
+ return{cx,cy,L,s,cl,img:cv,ang,ox:-LW/2,oy:-LH/2,k}}
+function obsDrawGalaxy(g,W,H,V,z,a){const G=OBS.galaxy;if(a<=0)return;
+ {const[X,Y]=V([G.cx,G.cy]);g.save();g.globalAlpha=Math.max(0,Math.min(1,(Math.log(OBS.zAll/z)-Math.log(3))/Math.log(5)));g.translate(X,Y);g.rotate(G.ang);g.scale(z/G.k,z/G.k);g.drawImage(G.img,G.ox*G.k,G.oy*G.k);g.restore()}
+ g.lineWidth=.6;for(const c of G.cl){const[X,Y]=V([c.x,c.y]),r=c.rc*z*2+4;if(X<-r||Y<-r||X>W+r||Y>H+r)continue;
+  if(c.rc*z>3){g.strokeStyle=`rgba(190,204,255,${.16*a*c.b})`;g.beginPath();for(const[i,j]of c.E){g.moveTo(...V(c.P[i]));g.lineTo(...V(c.P[j]))}g.stroke()}
+  const sz=Math.max(.9,Math.min(2.4,c.rc*z*.08+.9));g.fillStyle=`rgba(236,240,255,${.75*a*c.b})`;for(const p of c.P){const[px,py]=V(p);g.fillRect(px-sz/2,py-sz/2,sz,sz)}}}
