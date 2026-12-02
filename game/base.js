@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261203e";
+const BUILD="20261203f";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -166,7 +166,7 @@ function applyItemsCSV(t){const R=csvRows(t);if(R.length<2)return;const H=R[0].m
   if(KEEP.has(o.kind)){if(tr)o.tier=tr[1];const k=ITEMS.findIndex(x=>x.id===id);if(k>=0)ITEMS[k]=o;else ITEMS.push(o)}
   else{delete o.id;if(!o.name)delete o.name;if(!o.desc)delete o.desc;if(o.kind==="weapon"){delete o.price;delete o.sell;delete o.dmg;delete o.reach;delete o.dur}ITEMCSV[id]=o}}}
 const sellOf=it=>it&&it.sell!=null?it.sell:Math.floor(((it&&it.price)||0)/2);
-if(location.protocol!=="file:")fetch("items.csv?v="+BUILD).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const go=()=>{try{applyItemsCSV(t)}catch(e){console.warn("items.csv",e)}};document.readyState==="complete"?go():addEventListener("load",go)}).catch(()=>{});
+if(location.protocol!=="file:")fetch("items.csv?v="+BUILD).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const go=()=>{try{applyItemsCSV(t);if(typeof wornMaxSync==="function")wornMaxSync()}catch(e){console.warn("items.csv",e)}};document.readyState==="complete"?go():addEventListener("load",go)}).catch(()=>{});
 
 /* where an item can turn up (2 Dec 2026): items.csv "levels" gives a band (low/mid/high), a range of rooms ("5-48"),
    or fixed rooms ("only 9, 26, 40": one each, never at random) */

@@ -17,8 +17,13 @@ function sysTick(dt){if(scene==="title"||scene==="intro"||fade||paused())return;
 /* a worn necklace (26 Nov 2026): fire or poison immunity takes its share of that harm; a caduceus heals over time.
    NECK_REGEN_SEC: the healing is per this many real seconds of play (60: a real minute, which is a game hour). */
 const NECK_REGEN_SEC=60,neck=()=>S.worn&&S.worn.necklace?itemById(S.worn.necklace):null;
-const neckLine=it=>!it?"":it.fire?` · fire immunity ${Math.round(it.fire*100)}%`:it.poison?` · poison immunity ${Math.round(it.poison*100)}%`:it.regen?` · heals ${it.regen} health a minute`:"";
-function hurt(n,why,type){if(scholar())return;const nk=neck(),imm=nk&&type?nk[type]||0:0;if(imm){const n0=n;n=Math.round(n*(1-imm));if(n<n0)setTimeout(()=>toast(`Your ${nk.name} turns aside ${n0-n} of the ${type==="fire"?"fire":"poison"}.`),900)}
+const neckLine=it=>!it?"":(it.fire?` · fire immunity ${Math.round(it.fire*100)}%`:"")+(it.poison?` · poison immunity ${Math.round(it.poison*100)}%`:"")+(it.regen?` · heals ${it.regen} health a minute`:"")+(it.maxhp?` · +${it.maxhp} maximum health`:"");
+/* everything worn (2 Dec 2026): fire and poison resistance from any piece (a necklace, wool trousers, a linen chiton)
+   add up as shares of what is left; extra maximum health (maxhp) from gloves and greaves raises EN.health.MAX */
+addEventListener("load",()=>{try{wornMaxSync()}catch(e){}});
+const wornItems=()=>Object.values(S.worn||{}).map(itemById).filter(Boolean);
+function wornMaxSync(){const m=100+wornItems().reduce((a,it)=>a+(+it.maxhp||0),0);EN.health.MAX=m;if(EN.health.hp(S)>m){S.hp=m}hudUpdate&&hudUpdate()}
+function hurt(n,why,type){if(scholar())return;const W0=type?wornItems().filter(it=>it[type]):[],imm=1-W0.reduce((a,it)=>a*(1-it[type]),1);if(imm>0){const n0=n;n=Math.round(n*(1-imm));if(n<n0)setTimeout(()=>toast(`Your ${W0.map(it=>it.name).join(" and ")} turn${W0.length>1?"":"s"} aside ${n0-n} of the ${type==="fire"?"fire":"poison"}.`),900)}
  if(n<=0)return;HURT=now();sfxRattle();const out=EN.health.damage(S,n);hudUpdate();toast(`−${n} health: ${why}`);if(out)faint();save()}
 function faint(){const r=EN.health.faint(S);save();HOLD=null;BDRAG=null;bagClose();cookClose();setTimeout(()=>toast(`You faint… and wake at the front doors.${r.lost?` ${r.lost} coins are gone.`:""}`),900);hallStack=[];CAM={x:0,z:0,target:null};PLY.y=0;PLY.jt=-1;fadeTo("doors",1200)}
 /* --- the HUD: clock, health bar, fuel, wielded weapon --- */
@@ -26,7 +31,7 @@ function faint(){const r=EN.health.faint(S);save();HOLD=null;BDRAG=null;bagClose
 const HUDV={};function hudSet(id,k,v){const c=id+"."+k;if(HUDV[c]===v)return;HUDV[c]=v;const e=document.getElementById(id);if(k==="text")e.textContent=v;else e.style[k]=v}
 function hudUpdate(){if(!document.getElementById("shud"))return;const on=!scholar()&&(scene==="doors"||scene==="hall"||scene==="lock");hudSet("shud","display",on?"":"none");if(HUDV.shudon!==on){HUDV.shudon=on;document.body.classList.toggle("shudon",on)}if(!on)return;
  const hp=EN.health.hp(S),w=S.wield&&itemById(S.wield.id);hudSet("hclock","text",(EN.clock.isNight(S.time)?"☾ ":"☀ ")+EN.clock.fmt(S.time));
- hudSet("hhp","width",hp+"%");hudSet("hhp","background",hp<25?"#e0402a":hp<50?"#e0a030":"#5ab04a");hudSet("hhpt","text",String(Math.ceil(hp)));
+ const pc=hp/EN.health.MAX*100;hudSet("hhp","width",pc+"%");hudSet("hhp","background",pc<25?"#e0402a":pc<50?"#e0a030":"#5ab04a");hudSet("hhpt","text",String(Math.ceil(hp))+(EN.health.MAX>100?" / "+EN.health.MAX:""));
  hudSet("hfuel","text",`🪵 ${S.wood||0} · kindling ${S.kindling||0}`);hudSet("hwep","text",w?`${w.name} (${S.wield.left}/${w.dur})`:"Fists")}
 /* --- keys: the usual PC layout (ENGINE.keys) --- */
 function keyHelp(){const box=document.getElementById("keys");if(box.style.display==="block"){box.style.display="none";return}
