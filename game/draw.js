@@ -70,7 +70,7 @@ function go(s){scene=s;sceneT0=now();wake();if(s!=="lock"&&typeof EMB!=="undefin
 show("back",s==="lock"||s==="hall"||s==="green");show("relock",s==="hall");show("turnb",s==="hall");show("help",s==="lock");document.getElementById("menu").style.display=s==="title"?"flex":"none";if(typeof syncTitle==="function")syncTitle();
 if(s!=="map"&&s!=="hall"&&s!=="doors"&&typeof MENU!=="undefined"&&MENU){MENU=null;syncTabs();hideDlgs()}HELP=null;SW=null;SWQ=null;VP.length=0;if(s==="doors"||s==="hall")checkAx();axIcon();if(typeof hudUpdate==="function")hudUpdate();if(s!=="hall"&&typeof cookClose==="function"&&COOK)cookClose()}
 function fadeTo(s,ms=700,cb){if(fade)return;fade={t0:now(),ms,s,cb,sw:false}}
-/* ---------- the speed meter (Settings → Phone, or game.html?perf=1) ----------
+/* ---------- the speed meter (Settings → Speed, or game.html?perf=1) ----------
    Frames a second, the slowest frame and the longest touch delay over the last two seconds, measured on the phone
    itself, so a slow phone can be reported in numbers. Touch delay: from the moment the screen was touched to the next
    frame the browser shows. */
@@ -81,7 +81,7 @@ function perfTick(T){if(!PERF.on)return;if(PERF.lastF)PERF.ft.push([T,T-PERF.las
  const cut=T-2000;while(PERF.ft.length&&PERF.ft[0][0]<cut)PERF.ft.shift();while(PERF.tf.length&&PERF.tf[0][0]<cut)PERF.tf.shift();
  if(T-PERF.shown<500)return;PERF.shown=T;const n=PERF.ft.length,worst=Math.max(0,...PERF.ft.map(x=>x[1])),tch=PERF.tf.length?Math.max(...PERF.tf.map(x=>x[1])):null;
  PERF.el.textContent=`${Math.round(n/2)} fps · slowest ${Math.round(worst)} ms · touch ${tch==null?"–":Math.round(tch)+" ms"}`;PERF.el.style.color=worst>100||tch>150?"#ff8a7a":worst>40||tch>60?"#ffd27a":"#a8f0b0"}
-/* ---------- Simple mode (Settings → Phone): no glow ----------
+/* ---------- Simple mode (Settings → Speed): no glow ----------
    No glow anywhere, no gold shine or finger trail on the front-door locks, still (not pulsing) hints and no fireworks on
    a proof plate. Everything still works: the hints are still there, they just do not move. If the phone is clearly
    struggling (most frames slower than 1/20 s for three seconds, however few while something moves), it is switched on once by

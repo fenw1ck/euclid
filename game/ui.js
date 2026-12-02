@@ -103,7 +103,7 @@ let TL=null;
 /* hold to walk (1 Dec 2026): a finger held still for a moment walks you forward, and where it rests steers: right of the
    middle turns you right as you walk, left turns left, the middle goes straight. Sliding the held finger steers. */
 const HOLD_WALK_MS=220;
-/* look by moving the phone (Settings → Phone; off until switched on, as in most mobile games, because moving the screen
+/* look by moving the phone (Settings → Controls; off until switched on, as in most mobile games, because moving the screen
    you look at can make some players feel sick). Turning round with the phone turns the view; tilting its top away or
    towards you looks up or down. On an iPhone, Safari asks once for permission to read the motion sensor, which it only
    allows after a tap, so the question comes with the first tap after switching it on. */
