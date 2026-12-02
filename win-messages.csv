@@ -43,7 +43,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.41,A parallelogram is double a triangle,A parallelogram is double the triangle on its base!,3,1,0,1,75%,1 watched frame,line morph spin
 1.42,Make a parallelogram equal to a triangle,A triangle reshaped into a parallelogram with any angle!,15,1,0,1,94%,1 watched frame,angcopy drop eqtri lay line morph spin
 1.43,Complements of a parallelogram,The complements are equal!,9,2,1,1,82%,choose a point; 1 watched frame,line piece place spin swiv
-1.44,Apply a parallelogram to a line,Any area can be laid along any line!,20,2,1,1,91%,Prop 31; 1 watched frame,angcopy carry drop eqtri ext gemin lay line par
+1.44,Apply a parallelogram to a line,Any area can be laid along any line!,12,1,0,1,92%,1 watched frame,ext gemin line morph swiv
 1.45,A parallelogram equal to any straight-sided figure,Any straight-sided figure can become a parallelogram!,19,8,1,7,70%,Prop 42; 7 watched frames,carry drop eqtri ext lay line pgram
 1.46,A square on a line,A square on any line!,11,2,1,1,85%,Prop 31; 1 watched frame,angcopy carry eqtri gemin hollow line par rot
 1.47,The Pythagorean theorem,The square on the long side equals the other two squares!,16,6,3,3,73%,Prop 11; Prop 46 ×2; 3 watched frames,angcopy eqtri line morph perp rot spin sq
