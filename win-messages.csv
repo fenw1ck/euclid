@@ -39,7 +39,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.37,Triangles on the same base between parallels,Slide the top along a parallel: the area stays the same!,10,1,0,1,91%,1 watched frame,angcopy gemin lay line piece spin
 1.38,Triangles on equal bases between parallels,"Equal bases, same height: equal triangles!",5,2,1,1,71%,Prop 31; 1 watched frame,angcopy line morph par spin
 1.39,Equal triangles on one base lie between parallels,Equal triangles on one base lie between parallels!,8,1,0,1,89%,1 watched frame,home line morph piece wrong
-1.40,Equal triangles on equal bases lie between parallels,Equal triangles on equal bases lie between parallels!,8,1,0,1,89%,1 watched frame,angcopy home line morph piece wrong
+1.40,Equal triangles on equal bases lie between parallels,Equal triangles on equal bases lie between parallels!,8,1,0,1,89%,1 watched frame,home line morph piece wrong
 1.41,A parallelogram is double a triangle,A parallelogram is double the triangle on its base!,3,1,0,1,75%,1 watched frame,line morph spin
 1.42,Make a parallelogram equal to a triangle,A triangle reshaped into a parallelogram with any angle!,14,2,1,1,88%,Prop 31; 1 watched frame,angcopy drop eqtri lay line morph par spin
 1.43,Complements of a parallelogram,The complements are equal!,9,3,2,1,75%,choose a point; Prop 31; 1 watched frame,angcopy line par piece place spin
