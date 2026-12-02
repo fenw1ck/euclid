@@ -315,3 +315,4 @@ the next move; on a game lock it is the plate caption. A **correction** (`say("â
   - This branch includes ticket 1 (merged in) and sits on the house-style branch; merge #39 and #40 first.
 
 - 2 Dec 2026: 1.33/1.34 end with a `spin` you do (CAB onto CBD about the middle of BC), not a phase animation. A spin op takes `mark:{par:â€¦}` like the others.
+- 2 Dec 2026: any move takes `clearGems:1` to clear the angles laid by `gemin` when it finishes (1.35, so the gem at D does not hide DGE).

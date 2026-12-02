@@ -49,6 +49,12 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 
 ### Proof engine
+- [ ] 1.37 rebuilt: AD and BC get parallel arrows; bring angle EAB down to B and open it to E, same for D and CD; three parallel pairs; 1.35's steps show each triangle is half its parallelogram.
+- [ ] 1.39 rebuilt: drag D to A to show ABC = DBC; tilt AD, the dropped point is E with AE parallel to BC; drag triangle BEC by E to A; wedge BED red until E reaches D. Ends "Equal triangles on the same base are between parallels."
+- [ ] 1.40 like 1.39: the user moves D to F, joins FE, drags ABC or FCE to show them equal after ABC = DCE, so FCE = DCE and AD is parallel to BE; the user shifts F back to D, removing the red wrong angle.
+- [ ] 1.42: angle D shows as a point in the finished figure; make it an angle. Mark the parallels. Make the angle D carried to E clear; the green point at A hidden until angle D is in the main triangle. The user extends FE before dragging the compared angle; more steps show how the equal angle gives CG (over to C rather than up to A).
+- [ ] 1.43: turn its clicks into equivalence swivels.
+- [ ] 1.44: when angle D is highlighted, highlight the bisection midpoint where it goes too; stop asking for the line on angle D to be drawn before and after it is used.
 - [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batches 1 and 2 (1.1–1.24) done (NOTES.md); next 1.25–1.36, 1.37–1.48. 1.15's B (made after E) waits for a decision.
 
 ### Game
@@ -59,6 +65,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: 1.35 rebuilt.** It starts from parallels AF and BC. You join AB and DC (second pair: AD = BC) and EB and FC (third pair: EF = BC), each with its own parallel marks. You drag angle EAB onto FDC, lay triangle EAB on FDC, drag GBC into both, then cut DGE out of both: ABCD = EBCF. Ends "Same base – same parallels – equal parallelograms." A move with `clearGems:1` clears laid angles when it finishes. 89% hands-on.
 - **2 Dec: 1.33 and 1.34.** You turn triangle CAB half round about the middle of BC onto CBD yourself (`spin`); it used to turn on its own. AB and CD carry parallel marks; in 1.33 AC and BD get theirs when the triangle lands, in 1.34 they are given.
 - **1 Dec: 1.27 and 1.28.** 1.27: the red slice sits against AB, so closing it now turns AB about E until it is parallel to CD again (it used to swing CD back); G vanishes and AB and CD get parallel marks (`pivot`, following the stretch). 1.28: two circles beside the figure. In the top one, EGB + BGH fill the top half and GHD + DHF the bottom; in the bottom one, BGH + HGA and CHG + FHC. Each bottom pair, turned half round, fits its top pair, so twice over the top set equals the bottom set (`turnTo`). 89% → 92%.
 - **1 Dec: parallel marks; 1.32's bowl under C.** Parallel lines are marked with matching arrowheads in the middle of each line, pointing the same way: the first pair one arrow, the second two, the third three, each pair its own colour (`par` on a proposition, or `mark:{par}` on a move). 1.32 marks BA and CE once CE is drawn. Its hollow is now a bowl centred on C under BD: the three angles of the triangle line up along BD at C, beneath the equal angles laid above, which now stay (`keepGems`).
