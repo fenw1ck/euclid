@@ -38,9 +38,9 @@ function rKeep(){const keep=new Set();
  else if(scene==="lock"){keep.add("lock:"+lockId);keep.add(lockId)}
  else{keep.add(scene);if(scene==="doors")for(const d of[1,4])keep.add(solved(d)?d:"lock:"+d)}
  return keep}
-function rEvict(){const keep=rKeep(),C={ART,BPC,TIMG,FIXT,FLOORTEX,SHELF,PSPR,PLATEC};let n=0;
+function rEvict(){const keep=rKeep(),C={ART,BPC,TIMG,FIXT,FLOORTEX,SHELF,PSPR,PLATEC,VFULL,VDMG};let n=0;
  for(const[k,tags]of RUSE){for(const t of[...tags])if(!keep.has(t))tags.delete(t);if(tags.size)continue;RUSE.delete(k);const i=k.indexOf("\u0000"),name=k.slice(0,i),key=k.slice(i+1);
-  if(name==="VC")VC.delete(key);else if(C[name]&&key in C[name]){delete C[name][key];if(name==="ART")delete PAINTS[key];n++}}
+  if(C[name]&&key in C[name]){const v=C[name][key];if(v&&v.img&&v.img.close)v.img.close();delete C[name][key];if(name==="ART")delete PAINTS[key];n++}}
  if(scene!=="lock"){LOCKBG=null;woodC=null}if(scene!=="doors")wallC=null;return n}
 /* make one place ready when the phone is idle: a room's fixtures and far-wall figure, or a lock's plate and engine */
 const idleDo=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,200));
