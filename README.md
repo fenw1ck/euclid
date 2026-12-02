@@ -49,7 +49,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 
 ### Proof engine
-- [ ] 1.39 rebuilt: drag D to A to show ABC = DBC; tilt AD, the dropped point is E with AE parallel to BC; drag triangle BEC by E to A; wedge BED red until E reaches D. Ends "Equal triangles on the same base are between parallels."
 - [ ] 1.40 like 1.39: the user moves D to F, joins FE, drags ABC or FCE to show them equal after ABC = DCE, so FCE = DCE and AD is parallel to BE; the user shifts F back to D, removing the red wrong angle.
 - [ ] 1.42: angle D shows as a point in the finished figure; make it an angle. Mark the parallels. Make the angle D carried to E clear; the green point at A hidden until angle D is in the main triangle. The user extends FE before dragging the compared angle; more steps show how the equal angle gives CG (over to C rather than up to A).
 - [ ] 1.43: turn its clicks into equivalence swivels.
@@ -64,6 +63,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: 1.39 rebuilt.** You drag D over to A (the given equal triangles), join AD, then tilt AD by lifting D along BD: where D stood is now E. You join AE (marked parallel to BC) and EC, drag triangle EBC by E over to A, pull EBC out of DBC (the wedge DEC is left over, red), and drag D back down to E: AD gets the parallel marks. Ends "Equal triangles on the same base are between parallels." `pti` takes `{free:1}` when its first line need not be drawn.
 - **2 Dec: 1.37 rebuilt.** AD and BC start with parallel marks. You bring angle BAC down to B, turned half round, and join BE (BE ∥ CA gets its marks); the same with angle BDC at C gives CF ∥ BD: three pairs. Then 1.35's steps (angle DEB onto FAC, lay EBD on AFC, GBC into both, AGD out of both) show EBCA = DBCF, and you turn each triangle half round to show it is half its parallelogram. 91% hands-on (was a watched slide).
 - **2 Dec: 1.35 rebuilt.** It starts from parallels AF and BC. You join AB and DC (second pair: AD = BC) and EB and FC (third pair: EF = BC), each with its own parallel marks. You drag angle EAB onto FDC, lay triangle EAB on FDC, drag GBC into both, then cut DGE out of both: ABCD = EBCF. Ends "Same base – same parallels – equal parallelograms." A move with `clearGems:1` clears laid angles when it finishes. 89% hands-on.
 - **2 Dec: 1.33 and 1.34.** You turn triangle CAB half round about the middle of BC onto CBD yourself (`spin`); it used to turn on its own. AB and CD carry parallel marks; in 1.33 AC and BD get theirs when the triangle lands, in 1.34 they are given.
