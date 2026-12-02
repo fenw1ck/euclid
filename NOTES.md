@@ -132,7 +132,7 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 |---|---|---|---|---|
 | 1.13 | ✓ AB on CD at B, BE at right angles (1.11). Rebuilt the same day with a bowl and two domes (by request) | ✓ 1.11 | ✓ | — |
 | 1.14 | ✓ suppose BE straight on from CB. The game also stands BF at right angles (1.11) to compare in a hollow | ✓ 1.13 (the game's own use of 1.11 shows in its Uses bar) | ✓ E, then F | — |
-| 1.15 | ✓ AB and CD cut at E | ✓ 1.13 | The learner makes B by pulling AE on, after E: B comes after E, against the rule. Euclid gives both lines | decide |
+| 1.15 | ✓ AB and CD cut at E | ✓ 1.13 | B is now given; you pull AE on to it (2 Dec) | fixed |
 | 1.16 | ✓ AC halved at E, BE produced to F with EF = BE, FC, AC produced to G | ✓ 1.3, 1.4, 1.10, 1.15 | ✓ | — |
 | 1.17 | ✓ BC produced to D | ✓ 1.13, 1.16 | ✓ | — |
 | 1.18 | ✓ AD = AB on AC, BD | ✓ 1.3, 1.5, 1.16 | ✓ | — |
@@ -147,17 +147,35 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 | Prop | Construction and figure | `uses` vs Euclid's citations | Letters (alphabet rule) | Done |
 |---|---|---|---|---|
 | 1.25 | Rebuilt by request: one figure, AB shared, AC = AD, D swung from C (Euclid: two triangles ABC, DEF) | ✓ 1.4, 1.24 | ✓ | — |
-| 1.26 | ✓ first case: BG = DE, GC (Prop 3, 4). Euclid's second case (BH = EF, AH, Prop 16) is not shown, though `uses` lists 16 | ✓ 1.3, 1.4, 1.16 | ✓ G | decide: add the second case? |
+| 1.26 | ✓ first case: BG = DE, GC (Prop 3, 4). Euclid's second case (BH = EF, AH, Prop 16) is not shown, though `uses` lists 16 | ✓ 1.3, 1.4, 1.16 | ✓ G | Road Map |
 | 1.27 | ✓ EF across AB, CD; produced, they meet at G; triangle GEF (Prop 16) | ✓ 1.16 | ✓ | — |
 | 1.28 | ✓ EF cuts AB at G and CD at H; both cases (EGB = GHD; BGH + GHD = two right angles) | ✓ 1.13, 1.15, 1.27 | ✓ | — |
 | 1.29 | ✓ EF across parallels at G, H; the pretend meeting point (Euclid names none) | ✓ 1.13, 1.15 (and Postulate 5) | Meeting point was K; after H comes **J** | fixed |
-| 1.30 | ✓ GK across AB, EF, CD at G, H, K | ✓ 1.27, 1.29 | Euclid's G, H, K. The game makes G, then K, then H, so by the rule they would be G, H, J | decide |
+| 1.30 | ✓ GK across AB, EF, CD at G, H, K | ✓ 1.27, 1.29 | Now G, H, J by the rule (2 Dec) | fixed |
 | 1.31 | ✓ D on BC, AD, angle DAE = ADC (Prop 23), EA produced to F | ✓ 1.23, 1.27 | ✓ | — |
 | 1.32 | ✓ BC produced to D, CE parallel to AB | ✓ 1.13, 1.29, 1.31 | ✓ | — |
 | 1.33 | ✓ AB, CD equal and parallel, AC, BD, BC joined; now you turn CAB onto CBD | ✓ 1.4, 1.27, 1.29 | ✓ | — |
 | 1.34 | ✓ ACDB, diagonal BC | ✓ 1.4, 1.26, 1.29 | ✓ | — |
 | 1.35 | ✓ ABCD, EBCF on BC between AF, BC; G = BE ∩ DC. Euclid takes DGE away and then adds GBC; the game (by request) adds GBC first | ✓ 1.4, 1.29, 1.34 | ✓ | — |
 | 1.36 | ✓ ABCD, EFGH on equal bases BC, FG between AH, BG; BE, CH joined | ✓ 1.33, 1.34, 1.35 | ✓ | — |
+
+## Check against Fitzpatrick (Book I), batch 4: 1.37–1.48 (2 Dec 2026)
+| Prop | Construction and figure | `uses` vs Euclid's citations | Letters (alphabet rule) | Done |
+|---|---|---|---|---|
+| 1.37 | ✓ ABC, DBC on BC between AD, BC; AD produced both ways to E, F; BE ∥ CA, CF ∥ BD. The game makes the parallels by bringing an angle down (alternate angles), then 1.35's steps | ✓ 1.31, 1.34, 1.35 (the angle drag is really 1.27) | ✓ E, F; G is the crossing used in 1.35's steps | — |
+| 1.38 | ✓ equal bases BC, EF; AD produced to G, H; BG ∥ CA, FH ∥ DE | ✓ 1.31, 1.34, 1.36 | ✓ | — |
+| 1.39 | ✓ ABC = DBC on BC; suppose not parallel: AE ∥ BC meets BD at E; EC (rebuilt 2 Dec by request: D tilts, E is where it stood) | ✓ 1.31, 1.37 | ✓ | — |
+| 1.40 | ✓ ABC = CDE on equal bases BC, CE; AF ∥ BE meets DE at F; FC (rebuilt like 1.39) | ✓ 1.31, 1.38 | ✓ | — |
+| 1.41 | ✓ parallelogram ABCD and triangle EBC on BC between BC, AE; AC joined | ✓ 1.34, 1.37 | ✓ | — |
+| 1.42 | ✓ BC halved at E, AE, angle CEF = D, AG ∥ EC, CG ∥ EF: FECG | ✓ 1.10, 1.23, 1.31, 1.38, 1.41 | ✓ | — |
+| 1.43 | ✓ ABCD, diagonal AC, K on it, EH and FG through K: complements BK, KD | ✓ 1.34 (and 1.27 for the swivels) | Euclid's letters; K is placed first, so by the rule it would be E and the others F, G, H, J | decide |
+| 1.44 | ✓ BEFG equal to C in angle D with BE on AB produced; GF to H; AH ∥ BG; HB, K; KL ∥ EA; L, M; LB = BF (1.43) | ✓ 1.15, 1.29, 1.31, 1.42, 1.43 | ✓ (Euclid's) | — |
+| 1.45 | ✓ DB; a parallelogram equal to ABD in angle E (1.42), then one equal to DBC applied along its side (1.44); the sides line up (1.29, 1.14). Reworked 2 Dec: letters follow the rule (F–Z), so the result is PZYS where Euclid has KFLM | ✓ 1.14, 1.29, 1.30, 1.33, 1.34, 1.42, 1.44 (plus 1.10, 1.23 for the full 1.42) | rule | changed |
+| 1.46 | ✓ AC at right angles to AB, AD = AB, DE ∥ AB, BE ∥ AD | ✓ 1.3, 1.11, 1.29, 1.31, 1.34 | ✓ | — |
+| 1.47 | ✓ squares BDEC, ABFG, ACKH; AL ∥ BD; AD, FC | ✓ 1.4, 1.14, 1.31, 1.41, 1.46 | ✓ | — |
+| 1.48 | ✓ AD at right angles to AC, AD = AB, DC | ✓ 1.3, 1.8, 1.11, 1.47 | ✓ | — |
+
+Decisions taken 2 Dec (the learner asked for my answers): **1.15** B is given from the start (Euclid gives both lines), and you pull AE on through E to B, so the letters are in order. **1.30** follows the alphabet rule: G on AB, H on CD, J where GH crosses EF (Euclid's G, K, H). **1.26** Euclid's second case (BH = EF, using 1.16) is worth adding: on the Road Map.
 
 ## Design rules
 
