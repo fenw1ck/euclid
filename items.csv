@@ -1,0 +1,133 @@
+id,name,image,kind,description,attributes,levels,rooms,consumable,ingredient,buy price,sale price
+scroll-circles,Scroll of Circles,icons/items/scroll-circles.png,scroll,"Light runs ahead of your hand through any lock built from circles (Props 1–3, 22).",,any,,yes,no,15,7
+scroll-lines,Scroll of the Straightedge,icons/items/scroll-lines.png,scroll,"Shows each cut and join before you make it, for the line locks (Props 9–12).",,any,,yes,no,15,7
+scroll-angles,Scroll of Angles,icons/items/scroll-angles.png,scroll,Guides the hand through the angle locks (Props 13–26).,,any,,yes,no,20,10
+scroll-parallels,Scroll of Parallels,icons/items/scroll-parallels.png,scroll,Traces the lines that never meet (Props 27–34).,,any,,yes,no,25,12
+scroll-areas,Scroll of Equal Areas,icons/items/scroll-areas.png,scroll,Shows which shape slides onto which (Props 35–45).,,any,,yes,no,30,15
+scroll-squares,Scroll of Squares,icons/items/scroll-squares.png,scroll,"The last three locks, step by glowing step (Props 46–48).",,any,,yes,no,40,20
+necklace-lapis,Lapis Pendant,icons/items/necklace-lapis.png,necklace,A blue stone cut as a perfect hexagon on a braided cord.,,any,,no,no,12,6
+necklace-fire-weak,Ember Charm,icons/items/necklace-fire-weak.png,necklace,"One lick of flame on a bronze chain. Worn, it takes 30% of the harm from fire.",fire=0.3,low (rooms 1-30),,no,no,15,7
+necklace-fire-strong,Twin Flame Pendant,icons/items/necklace-fire-strong.png,necklace,"Two licks of flame on a silver chain. Worn, it takes 60% of the harm from fire.",fire=0.6,mid (rooms 20-40),,no,no,35,17
+necklace-fire-powerful,Triple Flame Amulet,icons/items/necklace-fire-powerful.png,necklace,"Three licks of flame on a gold chain. Worn, fire barely touches you: 98% of its harm is turned aside.",fire=0.98,high (rooms 30-48),corridor=0.15; library=0.15; bedroom=0.3; greenhouse=0.1; kitchen=0.1,no,no,80,40
+necklace-poison-weak,Antidote Drop,icons/items/necklace-poison-weak.png,necklace,"A green drop marked with a skull and crossbones. Worn, it takes 30% of the harm from poison.",poison=0.3,low (rooms 1-30),,no,no,15,7
+necklace-poison-strong,Heart of Antidote,icons/items/necklace-poison-strong.png,necklace,"Two green drops that make a heart. Worn, it takes 60% of the harm from poison.",poison=0.6,mid (rooms 20-40),,no,no,35,17
+necklace-poison-powerful,Tulip of Antidote,icons/items/necklace-poison-powerful.png,necklace,"Three green drops that make a tulip. Worn, poison barely touches you: 98% of its harm is turned aside.",poison=0.98,high (rooms 30-48),corridor=0.15; library=0.15; bedroom=0.3; greenhouse=0.1; kitchen=0.1,no,no,80,40
+necklace-heal-gentle,Gentle Caduceus,icons/items/necklace-heal-gentle.png,necklace,"A bronze caduceus. Worn, it heals you 1 health a minute.",regen=1,low (rooms 1-30),,no,no,20,10
+necklace-heal-effective,Effective Caduceus,icons/items/necklace-heal-effective.png,necklace,"A silver caduceus. Worn, it heals you 3 health a minute.",regen=3,mid (rooms 20-40),,no,no,45,22
+necklace-heal-reckless,Reckless Caduceus,icons/items/necklace-heal-reckless.png,necklace,"A gold caduceus with full wings. Worn, it heals you 10 health a minute.",regen=10,high (rooms 30-48),corridor=0.1; library=0.1; bedroom=0.2; greenhouse=0.1; kitchen=0.05,no,no,90,45
+necklace-gold,Golden Ratio Torc,icons/items/necklace-gold.png,necklace,A neck ring whose spirals grow by the same proportion every turn.,,any,,no,no,30,15
+sword-bronze,Bronze Gnomon Blade,icons/items/sword-bronze.png,sword,"Its blade casts a shadow that tells the hour. Ornamental, and sharp only in theory.",,any,,no,no,18,9
+sword-star,Starmetal Sword,icons/items/sword-star.png,sword,Forged from a fallen star; its edge is a perfectly straight line.,,any,,no,no,40,20
+boots-sandals,Scholar's Sandals,icons/items/boots-sandals.png,boots,"Strapped sandals, worn smooth by a thousand walks between the columns. Walk a quarter faster.",speed=1.25; find=1,hall 3 (behind the far statue),,no,no,8,4
+boots-wayfarer,Wayfarer's Boots,icons/items/boots-wayfarer.png,boots,Laced hunting boots with a long tongue. Walk half again as fast.,speed=1.5; find=2,"hall 15, after the sandals",,no,no,30,15
+boots-winged,Winged Sandals,icons/items/boots-winged.png,boots,"Gold straps with small wings at the ankle, like Hermes'. Walk nearly twice as fast.",speed=1.8; find=3,"hall 30, after the boots",,no,no,70,35
+boots-greaves,Greaves of the Long Stair,icons/items/boots-greaves.png,boots,Bronze shin guards etched with a staircase of squares.,,any,,no,no,22,11
+cape-indigo,Indigo Night Cape,icons/items/cape-indigo.png,cape,Dyed the colour of the sky before the stars were joined.,,any,,no,no,14,7
+cape-constellation,Constellation Cloak,icons/items/cape-constellation.png,cape,Its stitching maps the 48 stars and every line between them.,,any,,no,no,35,17
+gloves-linen,Linen Drafting Gloves,icons/items/gloves-linen.png,gloves,Keep the chalk off your fingers and the fingers off the chalk.,,any,,no,no,6,3
+gloves-gilded,Gilded Gauntlets,icons/items/gloves-gilded.png,gloves,"The fingertips glow faintly gold, as if they remember every figure.",,any,,no,no,28,14
+shirt-chiton,Linen Chiton,icons/items/shirt-chiton.png,shirt,A plain linen tunic with a blue border.,,any,,no,no,8,4
+pants-wool,Wool Trousers,icons/items/pants-wool.png,pants,"Warm, scratchy and good for long corridors.",,any,,no,no,8,4
+soil,Sack of Soil,icons/items/soil.png,soil,Garden loam. Pour it on a growing potato to earth it up: each time (up to three) gives two more potatoes at harvest. One use.,,any,,yes,no,3,1
+potion-weak,Weed Killer (weak),icons/items/potion-weak.png,potion,Pale green. Pour it on a door's vines to wither four tenths of them. Kills any plant it touches. One use.,cut=0.4,low (rooms 1-30),kitchen=0,yes,no,6,3
+potion-strong,Weed Killer (strong),icons/items/potion-strong.png,potion,Green. Pour it on a door's vines to wither seven tenths of them. Kills any plant it touches. One use.,cut=0.7,mid (rooms 20-40),kitchen=0,yes,no,14,7
+potion-ghost,Ghost Draught,icons/items/potion-ghost.png,potion,"Pale blue and cold. Drink it, and for an hour of game time every trap passes through you as if you weren't there. One use.",ghost=60,mid (rooms 20-40),,yes,no,20,10
+shield-bronze,Bronze Shield,icons/items/shield-bronze.png,shield,"A round hoplite shield. Kept in your bag, it takes a trap's blow for you: three blows, then it splits.",hits=3,low (rooms 1-30),,no,no,25,12
+potion-strongest,Weed Killer (strongest),icons/items/potion-strongest.png,potion,"Deep green, and it glows. Withers every vine on a door. Kills any plant it touches. One use.",cut=1,high (rooms 30-48),greenhouse=1; corridor=0.3; library=0.3; bedroom=0.3; kitchen=0,yes,no,28,14
+health-minor,Health Potion,icons/items/health-minor.png,potion,"Rose-pink, stoppered with a bronze caduceus. Drink it for +25 health. One use.",heal=25,low (rooms 1-30),corridor=1.5; library=1; bedroom=1.5; greenhouse=1; kitchen=1.5,yes,no,10,5
+health-greater,Greater Health Potion,icons/items/health-greater.png,potion,"Red, stoppered with a silver caduceus. Drink it for +50 health. One use.",heal=50,mid (rooms 20-40),corridor=0.7; library=0.6; bedroom=0.8; greenhouse=0.5; kitchen=0.8,yes,no,22,11
+health-supreme,Supreme Health Potion,icons/items/health-supreme.png,potion,"Deep crimson and glowing, stoppered with a gold caduceus. Drink it to be fully healed. One use.",heal=100,high (rooms 30-48),corridor=0.2; library=0.2; bedroom=0.25; greenhouse=0.15; kitchen=0.25,yes,no,45,22
+backpack-rucksack,Rucksack,icons/items/backpack-rucksack.png,pack,Red canvas with a front pocket and side pockets. Your bag holds 24 things. Your old bag's contents move in.,slots=24,statue shop only,corridor=0; library=0; bedroom=0; greenhouse=0; kitchen=0,no,no,40,20
+backpack-expedition,Expedition Pack,icons/items/backpack-expedition.png,pack,"Blue canvas on a frame, a bedroll on top. Your bag holds 32 things.",slots=32,statue shop only,corridor=0; library=0; bedroom=0; greenhouse=0; kitchen=0,no,no,90,45
+crown-laurel,Laurel Wreath,icons/items/crown-laurel.png,crown,Given to those who prove what others only suspect.,,any,,no,no,10,5
+crown-elements,Crown of the Elements,icons/items/crown-elements.png,crown,Five points for five postulates. Found only in the deepest halls.,,high (rooms 30-48),corridor=0; library=0; bedroom=0; greenhouse=0,no,no,60,30
+chalice,Silver Chalice,icons/items/chalice.png,treasure,"Its rim is a perfect circle; its stem, a perfect line.",,any,,no,no,16,8
+astrolabe,Brass Astrolabe,icons/items/astrolabe.png,treasure,"Turn the rings and the stars line up, much as they did at the gate.",,any,library=3,no,no,34,17
+compass,Iron Compass,icons/items/compass.png,treasure,"A drawing compass that collapses when lifted, just as Euclid's did.",,any,library=3,no,no,20,10
+straightedge,Ebony Straightedge,icons/items/straightedge.png,treasure,"No markings at all. It can join, but it cannot measure.",,any,library=3,no,no,20,10
+lyre,Tortoiseshell Lyre,icons/items/lyre.png,treasure,Its strings are tuned in whole-number ratios.,,any,,no,no,26,13
+tile,Mosaic Tile,icons/items/tile.png,treasure,A single blue triangle from a floor long since buried.,,any,greenhouse=2,no,no,5,2
+amphora,Painted Amphora,icons/items/amphora.png,treasure,"Black figures walk around it, forever drawing circles.",,any,greenhouse=2; corridor=2,no,no,14,7
+lamp,Bronze Oil Lamp,icons/items/lamp.png,treasure,Still holds a little oil. It smells of old libraries.,,any,library=2; bedroom=2,no,no,9,4
+ring,Signet Ring,icons/items/ring.png,treasure,The seal is a triangle inside a circle inside a square.,,any,,no,no,24,12
+map,Papyrus Map,icons/items/map.png,treasure,"A plan of the halls, though some corridors are drawn where none exist yet. Use it to see the creatures, the unopened chests and the way to the nearest shop.",use=1,any,library=3; corridor=1; bedroom=0; greenhouse=0,no,no,18,9
+bust,Marble Bust Fragment,icons/items/bust.png,treasure,"A bearded face, chipped at the nose. Possibly a geometer.",,any,,no,no,30,15
+hourglass,Glass Hourglass,icons/items/hourglass.png,treasure,"The sand falls in a perfect cone, every time.",,any,library=2; bedroom=2,no,no,22,11
+bronze-ax,Bronze Ax,icons/items/bronze-ax.png,tool,"Cuts back the vines on a door you may open, in ten strikes. Found by the front doors; never sold.",,by the front doors,,no,no,0,0
+iron-ax,Iron Ax,icons/items/iron-ax.png,tool,A forged iron head on hickory: six strikes.,,mid (rooms 20-40),corridor=0.5; library=0.3; bedroom=0.3; greenhouse=0.5; kitchen=0.2,no,no,30,15
+starmetal-ax,Starmetal Ax,icons/items/starmetal-ax.png,tool,Forged from a fallen star: three strikes.,,high (rooms 30-48),corridor=0.35; library=0.2; bedroom=0.2; greenhouse=0.35; kitchen=0.1,no,no,60,30
+chest,Chest,icons/items/chest.png,container,Empty now. Carry it and set it down in any room.,,any,,no,no,12,6
+potato-red,Raw Potato (red),icons/items/potato-red.png,food,"Fresh from the soil, eyes and all. An ingredient: cook it in a kitchen oven or a cauldron over a greenhouse campfire.",,greenhouse harvest,,yes,yes,3,1
+potato-purple,Raw Potato (purple),icons/items/potato-purple.png,food,"Fresh from the soil, eyes and all. An ingredient: cook it in a kitchen oven or a cauldron over a greenhouse campfire.",,greenhouse harvest,,yes,yes,3,1
+potato-brown,Raw Potato (brown),icons/items/potato-brown.png,food,"Fresh from the soil, eyes and all. An ingredient: cook it in a kitchen oven or a cauldron over a greenhouse campfire.",,greenhouse harvest,,yes,yes,3,1
+potato-baked,Baked Potato,icons/items/potato-baked.png,food,"Split open and steaming, with a pat of butter.",hp=14,cooking,,yes,no,6,3
+burnt,Burnt Lump,icons/items/burnt.png,food,"It was food once. Edible, just.",hp=2,cooking,,yes,no,0,0
+firewood,Firewood,icons/items/firewood.png,fuel,A split log. A cauldron dish takes 2.,,cut trees; statue shop,,yes,no,3,1
+produce-tomato_cherry,Tomato (cherry),icons/items/produce-tomato_cherry.png,food,"The fruit of a tomato (cherry) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-tomato_indeterminate,Tomato (indeterminate),icons/items/produce-tomato_indeterminate.png,food,"The fruit of a tomato (indeterminate) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-tomato_determinate,Tomato (determinate),icons/items/produce-tomato_determinate.png,food,"The fruit of a tomato (determinate) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-pepper_bell,Pepper (bell),icons/items/produce-pepper_bell.png,food,"The fruit of a pepper (bell) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-eggplant,Eggplant,icons/items/produce-eggplant.png,food,The fruit of a eggplant plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-eggplant,Cooked eggplant,icons/items/cooked-eggplant.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+produce-corn_sweet,Sweet corn,icons/items/produce-corn_sweet.png,food,"The fruit of a sweet corn plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-bean_bush,Bean (bush),icons/items/produce-bean_bush.png,food,The fruit of a bean (bush) plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-bean_bush,Cooked bean (bush),icons/items/cooked-bean_bush.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+produce-bean_pole,Bean (pole),icons/items/produce-bean_pole.png,food,The fruit of a bean (pole) plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-bean_pole,Cooked bean (pole),icons/items/cooked-bean_pole.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+produce-pea,Pea,icons/items/produce-pea.png,food,"The fruit of a pea plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-squash_summer,Summer squash / zucchini,icons/items/produce-squash_summer.png,food,"The fruit of a summer squash / zucchini plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-squash_winter,Winter squash,icons/items/produce-squash_winter.png,food,The fruit of a winter squash plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-squash_winter,Cooked winter squash,icons/items/cooked-squash_winter.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+produce-cucumber,Cucumber,icons/items/produce-cucumber.png,food,"The fruit of a cucumber plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-lettuce,Lettuce (leaf) (leaves),icons/items/produce-lettuce.png,food,"The leaf of a lettuce (leaf) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-spinach,Spinach (leaves),icons/items/produce-spinach.png,food,"The leaf of a spinach plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-kale,Kale (leaves),icons/items/produce-kale.png,food,"The leaf of a kale plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-cabbage,Cabbage (leaves),icons/items/produce-cabbage.png,food,"The leaf of a cabbage plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-broccoli,Broccoli (flowers),icons/items/produce-broccoli.png,food,"The flower of a broccoli plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-chard,Swiss chard (leaves),icons/items/produce-chard.png,food,"The leaf of a swiss chard plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-carrot,Carrot,icons/items/produce-carrot.png,food,"The root of a carrot plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-beet,Beet,icons/items/produce-beet.png,food,"The root of a beet plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-radish,Radish,icons/items/produce-radish.png,food,"The root of a radish plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-onion,Onion (bulb),icons/items/produce-onion.png,food,"The root of a onion (bulb) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-garlic,Garlic,icons/items/produce-garlic.png,food,"The root of a garlic plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-asparagus,Asparagus (leaves),icons/items/produce-asparagus.png,food,The leaf of a asparagus plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-asparagus,Cooked asparagus,icons/items/cooked-asparagus.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+produce-rhubarb,Rhubarb (leaves),icons/items/produce-rhubarb.png,food,The leaf of a rhubarb plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-rhubarb,Cooked rhubarb,icons/items/cooked-rhubarb.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+produce-basil,Basil (leaves),icons/items/produce-basil.png,food,"The leaf of a basil plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-cilantro,Cilantro (leaves),icons/items/produce-cilantro.png,food,"The leaf of a cilantro plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-parsley,Parsley (leaves),icons/items/produce-parsley.png,food,"The leaf of a parsley plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-dill,Dill (leaves),icons/items/produce-dill.png,food,"The leaf of a dill plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-chives,Chives (leaves),icons/items/produce-chives.png,food,"The leaf of a chives plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-mint,Mint (leaves),icons/items/produce-mint.png,food,"The leaf of a mint plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-thyme,Thyme (leaves),icons/items/produce-thyme.png,food,"The leaf of a thyme plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-strawberry,Strawberry,icons/items/produce-strawberry.png,food,"The fruit of a strawberry plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-raspberry,Raspberry,icons/items/produce-raspberry.png,food,"The fruit of a raspberry plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-blueberry,Blueberry (highbush),icons/items/produce-blueberry.png,food,"The fruit of a blueberry (highbush) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-marigold_french,Marigold (French) (flowers),icons/items/produce-marigold_french.png,flower,"Flowers from a marigold (french) plant: pretty, not food.",,greenhouse harvest,,no,no,2,1
+produce-nasturtium,Nasturtium (flowers),icons/items/produce-nasturtium.png,food,"The flower of a nasturtium plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-apple,Apple (semi-dwarf),icons/items/produce-apple.png,food,"The fruit of a apple (semi-dwarf) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-pear,"Pear (European, dwarf)",icons/items/produce-pear.png,food,"The fruit of a pear (european, dwarf) plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-peach,Peach,icons/items/produce-peach.png,food,"The fruit of a peach plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-fig,Fig,icons/items/produce-fig.png,food,"The fruit of a fig plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-lemon_meyer,Meyer lemon,icons/items/produce-lemon_meyer.png,food,"The fruit of a meyer lemon plant, good to eat as it is.",hp=4,greenhouse harvest,,yes,no,2,1
+produce-sunflower,Sunflower (flowers),icons/items/produce-sunflower.png,food,The flower of a sunflower plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-sunflower,Cooked sunflower,icons/items/cooked-sunflower.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+produce-zinnia,Zinnia (flowers),icons/items/produce-zinnia.png,flower,"Flowers from a zinnia plant: pretty, not food.",,greenhouse harvest,,no,no,2,1
+produce-lavender,Lavender (English) (flowers),icons/items/produce-lavender.png,food,The flower of a lavender (english) plant. An ingredient: it must be cooked before it can be eaten.,,greenhouse harvest,,yes,yes,2,1
+cooked-lavender,Cooked lavender (english),icons/items/cooked-lavender.png,food,Roasted until tender.,hp=12,cooking,,yes,no,5,2
+dish-potato-baked,Baked Potato,icons/items/dish-potato-baked.png,food,Cooked from potato.,hp=14,cooking,,yes,no,8,4
+dish-potato-soup,Potato Soup,icons/items/dish-potato-soup.png,food,"Cooked from potato, onion, garlic.",hp=32,cooking,,yes,no,16,8
+dish-ratatouille,Ratatouille,icons/items/dish-ratatouille.png,food,"Cooked from eggplant, tomato, pepper, squash summer.",hp=42,cooking,,yes,no,20,10
+dish-bean-stew,Bean Stew,icons/items/dish-bean-stew.png,food,"Cooked from bean, tomato, onion.",hp=34,cooking,,yes,no,16,8
+dish-squash-roast,Roast Squash with Garlic,icons/items/dish-squash-roast.png,food,"Cooked from squash winter, garlic.",hp=24,cooking,,yes,no,12,6
+dish-rhubarb-crumble,Rhubarb and Strawberry Crumble,icons/items/dish-rhubarb-crumble.png,food,"Cooked from rhubarb, strawberry.",hp=26,cooking,,yes,no,12,6
+weapon-knife-bronze,Bronze Knife,icons/items/weapon-knife-bronze.png,weapon,"6 damage, reach 1.3 m. 18 of 18 uses left.",dmg=6; reach=1.3; dur=18,any,,no,no,10,5
+weapon-knife-iron,Iron Knife,icons/items/weapon-knife-iron.png,weapon,"9 damage, reach 1.3 m. 32 of 32 uses left.",dmg=9; reach=1.3; dur=32,any,,no,no,22,11
+weapon-knife-starmetal,Starmetal Knife,icons/items/weapon-knife-starmetal.png,weapon,"13 damage, reach 1.3 m. 55 of 55 uses left.",dmg=13; reach=1.3; dur=55,any,,no,no,45,22
+weapon-sword-bronze,Bronze Sword,icons/items/weapon-sword-bronze.png,weapon,"11 damage, reach 1.9 m. 18 of 18 uses left.",dmg=11; reach=1.9; dur=18,any,,no,no,22,11
+weapon-sword-iron,Iron Sword,icons/items/weapon-sword-iron.png,weapon,"17 damage, reach 1.9 m. 32 of 32 uses left.",dmg=17; reach=1.9; dur=32,any,,no,no,48,24
+weapon-sword-starmetal,Starmetal Sword,icons/items/weapon-sword-starmetal.png,weapon,"24 damage, reach 1.9 m. 55 of 55 uses left.",dmg=24; reach=1.9; dur=55,any,,no,no,99,49
+weapon-staff-bronze,Bronze Staff,icons/items/weapon-staff-bronze.png,weapon,"8 damage, reach 2.4 m. 18 of 18 uses left.",dmg=8; reach=2.4; dur=18,any,,no,no,14,7
+weapon-staff-iron,Iron Staff,icons/items/weapon-staff-iron.png,weapon,"12 damage, reach 2.4 m. 32 of 32 uses left.",dmg=12; reach=2.4; dur=32,any,,no,no,31,15
+weapon-staff-starmetal,Starmetal Staff,icons/items/weapon-staff-starmetal.png,weapon,"18 damage, reach 2.4 m. 55 of 55 uses left.",dmg=18; reach=2.4; dur=55,any,,no,no,63,31
