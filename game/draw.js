@@ -108,7 +108,7 @@ function frame(){const T=now(),t=(T-sceneT0)/1000,tick=Math.min(.1,(T-lastTick)/
 if(!moving(T)&&T-lastT<IDLE_MS[scene]*(S.saver?3:1)){sysTick(tick);if(!fade)roomWatch();requestAnimationFrame(frame);return}
 ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
 if(scene==="title")drawTitle(t);else if(scene==="intro")drawIntro(t);else if(scene==="doors")drawDoors(t);else if(scene==="lock")drawLock(t);else if(scene==="hall")drawHall(t);else if(scene==="map")drawMap(t);
-if(scene==="doors"||scene==="hall"){drawVP();drawSwing();drawHold(now()/1000)}if(scene==="hall"){drawSwingFP();laurelTick()}panelSync();drawLockTimer();cookDraw();sysTick(tick);
+if(scene==="doors"||scene==="hall"){drawVP();drawSwing();drawHold(now()/1000)}if(scene==="hall"){drawSwingFP();laurelTick()}panelSync();hanoiSync();drawLockTimer();cookDraw();sysTick(tick);
 if(fade){const u=(T-fade.t0)/fade.ms;if(u>=.5&&!fade.sw){fade.sw=true;go(fade.s);fade.cb&&fade.cb()}const a=u<.5?u*2:Math.max(0,2-u*2);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H);if(u>=1)fade=null}
 if(!fade)roomWatch();lastT=T;requestAnimationFrame(frame)}
 
