@@ -344,9 +344,9 @@ function bagClose(){if(MENU==="inv"||MENU==="clothes"){MENU=null;syncTabs()}cons
 const SLOTS=[["sword","Sword"],["hat","Hat"],["shield","Shield"],["necklace","Necklace"],["cape","Cape"],["shirt","Shirt"],["gloves","Gloves"],["rings","Rings"],["pants","Trousers"],["boots","Boots"]];
 const slotOf=it=>!it?null:it.kind==="weapon"?"sword":it.kind==="shield"?"shield":it.kind==="crown"?"hat":it.kind==="necklace"?"necklace":it.id==="ring"?"rings":["boots","cape","gloves","shirt","pants"].includes(it.kind)?it.kind:null;
 const wornId=k=>k==="sword"?(S.wield?weaponId(S.wield):null):S.worn[k];
-function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==="sword")return wieldItem(i);S.inv.splice(i,1);if(S.worn[sl])S.inv.push(S.worn[sl]);S.worn[sl]=id;save();sfxChime(false);BAGSEL=-1;bagIcon();renderBag();
+function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==="sword")return wieldItem(i);S.inv.splice(i,1);if(S.worn[sl])S.inv.push(S.worn[sl]);S.worn[sl]=id;wornMaxSync();save();sfxChime(false);BAGSEL=-1;bagIcon();renderBag();
  const sp=itemById(id).speed;if(sp)toast(`Walking speed ×${sp}`)}
-function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(S.inv.length>=bagSize()){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];save();BAGSEL=-1;bagIcon();renderBag()}
+function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(S.inv.length>=bagSize()){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];wornMaxSync();save();BAGSEL=-1;bagIcon();renderBag()}
 let BDRAG=null;
 /* on a touch screen (1 Dec 2026) a quick swipe over the bag scrolls it, and holding an item for a moment picks it up
    (it lifts, and the bag stops scrolling while it is carried); with a mouse, dragging picks it up at once */
@@ -402,7 +402,7 @@ function useItem(i){const id=S.inv[i],it=itemById(id);
  if(it.kind==="scroll"){if(scene!=="lock"){toast("Open one of its locks, then use it there.");return}if(!scrollFits(id,lockId)){toast("This scroll doesn't fit this lock.");return}
   S.inv.splice(i,1);save();bagClose();bagIcon();document.getElementById("help").click();toast(`${it.name}: the next step glows.`);return}
  if(it.ghost){S.inv.splice(i,1);S.ghost=EN.clock.now(S)+it.ghost;save();bagClose();bagIcon();sfxChime(true);toast("You drink the Ghost Draught. For an hour, no trap can touch you.");return}
- if(it.heal){const mx=EN.health.MAX,before=EN.health.hp(S);if(before>=mx){toast("You're already at full health. Keep it for later.");return}S.inv.splice(i,1);EN.health.heal(S,it.heal);const got=Math.round(EN.health.hp(S)-before);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(true);toast(`You drink the ${it.name.toLowerCase()}. +${got} health.`);return}
+ if(it.heal){const mx=EN.health.MAX,before=EN.health.hp(S);if(before>=mx){toast("You're already at full health. Keep it for later.");return}S.inv.splice(i,1);EN.health.heal(S,it.heal>=100?EN.health.MAX:it.heal);const got=Math.round(EN.health.hp(S)-before);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(true);toast(`You drink the ${it.name.toLowerCase()}. +${got} health.`);return}
  if(it.kind==="potion"){if(scene!=="hall"&&scene!=="doors"){toast("Take it to a door with vines, or a plant.");return}HOLD={id};bagClose();toast("Tap vines or a plant to pour it. Tap anywhere else to put it away.");return}
  if(it.kind==="soil"){if(scene!=="hall"){toast("Take it to a greenhouse with potatoes.");return}HOLD={id};bagClose();toast("Tap a growing potato to earth it up. Tap anywhere else to put the sack away.");return}
  if(it.kind==="food"){if(it.ingredient){toast("An ingredient: cook it first, in a kitchen oven or a cauldron over a greenhouse campfire.");return}S.inv.splice(i,1);EN.health.heal(S,it.hp||EN.cook.RAW_HP);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(false);toast(`You eat the ${it.name.toLowerCase()}. +${it.hp||EN.cook.RAW_HP} health.`);return}
