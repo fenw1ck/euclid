@@ -54,7 +54,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
-- [ ] Lock items: Glass Hourglass (doubles a lock's time; used up), Signet Ring ("solve it for me" on one lock; used up), Crown of the Elements (faint finished figure on the plate).
 - [ ] Creatures come back each time a room is walked into again; Tortoiseshell Lyre (soothes one to friendly; 3 uses); Indigo Night Cape (all creatures friendly until struck).
 - [ ] Travel: Ebony Straightedge (jump up to 3 rooms, no path traps; used up), Iron Compass (any room; 3 uses), Brass Astrolabe (there and back; 3 uses).
 - [ ] Silver Chalice (shop prices 10% lower for good; used up), Laurel Wreath (vines wither as you walk up; used up after 5 doors), Constellation Cloak (a Constellation tab in the bag: the relationship map, solved props white, unsolved grey).
@@ -63,6 +62,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: lock items.** The bag stays shut inside a lock, so these are readied beforehand: Use the Glass Hourglass and the next lock you open gives double the time; Use a Signet Ring (only four in the house; now 150 coins) and the next lock you open works itself, as if Solve were pressed. Both are used up. While the Crown of the Elements is worn, every lock plate shows the finished figure faintly under your work (`setGhost` in figure.js, from thumbs.js). The Signet Ring is no longer worn in the rings hollow.
 - **2 Dec: trap items.** Use a Mosaic Tile in a room with spikes (the doorway strip, pressure plates or a spiked path) to lay a safe way over them for the day; it is used up. Use a Bronze Oil Lamp in a room with a poisoned path to burn the poison away; used up. Use (or set down) a Painted Amphora in a room with flames: it takes the flames; the first fire scorches it and it stays where it stands, still taking the flames, until a weapon or the ax breaks it. (Only one room in the house, 132, has a poison path at present, so the lamp is rarely needed.)
 - **2 Dec: clothes that help.** Wool Trousers resist fire 15%, the Linen Chiton poison 15%; resistances from everything worn add up (a 30% fire charm with the trousers turns aside about 40%). Maximum health rises while worn: Linen Drafting Gloves +10, Greaves of the Long Stair +25, Gilded Gauntlets +50 (the health bar shows "138 / 150"; taking them off brings it back down). The Supreme Health Potion fills you to the new maximum.
 - **2 Dec: 22 dishes.** Sixteen new recipes from the greenhouse ingredients join the six (30 cooked things with the 8 single cooked ingredients): Corn Chowder, Asparagus and Chive Tart, Baked Eggplant with Tomato and Basil, Stuffed Peppers, Minestrone, Warm Potato Salad with Dill, Winter Squash Soup, Colcannon, Smoky Eggplant Dip, Succotash, Pears Poached with Lavender, Sunflower Seed Bread, Rhubarb and Apple Pie, Roast Roots, Asparagus with Peas and Mint, Bean Chili (16–46 health). Each has a row in `items.csv` and is found in kitchens. An ingredient now matches exactly or by kind (a cherry tomato is a tomato; a peach is not a pea).
