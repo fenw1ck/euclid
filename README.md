@@ -54,10 +54,15 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
+- [ ] Observatory sky, part 2: the accurate dependency maps of Euclid Books II–XIII (from Joyce's edition) as unlabelled constellations beside Book I; the view pans across them.
+- [ ] Observatory sky, part 3: the view zooms out past Euclid into a Milky Way of unknown, unlabelled clusters (the rest of mathematics; none claims to be a real map).
+### Future games
+- [ ] Follow-up games in this style for other foundations (trigonometry, calculus, discrete mathematics, ...): each an accurate relationship map, built for intuitive understanding of the logic. Their maps could later replace the unknown clusters in the observatory sky.
 
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026: Room 48 observatory (game/observatory.js). Door 48 opens a painted round room: domed ceiling with its slit open to the stars, bookshelves all round, a great brass telescope, and the Crown of the Elements on a cushion. Tap the telescope: the Book I map lights up star by star in proof order with its links drawing in, then a constellation rises for each kind of creature you have killed (brighter the more you killed); the sky turns slowly until you tap. Kills are now counted (`S.slain`). Room 48 has no creature and no other finds.
 - [x] 2 Dec 2026: Bookshelves and the Mathematics tab (game/maths.js). An unread bookshelf has its middle shelf's books lying flat in a stack; tap it to read it and the books stand up. The bag's new Mathematics tab names Euler Traps, Triangular Peg Solitaire, Knight's Tour and Tower of Hanoi, and each shelf read reveals the next of 12 pieces: the basic idea of all four, then the reasons (odd junctions, halving, colours, three-colouring), then deeper results (Fleury, Hamiltonian paths and Schwenk, binary and Sierpiński, pagoda weights).
 - [x] 2 Dec 2026: Kitchens: Tower of Hanoi with dishes (game/hanoi.js). "Stacked dishes" in any kitchen; move the stack to the far post, blue china at the bottom; 3 dishes to room 14, 4 to 29, 5 after; freeing it gives 3 cooked foods that fit the room, once a day per kitchen.
 - **2 Dec: knight's tour panels; the peg game moves to the shop.** The trap panel is now a knight's tour, to match the doorway trap (there every doorway is walked once; here every square is visited once): move the knight two squares one way and one to the side, visiting each square once, and the room's traps switch off for good. Boards grow with depth: 3 × 4 to room 9, 4 × 5 to 19, 5 × 5 to 29, 5 × 6 to 39, 6 × 6 after; each start square is checked by a search to have a tour. The squares the knight can reach next are outlined; numbers show the order visited; Undo and Start again. The peg puzzle is now the statue shop's game: "Play for new stock", and solving it brings out ten new things.

@@ -150,14 +150,14 @@ function drawFX(P,f,CZ,t){const T=now();for(let i=FX.length-1;i>=0;i--){const e=
    soothes the creature in the room to calm; it has three songs, then it is used up. */
 const capeHidden=()=>!!(S.worn&&S.worn.cape==="cape-indigo");
 function respawnIn(n){if(S.mob&&S.mob[n])delete S.mob[n]}
-function mobOf(n){if(scholar())return null;if(S.mob[n]){const m=fitView(n,S.mob[n]),G=roomGeo(n);m.x=clamp(m.x,-(G.RW-.5),G.RW-.5);m.z=clamp(m.z,.8,Math.max(.8,G.RL-1));return m}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),sp=EN.combat.spawn(lvl(n),RT,7+n);if(!sp)return null;const R=rng(n*41+3);
+function mobOf(n){if(scholar()||n===48)return null;if(S.mob[n]){const m=fitView(n,S.mob[n]),G=roomGeo(n);m.x=clamp(m.x,-(G.RW-.5),G.RW-.5);m.z=clamp(m.z,.8,Math.max(.8,G.RL-1));return m}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),sp=EN.combat.spawn(lvl(n),RT,7+n);if(!sp)return null;const R=rng(n*41+3);
  S.mob[n]={kind:sp.kind,friendly:sp.friendly||capeHidden(),hp:sp.hp,x:(R()-.5)*G.RW,z:Math.min(G.RL-1.8,3.5+R()*Math.max(1,G.RL-6)),t:0,face:-1,vf:fkey(Fc)};return fitView(n,S.mob[n])}
 let SWING=null;
 function attack(target){const m=mobOf(hallId);const w=S.wield&&EN.combat.weapon(S.wield.id),broken=S.wield&&S.wield.left<=0,W0=w&&!broken?w:EN.combat.FIST;
  if(SWING&&now()-SWING.t0<W0.rate*1000)return;SWING={t0:now(),id:w&&!broken?S.wield.id:null};if(broken)toast("Your weapon is broken: fists only. Sell it or buy another at the statue.");
  if(!m||m.hp<=0){return}const d=Math.hypot(m.x-CAM.x,m.z-PZ());if(d>W0.reach+.35){if(target)toast("Too far: walk closer.");return}
  m.hp-=W0.dmg;m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
- if(m.hp<=0){const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round(C.hp*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);mobDrop(m)}
+ if(m.hp<=0){S.slain=S.slain||{};S.slain[m.kind]=(S.slain[m.kind]||0)+1;const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round(C.hp*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);mobDrop(m)}
  save();hudUpdate()}
 /* what a creature drops (2 Dec 2026): mostly healing (a potion or food of the room's strength) or a weapon of the room's
    metal; now and then anything a room could hold */
