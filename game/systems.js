@@ -141,8 +141,14 @@ function attack(target){const m=mobOf(hallId);const w=S.wield&&EN.combat.weapon(
  if(SWING&&now()-SWING.t0<W0.rate*1000)return;SWING={t0:now(),id:w&&!broken?S.wield.id:null};if(broken)toast("Your weapon is broken: fists only. Sell it or buy another at the statue.");
  if(!m||m.hp<=0){return}const d=Math.hypot(m.x-CAM.x,m.z-PZ());if(d>W0.reach+.35){if(target)toast("Too far: walk closer.");return}
  m.hp-=W0.dmg;m.friendly=false;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
- if(m.hp<=0){const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round(C.hp*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`)}
+ if(m.hp<=0){const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round(C.hp*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);mobDrop(m)}
  save();hudUpdate()}
+/* what a creature drops (2 Dec 2026): mostly healing (a potion or food of the room's strength) or a weapon of the room's
+   metal; now and then anything a room could hold */
+function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)],ok=id=>{const it=itemById(id);return it&&tierOK(it,n)};
+ let id=null;if(R<.45)id=pick(["health-minor","health-greater","health-supreme","potato-baked","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(ok))||"health-minor";
+ else if(R<.8)id=pick(EN.combat.allWeapons().filter(ok))||null;else if(R<.9)id=pickItem(Math.random,roomType(hallId),n);
+ if(id&&addInv(id))setTimeout(()=>toast(`It dropped: ${itemById(id).name}.`),1200)}
 function mobTick(dt){const m=mobOf(hallId);if(!m||m.hp<=0)return;const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
  if(m.friendly)return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d;m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
  if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}hurt(C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}

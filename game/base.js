@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261203c";
+const BUILD="20261203d";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -161,14 +161,16 @@ function applyItemsCSV(t){const R=csvRows(t);if(R.length<2)return;const H=R[0].m
  for(const r of R.slice(1)){const g=k=>{const j=col(k);return j<0?"":(r[j]||"").trim()};const id=g("id");if(!id)continue;
   const o={id,name:g("name"),kind:g("kind"),desc:g("description"),price:num(g("buy price"))||0};const sp=num(g("sale price"));if(sp!=null)o.sell=sp;
   for(const kv of g("attributes").split(";")){const m=kv.split("=");if(m.length===2&&m[0].trim())o[m[0].trim()]=num(m[1].trim())}
-  if(g("ingredient")==="yes")o.ingredient=1;const lv=g("levels").toLowerCase(),tr=/^(low|mid|high)\b/.exec(lv);
+  if(g("ingredient")==="yes")o.ingredient=1;const lv=g("levels").toLowerCase(),tr=/^(low|mid|high)\b/.exec(lv);const on=/^only\s+([\d,\s]+)/.exec(lv),rg=/(\d+)\s*[-–]\s*(\d+)/.exec(lv);if(on)o.only=on[1].split(",").map(x=>+x).filter(Boolean);else if(rg&&!tr)o.lv=[+rg[1],+rg[2]];
   const rm=g("rooms");if(typeof ITEMROOMS!=="undefined"){if(rm){ITEMROOMS[id]={};for(const kv of rm.split(";")){const m=kv.split("=");if(m.length===2)ITEMROOMS[id][m[0].trim()]=+m[1]}}else delete ITEMROOMS[id]}
   if(KEEP.has(o.kind)){if(tr)o.tier=tr[1];const k=ITEMS.findIndex(x=>x.id===id);if(k>=0)ITEMS[k]=o;else ITEMS.push(o)}
   else{delete o.id;if(!o.name)delete o.name;if(!o.desc)delete o.desc;if(o.kind==="weapon"){delete o.price;delete o.sell;delete o.dmg;delete o.reach;delete o.dur}ITEMCSV[id]=o}}}
 const sellOf=it=>it&&it.sell!=null?it.sell:Math.floor(((it&&it.price)||0)/2);
 if(location.protocol!=="file:")fetch("items.csv?v="+BUILD).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const go=()=>{try{applyItemsCSV(t)}catch(e){console.warn("items.csv",e)}};document.readyState==="complete"?go():addEventListener("load",go)}).catch(()=>{});
 
-const tierOK=(it,n)=>{if(!it||!it.tier)return true;const[a,b]=TIERS[it.tier];return n>=a&&n<=b};
+/* where an item can turn up (2 Dec 2026): items.csv "levels" gives a band (low/mid/high), a range of rooms ("5-48"),
+   or fixed rooms ("only 9, 26, 40": one each, never at random) */
+const tierOK=(it,n)=>{if(!it)return true;if(it.only)return false;if(it.lv)return n>=it.lv[0]&&n<=it.lv[1];if(!it.tier)return true;const[a,b]=TIERS[it.tier];return n>=a&&n<=b};
 /* coins in a chest: 1–20, weighted by the proposition number n (1–48). n=1 gives mostly 1–2; n=47 mostly 18–20. */
 function coinRoll(n,r=Math.random){const m=1+19*(clamp(n,1,48)-1)/47,sd=1.6,w=[];let tot=0;for(let k=1;k<=20;k++){const x=Math.exp(-((k-m)**2)/(2*sd*sd));w.push(x);tot+=x}let u=r()*tot;for(let k=1;k<=20;k++){u-=w[k-1];if(u<=0)return k}return 20}
 

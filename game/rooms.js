@@ -281,7 +281,12 @@ function foodItem(id){id=String(id||"");const sk=id.match(/^potato-(red|purple|b
  if(id==="firewood")return{id,kind:"fuel",name:"Firewood",price:EN.fuel.FIREWOOD_PRICE,desc:"A split log. A cauldron dish takes 2."};
  return null}
 function itemW(it,RT,n){if(it.find||it.id==="bust"||!tierOK(it,n))return 0; /* the speed boots are one-time finds (BOOTFIND), never random */const w=(ITEMROOMS[it.id]||{})[RT];if(it.id==="crown-elements"&&RT!=="greenhouse")return .3;return w!=null?w:((KINDROOMS[it.kind]||{})[RT]??1)}
-function pickItem(R,RT,n){const pool=ITEMS.map(it=>[it,itemW(it,RT,n)]).filter(x=>x[1]>0),tot=pool.reduce((a,x)=>a+x[1],0);let u=R()*tot;for(const[it,w]of pool){u-=w;if(u<=0)return it.id}return pool[0][0].id}
+/* the pool (2 Dec 2026): every item, plus the rows of items.csv with room weights that are not in ITEMS (cooked food,
+   weapons): cooked food is found in kitchens. Raw produce only grows on greenhouse plants. */
+function itemPool(){const ids=new Set(ITEMS.map(i=>i.id)),out=[...ITEMS];for(const id in ITEMCSV)if(!ids.has(id)&&ITEMROOMS[id]&&!/^(produce|potato-(red|purple|brown))/.test(id)){const it=itemById(id);if(it)out.push(it)}return out}
+function pickItem(R,RT,n){const pool=itemPool().map(it=>[it,itemW(it,RT,n)]).filter(x=>x[1]>0),tot=pool.reduce((a,x)=>a+x[1],0);let u=R()*tot;for(const[it,w]of pool){u-=w;if(u<=0)return it.id}return pool[0][0].id}
+/* items with fixed rooms ("only 48"): one in each of those rooms */
+const fixedIn=n=>itemPool().filter(it=>it.only&&it.only.includes(n)).map(it=>it.id);
 const RITEMS={};
 /* a kitchen is stocked with 3–5 Ingredients on its table or island (once per room, seeded): usually everything one
    recipe needs, topped up with other things that must be cooked, so there is always a dish to make at the oven. */
@@ -298,6 +303,7 @@ function roomItems(n){if(scholar())return[];if(RITEMS[n]){for(const it of RITEMS
  for(let i=0;i<k;i++){if(i===ci){chest={uid:`${n}:${i}`,id:"chest",holds:[pickItem(R,RT,lvl(n))]};continue}picks.push([i,pickItem(R,RT,lvl(n))])}
  /* statue fragments (2 Dec 2026): one heap in every room, 4, 3, 3 in rooms 1–3 (ten by room 3), then 3 or 4 (about 160, ten for each of the sixteen statues) */
  {const nf=n<=3?[4,3,3][n-1]:3+(n%3===0?1:0);picks.push([k,"bust-"+nf])}
+ fixedIn(n).forEach((id,j)=>picks.push([k+1+j,id]));
  for(const[i,id]of picks){const sp=spots.shift();if(sp){L.push({uid:`${n}:${i}`,id,x:sp.cx+(R()-.5)*.08,z:sp.cz-.03,lift:sp.top,on:sp.kind});continue}
   if(!chest)chest={uid:`${n}:${i}`,id:"chest",holds:[]};chest.holds.push(id)}
  if(chest){const at=FX.wallSpot(n,.7,R);chest.x=at[0];chest.z=at[1];L.push(chest)}

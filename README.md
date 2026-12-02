@@ -54,10 +54,19 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
+- [ ] Cooking: at least 20 cooked dishes from the ingredients.
+- [ ] Clothes: Wool Trousers mild fire resistance, Linen Chiton mild poison resistance; maximum health +10 Linen Drafting Gloves, +25 Greaves of the Long Stair, +50 Gilded Gauntlets.
+- [ ] Trap items: Mosaic Tile (step over spikes; used up), Bronze Oil Lamp (burns away a room's poison; used up), Painted Amphora (blocks flames; once burnt it stays as furniture until broken by a weapon or the ax).
+- [ ] Lock items: Glass Hourglass (doubles a lock's time; used up), Signet Ring ("solve it for me" on one lock; used up), Crown of the Elements (faint finished figure on the plate).
+- [ ] Creatures come back each time a room is walked into again; Tortoiseshell Lyre (soothes one to friendly; 3 uses); Indigo Night Cape (all creatures friendly until struck).
+- [ ] Travel: Ebony Straightedge (jump up to 3 rooms, no path traps; used up), Iron Compass (any room; 3 uses), Brass Astrolabe (there and back; 3 uses).
+- [ ] Silver Chalice (shop prices 10% lower for good; used up), Laurel Wreath (vines wither as you walk up; used up after 5 doors), Constellation Cloak (a Constellation tab in the bag: the relationship map, solved props white, unsolved grey).
+- [ ] Waiting on uses: Lapis Pendant, Golden Ratio Torc, Bronze Gnomon Blade, Starmetal Sword, Zinnia, French Marigold.
 
 ## Completed
 
 ### December 2026
+- **2 Dec: where every item turns up.** Every row of `items.csv` now has a level range ("5-48", a low/mid/high band, or fixed rooms: "only 48") and room weights. Cooked food is found in kitchens; clothes and jewellery mostly in bedrooms; study tools (compass, straightedge, astrolabe, hourglass, scrolls) in libraries; raw produce only on greenhouse plants. Fixed rooms: Crown of the Elements in room 48, Constellation Cloak in 45, the three Silver Chalices in 9, 26 and 40, the four Signet Rings in 11, 23, 35 and 46. The Indigo Night Cape turns up from room 30. A creature that falls now drops something most of the time: healing (a potion or food of the room's strength) or a weapon of the room's metal, now and then anything else.
 - **2 Dec: the old garden walk is gone.** The top-down walled garden (`enterGreen`, `enterGarden`, the "green" scene, `garden.js`), unreachable since glass doors lead straight into rooms, is deleted; greenhouse rooms are unchanged. The "draw the lock figure into the game canvas" task is dropped: the plates are fast enough on phones.
 - **2 Dec: Clothes tab.** The wardrobe hollows have their own tab, Clothes, next to Inventory. Tapping something wearable in Inventory and choosing Wear asks first ("Wear the Indigo Night Cape? It moves out of your bag into the cape hollow in Clothes"); yes moves it out of the bag into its hollow (anything already there comes back to the bag). In Clothes, tap a hollow to see what is in it and take it off.
 - **2 Dec: the shop.** While it is open a dark cover lies over the whole screen: Back, Turn round and the doors cannot be reached, a tap on the cover (or Back, or a walking key) only closes the shop, so it can no longer send you to another room. It now offers ten things fitted to the room: the health potion of its band, the next backpack and boots, necklaces of its band, weapons of its metal (bronze to room 24, iron to 38, starmetal after), two foods whose health grows with the room (a baked potato early, ratatouille late), scrolls for the locks around it, and weed killer, Ghost Draught, shield, soil or firewood; the rest picked once per room. Anything you sold can still be bought back.
