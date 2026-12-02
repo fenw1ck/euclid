@@ -205,8 +205,8 @@ progress,drag E to F,4,1.42,
 progress,drag the angle at E over to C: it lands turned round,12,1.42,
 progress,drag C to G,4,1.42,
 progress,drag F to G,4,1.42,
-progress,turn the line from K until its angles match the coloured ones at C: then it is parallel to BC,20,1.43,20 words (most 14)
-progress,turn the line from K until its angles match the coloured ones at A: then it is parallel to AB,20,1.43,20 words (most 14)
+progress,turn the line from K until its angles match those at C,12,1.43,
+progress,turn the line from K until its angles match those at A,12,1.43,
 progress,drag E to G,4,1.43,
 progress,drag H to F,4,1.43,
 progress,"drop a line down from C, through T1T2 and past it",11,1.44,
