@@ -49,7 +49,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 
 ### Proof engine
-- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batch 1 (1.1–1.12) done (NOTES.md); next 1.13–1.24, 1.25–1.36, 1.37–1.48.
+- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batches 1 and 2 (1.1–1.24) done (NOTES.md); next 1.25–1.36, 1.37–1.48. 1.15's B (made after E) waits for a decision.
 
 ### Game
 - [ ] Test every lock on a real iPhone and a real Android phone after the December performance work.
@@ -59,6 +59,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: 1.13–1.24 checked against Fitzpatrick.** Constructions, figures and the relationship map agree with Euclid. Alphabet rule: the apex of 1.22 and 1.23 is now J (it comes after H; was K). 1.15's B, which you make after E, is listed for a decision.
 - **1 Dec: 1.13 rebuilt with three half-circles.** Two domes and a bowl are carved below the figure. You drag the two right angles CBE and EBD into the bowl, CBA, ABE and EBD into the right dome, and DBA and ABC into the left dome; then you drag the right dome onto the bowl (it closes the circle: CBA + ABE + EBD = two right angles) and the left one on top of it: "Angles of a line on a straight line will always add up to two perpendicular angles." (91% → 92%.)
 - **1 Dec: 1.9 compared by hand; lines already drawn aren't drawn again.** 1.9 (50% → 71%): AD and AE, then DF and EF, take one colour as they are made, and you flip triangle ADF over AF onto AEF to show the angles are equal (was three watched frames). 1.10: the cut CF is already drawn, so the glow and arrow are on F and you pull it on from there (`drop` `{from}`). A line whose ends already lie on a drawn or pulled-on line now counts as drawn: 1.12's CH (along G's line) and 1.2's AF (along DA pulled on) need no redrawing.
 - **1 Dec: letters follow the alphabet; 1.12 rebuilt.** Points are lettered in the order they are made, skipping I and L (NOTES.md). 1.2: E and F swapped, so E (on DB produced) comes first and AF = BC. 1.12: the circle meets AB at E and F; 1.10's compressed version builds triangle EFG below and its line from G cuts EF at H (no more replay of 1.9's second triangle); you join CE, CF, CH, flip triangle CEH over CH onto CFH, and drag the angles at H into the perpendicular hollow (70% → 83%).
