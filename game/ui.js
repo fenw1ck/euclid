@@ -45,7 +45,7 @@ const winLine=id=>{const p=PROOF(id);return(p&&(p.winTxt||p.win))||""};
 function setMode(m){if(S.mode===m)return;S.mode=m;if(m==="crawler")startKit();for(const k in LEDGES)delete LEDGES[k];HBG=null;MINIC=null;MAPC=null;LT=null;save();hudUpdate();bagIcon();axIcon();toast(m==="scholar"?"Scholar mode: only the locks and the rooms between them.":"Dungeon Crawler: vines, traps, creatures and all.")}
 /* Dungeon Crawler starts with the Bronze Ax, the Iron Cauldron and the Bronze Sword in the inventory (given once) */
 function startKit(){if(S.kit)return;S.kit=1;if(!S.ax)S.ax=1;S.sword=1;for(const id of[SWORD0])if(!S.inv.includes(id)&&!(S.wield&&S.wield.id===id))S.inv.push(id);save()}
-let MUSICPARENT=null;
+let MUSICPARENT=document.getElementById("gmus");document.getElementById("gmus").appendChild(document.getElementById("music"));
 function musicHome(){const m=document.getElementById("music");if(MUSICPARENT&&m.parentNode!==MUSICPARENT){MUSICPARENT.appendChild(m)}}
 function renderSettings(){const box=document.getElementById("settings");box.style.display="block";const sens=S.lookSens||1;
  /* on a touch screen the Phone section comes first and the keyboard and mouse sections are left out */
@@ -145,9 +145,16 @@ document.getElementById("relock").addEventListener("click",()=>{if(scene==="hall
 document.getElementById("help").addEventListener("click",()=>{if(scene==="lock"&&EMB){if(EMB.fig)EMB.fig.step();return}if(scene==="lock")HELP={t0:now(),path:helpPath()}});
 document.getElementById("bagb").addEventListener("click",()=>{audioInit();if(MENU==="inv")menuClose();else if(SHOP)bagClose();else menuOpen("inv")});
 document.getElementById("toolb").addEventListener("click",()=>{audioInit();if(PLQ)hidePlaque();else axCard()});
-document.getElementById("mapb").addEventListener("click",()=>{audioInit();if(MENU)menuClose();else menuOpen("map")});
+document.getElementById("mapb").addEventListener("click",()=>{audioInit();gearShow(false);if(MENU)menuClose();else menuOpen("map")});
 /* Speed and Simple in the top row of buttons (1 Dec 2026), so a phone reaches them without the menu. The row may wrap
    to a second line on a phone; the lock timer and the speed meter sit just under it (--hudb). */
+/* the ⚙ button opens a small panel with Site, Menu, Speed, Simple and Music; ♪ Music opens the music controls inside it.
+   A tap anywhere else closes it, and so do Menu and Site. */
+const GEAR=document.getElementById("gear"),GEARB=document.getElementById("gearb");
+function gearShow(on){GEAR.style.display=on?"flex":"none";GEARB.classList.toggle("on",on);GEARB.setAttribute("aria-expanded",on?"true":"false")}
+GEARB.addEventListener("click",()=>{audioInit();gearShow(GEAR.style.display==="none")});
+document.getElementById("musb").addEventListener("click",()=>{const m=document.getElementById("music");musicHome();const on=m.style.display==="none";m.style.display=on?"flex":"none";document.getElementById("musb").classList.toggle("on",on);document.getElementById("musb").setAttribute("aria-expanded",on?"true":"false")});
+addEventListener("pointerdown",e=>{if(GEAR.style.display!=="none"&&!GEAR.contains(e.target)&&!GEARB.contains(e.target))gearShow(false)},true);
 function syncToggles(){document.getElementById("speedb").classList.toggle("on",PERF.on);const l=document.getElementById("liteb");l.classList.toggle("on",!!S.lite);l.setAttribute("aria-pressed",S.lite?"true":"false")}
 document.getElementById("speedb").addEventListener("click",()=>{S.perf=!PERF.on;save();perfShow(S.perf);syncToggles();if(MENU==="settings")renderSettings()});
 document.getElementById("liteb").addEventListener("click",()=>{setLite(!S.lite);syncToggles();toast(S.lite?"Simple mode: no glow.":"Glow is back on.");if(MENU==="settings")renderSettings()});
