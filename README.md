@@ -50,7 +50,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] On the iPhone: install the game (Settings → Site says how), open it from the Home Screen, try it with the phone on its side, and once with Airplane Mode on.
 
 ### Proof engine
-- [ ] Sweep all 48 proofs: turn the remaining watched frames that move comparison pieces into drags the learner does. Next: 1.44 (76%). Done: 1.11, 1.16, 1.31, 1.46, 1.48.
 - [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map.
 - [ ] Make `tools/make-thumbs.py` repeatable: a proof's delayed redraws can land before or after the snapshot (seen on 1.28 and 1.29).
 
@@ -63,6 +62,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: 1.44, 76% → 91%; the sweep of watched comparison frames is done** (1.11, 1.16, 1.31, 1.44, 1.46, 1.48). In 1.44 you drag angle ABM onto GBE (vertical angles, a half turn), which shows ABM = D, instead of watching it; the frames that only repeated the construction are gone, and one closing frame shades the equal areas (the complements LB and BF, Prop 43, and triangle C). `core` keeps the construction alone for 1.45.
 - **1 Dec: 1.16, 65% → 92%.** The five watched frames that only recapped what you had just done are gone: AE = EC, BE = EF, the vertical angles at E, and angle BAE = angle ECF now each take one colour the moment the move that shows them is done (`mark`), and the step notes say why. One closing frame remains, for the new part (BCG is bigger than ABC in the same way).
 - **1 Dec: 1.46 by hand, 58% → 85%.** The four equal sides take one colour as DE and BE fall into place (was a frame). You drag angles BAD and ADE into a half-circle hollow (they fill it: two right angles, so ADE is right), then drag BAD onto the opposite angle DEB and ADE onto EBA (opposite angles are equal: all four are right). One closing frame shades the square. `core` keeps the construction alone for 1.47's three squares. A line that turns out already drawn now gets its `mark` too.
 - **1 Dec: 1.48 by hand, 50% → 78%.** Joining D to C now colours AD and AB as equal (no frame needed), and you flip triangle BAC over AC onto DAC yourself: it fits, BC landing on DC and the angle at A on the right angle (was two watched frames). Two closing frames show why it fits (the squares, Prop 47, so DC = BC). A move's `mark` now joins an existing colour group that shares a line, so equal lines keep one colour.
