@@ -143,6 +143,22 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 | 1.23 | ✓ D and E on the arms, DE, then a triangle on AB with sides CD, CE, DE. Euclid's triangle is AFG; the game makes its sides by copying (G, H), so its apex comes later | ✓ 1.8, 1.22 | Apex was K; after H comes **J** (also in 1.23's short versions and every `use 23`, now `{J:…}`) | fixed |
 | 1.24 | Rebuilt 1 Dec by request (not Euclid's construction): two sides joined at B, C swung in leaves the copy FED at a smaller angle, its angle fits inside ABC, laid back its base AG falls short of AC | ✓ 1.3, 1.4, 1.5, 1.19, 1.23 (Euclid's) | ✓ | rebuilt |
 
+## Check against Fitzpatrick (Book I), batch 3: 1.25–1.36 (2 Dec 2026)
+| Prop | Construction and figure | `uses` vs Euclid's citations | Letters (alphabet rule) | Done |
+|---|---|---|---|---|
+| 1.25 | Rebuilt by request: one figure, AB shared, AC = AD, D swung from C (Euclid: two triangles ABC, DEF) | ✓ 1.4, 1.24 | ✓ | — |
+| 1.26 | ✓ first case: BG = DE, GC (Prop 3, 4). Euclid's second case (BH = EF, AH, Prop 16) is not shown, though `uses` lists 16 | ✓ 1.3, 1.4, 1.16 | ✓ G | decide: add the second case? |
+| 1.27 | ✓ EF across AB, CD; produced, they meet at G; triangle GEF (Prop 16) | ✓ 1.16 | ✓ | — |
+| 1.28 | ✓ EF cuts AB at G and CD at H; both cases (EGB = GHD; BGH + GHD = two right angles) | ✓ 1.13, 1.15, 1.27 | ✓ | — |
+| 1.29 | ✓ EF across parallels at G, H; the pretend meeting point (Euclid names none) | ✓ 1.13, 1.15 (and Postulate 5) | Meeting point was K; after H comes **J** | fixed |
+| 1.30 | ✓ GK across AB, EF, CD at G, H, K | ✓ 1.27, 1.29 | Euclid's G, H, K. The game makes G, then K, then H, so by the rule they would be G, H, J | decide |
+| 1.31 | ✓ D on BC, AD, angle DAE = ADC (Prop 23), EA produced to F | ✓ 1.23, 1.27 | ✓ | — |
+| 1.32 | ✓ BC produced to D, CE parallel to AB | ✓ 1.13, 1.29, 1.31 | ✓ | — |
+| 1.33 | ✓ AB, CD equal and parallel, AC, BD, BC joined; now you turn CAB onto CBD | ✓ 1.4, 1.27, 1.29 | ✓ | — |
+| 1.34 | ✓ ACDB, diagonal BC | ✓ 1.4, 1.26, 1.29 | ✓ | — |
+| 1.35 | ✓ ABCD, EBCF on BC between AF, BC; G = BE ∩ DC. Euclid takes DGE away and then adds GBC; the game (by request) adds GBC first | ✓ 1.4, 1.29, 1.34 | ✓ | — |
+| 1.36 | ✓ ABCD, EFGH on equal bases BC, FG between AH, BG; BE, CH joined | ✓ 1.33, 1.34, 1.35 | ✓ | — |
+
 ## Design rules
 
 ### Art style (house style, rule set 25 Nov 2026)
