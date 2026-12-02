@@ -50,7 +50,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] Automatic quality, second step: when frames are still slow in Simple mode, drop the canvas resolution (2× → 1.5× → 1×).
 - [ ] Front-door locks (1 and 4) on their own small canvas over the plate, so a move repaints only the plate, never the whole screen.
 - [ ] Draw a drag's moving parts (the line under the finger, the ghost triangle) on their own layer, so a drag no longer rebuilds the whole figure each frame.
-- [ ] On a phone, the top row of buttons can take two or three lines in a room (Dungeon Crawler leaves room for the health bar): shorter labels, or the less used ones (Site, Speed) in one ⋯ button.
 - [ ] Vines, if they still stutter on a phone: grow every door's vine ahead of time (the rooms next door, by the memory rules), or ship the 48 vine pictures as image files.
 - [ ] Bigger, friendlier touch targets on phones: a finger needs about 44 points (Apple's guideline); grab radius scaled to the screen, and a gentle snap when a drag ends near its target.
 - [ ] A bigger plate on phones: in portrait the proof plate uses most of the screen width, with larger lettering; pinch to zoom on the figure.
@@ -79,6 +78,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### December 2026
 - **1 Dec: vines without the lag.** Growing a vine picture takes one to several seconds on a phone, whatever its size, and it used to be grown again at every strike and at every size as you walked up (and for every cut or solved door). Now each door's vine is grown once, uncut, on a background thread (a green wash shows until it is ready); each strike rubs out just the leaves it takes off; after the last strike the vine is gone, and cut or solved doors show none. A strike sends at most 14 leaves flying (was about 99), drawn from pre-made leaf pictures. Ten strikes on a phone-speed test: worst frame 3.4 s → 0.4 s, pieces in the air 236 → 36.
 - **1 Dec: the Intro button is gone** (the opening still plays when a new game starts).
+- **1 Dec: ⚙ settings button.** Site, ☰ Menu, ⏱ Speed, ◇ Simple and ♪ Music now sit in a small panel under ⚙; the music bar opens from ♪ instead of always taking a row. The top row is ⚙, Back, Turn round, Lock and ?, one line on a 390-pixel phone in rooms and locks. Tapping outside the panel closes it; Settings → Music still borrows the music bar and gives it back.
 - **1 Dec: ⏱ Speed and ◇ Simple in the top row of buttons**, lit when on, so a phone reaches them without the menu.
 - **1 Dec: menus scroll with a finger.** Settings, Inventory and Solved Puzzles could not be scrolled on a phone: every picture on the page (the Solved Puzzles tiles too) and the wardrobe hollows refused touch gestures. Now a swipe scrolls; in the bag, holding an item for a moment picks it up (it lifts), and a quick swipe over it scrolls.
 - **1 Dec: hold to walk on a phone.** Hold a finger still for a moment and you walk forward; where it rests steers (right of the middle turns right, left turns left, the middle goes straight), and sliding it steers. A tap still walks to the spot or opens; a swipe still looks.
