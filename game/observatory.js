@@ -24,12 +24,12 @@ function obsOpen(){let o=document.getElementById("obsov");if(!o){o=document.crea
  const msg=t=>{const m=document.getElementById("obsm");m.textContent=t};msg("Tap the telescope.");
  document.getElementById("obsx").onclick=()=>{if(OBS&&OBS.mode==="sky"){obsBack();return}o.style.display="none";OBS=null;OBSLEFT=true;document.getElementById("back").click()};
  cv.onpointerdown=e=>{if(!OBS)return;const x=e.clientX,y=e.clientY;
-  if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<OBS.end)OBS.t0=now()-OBS.end*1000;else obsBack();return}
+  if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<(OBS.end||1e9))OBS.t0=now()-(OBS.end||0)*1000-50;else obsBack();return}
   for(const h of OBS.hits)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){if(h.kind==="scope")obsSky();else if(h.kind==="crown"){if(addInv("crown-elements")){S.crown48=1;save();bagIcon();sfxChime(true);toast("You take the Crown of the Elements.")}else toast("Your bag is full. Make room for the crown.")}return}};
  obsLoop()}
 function obsBack(){OBS.mode="room";OBS.t0=now();document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Leave"}
 function obsSky(){const M=starMap(),kinds=Object.keys(CREATURE_STARS).filter(k=>(S.slain||{})[k]>0),n=M.L.length;
- OBS.mode="sky";OBS.t0=now();OBS.map=M;OBS.kinds=kinds;OBS.lightAt=1.5;OBS.step=.22;OBS.rise=OBS.lightAt+n*OBS.step+1;OBS.end=OBS.rise+kinds.length*1.6+1.5;
+ OBS.mode="sky";OBS.t0=now();OBS.map=M;OBS.kinds=kinds;OBS.lightAt=1.5;OBS.step=.22;OBS.rise=OBS.lightAt+n*OBS.step+1;OBS.out=OBS.rise+kinds.length*1.6+1.5;OBS.books=null;
  const R=rng(4801);OBS.field=Array.from({length:420},()=>[R(),R(),R()*R(),R()*6.28]);
  document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Step back";sfxChime(true)}
 function obsLoop(){if(!OBS)return;const{cv,g}=OBS,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
@@ -61,21 +61,55 @@ function obsRoom(g,W,H,T){const cx=W/2,fy=H*.78,Rx=W*.62,Ry=H*.16,wallH=H*.36,to
  if(!S.crown48){const kx=cx+W*.3,ky=fy+H*.13,ks=s*.12;g.fillStyle="#4a3a2a";g.fillRect(kx-ks*.25,ky-ks*.1,ks*.5,ks*.6);g.fillStyle="#7a1f2a";g.beginPath();g.ellipse(kx,ky-ks*.12,ks*.42,ks*.14,0,0,7);g.fill();
   ITEMART.draw(g,"crown-elements",kx,ky-ks*.2,ks,{fill:0});OBS.hits.push({kind:"crown",x0:kx-ks*.6,x1:kx+ks*.6,y0:ky-ks*1.1,y1:ky+ks*.5})}
  const vg=g.createRadialGradient(cx,H*.55,Math.min(W,H)*.3,cx,H*.55,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.7)");g.fillStyle=vg;g.fillRect(0,0,W,H)}
-/* through the eyepiece: the Book I map lights up, then the creatures rise, then the sky turns */
+/* Books II–XIII (Fitzpatrick's citations, euclid-deps.js), each laid out like Book I (columns by depth of reliance
+   within its book) and set along a spiral arm out from Book I. World units are the view's first frame. */
+function obsBooks(W,H,M,sx,sy,ox,oy){const D=window.EUCLID_DEPS||{},out=[],key=k=>k.split(".").map(Number),sp=30*Math.max(sx,.6);
+ const raw=[];for(let b=2;b<=13;b++){const ids=Object.keys(D).filter(k=>key(k)[0]===b).sort((p,q)=>key(p)[1]-key(q)[1]),n=ids.length,ix={};ids.forEach((k,i)=>ix[k]=i);
+  const E=[];ids.forEach((k,i)=>(D[k]||[]).forEach(q=>{if(ix[q]!=null&&ix[q]!==i)E.push([ix[q],i])}));
+  /* a force layout: linked stars pull together, all stars push apart; starts in reading order round a circle, so it is the same every time */
+  const P=ids.map((_,i)=>{const a=i*2.39996,r=Math.sqrt(i+1);return[Math.cos(a)*r,Math.sin(a)*r]});
+  for(let it=0;it<260;it++){const F=P.map(()=>[0,0]),cool=1-it/260;
+   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=P[i][0]-P[j][0],dy=P[i][1]-P[j][1],d2=dx*dx+dy*dy+.01,f=1/d2;F[i][0]+=dx*f*1.6;F[i][1]+=dy*f*1.6;F[j][0]-=dx*f*1.6;F[j][1]-=dy*f*1.6}
+   for(const[i,j]of E){const dx=P[j][0]-P[i][0],dy=P[j][1]-P[i][1],d=Math.hypot(dx,dy)+.01,f=(d-1)*.08;F[i][0]+=dx/d*f;F[i][1]+=dy/d*f;F[j][0]-=dx/d*f;F[j][1]-=dy/d*f}
+   for(let i=0;i<n;i++){F[i][0]-=P[i][0]*.01;F[i][1]-=P[i][1]*.01;const m=Math.hypot(...F[i]),c=Math.min(m,.5*cool+.02)/(m||1);P[i][0]+=F[i][0]*c;P[i][1]+=F[i][1]*c}}
+  const mx=P.reduce((s,p)=>s+p[0],0)/n,my=P.reduce((s,p)=>s+p[1],0)/n,R=Math.max(...P.map(p=>Math.hypot(p[0]-mx,p[1]-my)))||1;
+  raw.push({b,ids,P:P.map(p=>[(p[0]-mx),(p[1]-my)]),rad:R})}
+ /* scale so neighbouring stars sit about as far apart as in Book I, then set the books along a spiral arm out from Book I */
+ let th=-.35,r=Math.hypot(M.Wd*sx,M.Hd*sy)*.62;
+ raw.forEach((bk,i)=>{const s=sp*Math.sqrt(bk.ids.length)/bk.rad*.85,R=bk.rad*s;if(i)r+=R*.55;const cx=W/2+r*Math.cos(th)*1.15,cy=H/2+r*Math.sin(th)*.9,pos={};
+  bk.ids.forEach((k,j)=>pos[k]=[cx+bk.P[j][0]*s,cy+bk.P[j][1]*s]);out.push({b:bk.b,ids:bk.ids,pos,cx,cy,w:2*R,h:2*R});const Rn=raw[i+1]?raw[i+1].rad*sp*Math.sqrt(raw[i+1].ids.length)/raw[i+1].rad*.85:R;th+=(R+Rn+sp*2)/r;r+=R*.25})
+ const p1={};for(const p of M.L)p1["1."+p.id]=[ox+M.pos[p.id][0]*sx,oy+M.pos[p.id][1]*sy];return{list:out,p1}}
+const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+function obsCam(W,H,T){const B=OBS.books.list,k0=OBS.out,per=3.2,cams=[{t:k0,x:W/2,y:H/2,z:1}];
+ B.forEach((bk,i)=>cams.push({t:k0+4+i*per,x:bk.cx,y:bk.cy,z:Math.min(1.8,.5*Math.min(W,H)/bk.w)}));
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const bk of B){x0=Math.min(x0,bk.cx-bk.w/2);x1=Math.max(x1,bk.cx+bk.w/2);y0=Math.min(y0,bk.cy-bk.h/2);y1=Math.max(y1,bk.cy+bk.h/2)}
+ cams.push({t:cams[cams.length-1].t+5,x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min(W*.92/(x1-x0),H*.92/(y1-y0))});OBS.end=cams[cams.length-1].t+1;
+ if(T<=cams[0].t)return cams[0];for(let i=1;i<cams.length;i++)if(T<=cams[i].t){const a=cams[i-1],b=cams[i],u=smooth((T-a.t)/(b.t-a.t)),lz=Math.log(a.z)+(Math.log(b.z)-Math.log(a.z))*u;return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:Math.exp(lz)}}return cams[cams.length-1]}
+/* through the eyepiece: the Book I map lights up, the creatures rise, then the view pans out across the rest of Euclid */
 function obsStars(g,W,H,T){const M=OBS.map,cx=W/2,cy=H/2,S0=Math.min(W,H),open=Math.min(1,T/1.2);
+ const sx=Math.min(W*.66/M.Wd,H*.58/M.Hd),sy=Math.min(H*.5/M.Hd,sx*2.2),ox=cx-M.Wd*sx/2,oy=cy-M.Hd*sy/2;
+ if(!OBS.books||OBS.books.W!==W||OBS.books.H!==H){OBS.books=obsBooks(W,H,M,sx,sy,ox,oy);OBS.books.W=W;OBS.books.H=H}
+ const cam=obsCam(W,H,T),z=cam.z,V=([x,y])=>[(x-cam.x)*z+cx,(y-cam.y)*z+cy],per=3.2;
  g.fillStyle="#000";g.fillRect(0,0,W,H);g.save();g.beginPath();g.arc(cx,cy,Math.hypot(W,H)/2*open,0,7);g.clip();
  const bg=g.createRadialGradient(cx,cy,10,cx,cy,Math.hypot(W,H)/2);bg.addColorStop(0,"#141a38");bg.addColorStop(1,"#03040c");g.fillStyle=bg;g.fillRect(0,0,W,H);
- const after=Math.max(0,T-OBS.end),turn=after*.02,sway=Math.sin(after*.15)*.025;g.save();g.translate(cx,cy);g.rotate(turn);g.translate(-cx,-cy);
+ const after=Math.max(0,T-OBS.end);g.save();g.translate(cx,cy);g.rotate(after*.02);g.translate(-cx,-cy);
  for(const[x,y,b,ph]of OBS.field){const tw=.6+.4*Math.sin(T*1.3+ph);g.fillStyle=`rgba(225,232,255,${(.15+b*.7)*tw})`;const X=(x-.5)*Math.hypot(W,H)*1.1+cx,Y=(y-.5)*Math.hypot(W,H)*1.1+cy;g.fillRect(X,Y,1+b*1.5,1+b*1.5)}
- g.restore();g.translate(cx,cy);g.rotate(sway);g.translate(-cx,-cy);
- /* Book I: fit the map into the middle of the view (taller than on the tab, so it reads as a sky) */
- const sx=Math.min(W*.66/M.Wd,H*.58/M.Hd),sy=Math.min(H*.5/M.Hd,sx*2.2),ox=cx-M.Wd*sx/2,oy=cy-M.Hd*sy/2,P=id=>[ox+M.pos[id][0]*sx,oy+M.pos[id][1]*sy],litAt=id=>OBS.lightAt+(id-1)*OBS.step,lit=id=>Math.max(0,Math.min(1,(T-litAt(id))/.6));
- g.lineWidth=1.1;for(const p of M.L)for(const q of p.uses)if(M.pos[q]){const a=P(q),b=P(p.id),u=Math.max(0,Math.min(1,(T-litAt(p.id))/.8));g.strokeStyle="rgba(140,150,170,.14)";g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
-  if(u>0){g.strokeStyle=`rgba(220,232,255,${.5*u})`;g.beginPath();g.moveTo(...a);g.lineTo(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u);g.stroke()}}
- for(const p of M.L){const[x,y]=P(p.id),l=lit(p.id),r=2+3*l;if(l>0){const gl=g.createRadialGradient(x,y,0,x,y,r*4);gl.addColorStop(0,`rgba(255,255,255,${.35*l})`);gl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gl;g.beginPath();g.arc(x,y,r*4,0,7);g.fill()}
-  g.fillStyle=l>0?`rgb(${125+130*l},${132+123*l},${148+107*l})`:"#7d8494";g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ g.restore();const sway=Math.sin(after*.15)*.025;g.translate(cx,cy);g.rotate(sway);g.translate(-cx,-cy);
+ const star=(p,l,r0)=>{const[x,y]=V(p),r=Math.max(.8,(r0+3*l)*Math.sqrt(z));if(x<-20||y<-20||x>W+20||y>H+20)return;if(l>0&&r>1.5){l*=Math.min(1,z*1.6);const gl=g.createRadialGradient(x,y,0,x,y,r*4);gl.addColorStop(0,`rgba(255,255,255,${.35*l})`);gl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gl;g.beginPath();g.arc(x,y,r*4,0,7);g.fill()}
+  g.fillStyle=l>0?`rgb(${125+130*l},${132+123*l},${148+107*l})`:"#5d6474";g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ const line=(a,b,al,u=1)=>{const A=V(a),B=V(b);g.strokeStyle=al;g.beginPath();g.moveTo(...A);g.lineTo(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u);g.stroke()};
+ /* Books II–XIII: each lights as the view reaches it */
+ const D=window.EUCLID_DEPS||{},BK=OBS.books,litB=(b,k)=>{if(b===1)return Math.max(0,Math.min(1,(T-(OBS.lightAt+(+k.split(".")[1]-1)*OBS.step))/.6));const bk=BK.list[b-2],t0=OBS.out+4+(b-2)*per-1.6,i=bk.ids.indexOf(k);return Math.max(0,Math.min(1,(T-t0-i/bk.ids.length*2.4)/.6))},P=k=>{const b=+k.split(".")[0];return b===1?BK.p1[k]:BK.list[b-2]&&BK.list[b-2].pos[k]};
+ g.lineWidth=Math.max(.5,1.1*Math.sqrt(z));
+ if(T>OBS.out)for(const bk of BK.list)for(const k of bk.ids)for(const q of D[k]||[]){const a=P(q),b=P(k);if(!a||!b)continue;const same=+q.split(".")[0]===bk.b,l=Math.min(litB(bk.b,k),litB(+q.split(".")[0],q));
+  if(same)line(a,b,"rgba(140,150,170,.1)");if(l>0)line(a,b,same?`rgba(220,232,255,${.45*l})`:`rgba(200,214,255,${.045*l})`)}
+ if(T>OBS.out)for(const bk of BK.list)for(const k of bk.ids)star(bk.pos[k],litB(bk.b,k),1.6);
+ /* Book I */
+ const litAt=id=>OBS.lightAt+(id-1)*OBS.step,lit=id=>Math.max(0,Math.min(1,(T-litAt(id))/.6)),P1=id=>BK.p1["1."+id];
+ for(const p of M.L)for(const q of p.uses)if(M.pos[q]){const u=Math.max(0,Math.min(1,(T-litAt(p.id))/.8));line(P1(q),P1(p.id),"rgba(140,150,170,.14)");if(u>0)line(P1(q),P1(p.id),`rgba(220,232,255,${.5*u})`,u)}
+ for(const p of M.L)star(P1(p.id),lit(p.id),2);
  /* the creatures rise into the sky around the map, brighter the more of that kind you killed */
- OBS.kinds.forEach((k,i)=>{const u=Math.max(0,Math.min(1,(T-OBS.rise-i*1.6)/2.4));if(!u)return;const C=CREATURE_STARS[k],[sx,sy,ss]=CREATURE_SLOTS[k],n=(S.slain||{})[k]||0,br=(.35+.65*Math.min(1,n/6))*u,sz=ss*S0,bx=sx*W-sz/2,by=sy*H-sz/2+(1-u)*S0*.08,pt=j=>[bx+C.s[j][0]*sz,by+C.s[j][1]*sz*.7];
-  g.strokeStyle=`rgba(200,214,255,${.35*br})`;g.lineWidth=1;g.beginPath();for(const[a,b]of C.e){g.moveTo(...pt(a));g.lineTo(...pt(b))}g.stroke();
-  C.s.forEach((_,j)=>{const[x,y]=pt(j),tw=.8+.2*Math.sin(T*2+j);g.fillStyle=`rgba(240,236,255,${br*tw})`;g.beginPath();g.arc(x,y,1.6+1.6*br,0,7);g.fill()})});
+ OBS.kinds.forEach((k,i)=>{const u=Math.max(0,Math.min(1,(T-OBS.rise-i*1.6)/2.4));if(!u)return;const C=CREATURE_STARS[k],[sx2,sy2,ss]=CREATURE_SLOTS[k],n=(S.slain||{})[k]||0,br=(.35+.65*Math.min(1,n/6))*u,sz=ss*S0,bx=sx2*W-sz/2,by=sy2*H-sz/2+(1-u)*S0*.08,pt=j=>[bx+C.s[j][0]*sz,by+C.s[j][1]*sz*.7];
+  g.lineWidth=1;for(const[a,b]of C.e)line(pt(a),pt(b),`rgba(200,214,255,${.35*br})`);
+  C.s.forEach((_,j)=>{const[x,y]=V(pt(j)),tw=.8+.2*Math.sin(T*2+j);g.fillStyle=`rgba(240,236,255,${br*tw})`;g.beginPath();g.arc(x,y,Math.max(.8,(1.6+1.6*br)*Math.sqrt(z)),0,7);g.fill()})});
  g.restore();const vg=g.createRadialGradient(cx,cy,Math.min(W,H)*.35,cx,cy,Math.hypot(W,H)/2);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");g.fillStyle=vg;g.fillRect(0,0,W,H)}
