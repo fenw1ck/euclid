@@ -54,12 +54,12 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Game
 - [ ] Test every lock on a real iPhone and a real Android phone after the December performance work.
 - [ ] If the lock plates are still slow on real phones, draw the proof figure into the game's canvas instead of an SVG layer over it.
-- [ ] Load the game in stages (title and doors first, the rest while the opening plays).
 - [ ] Decide on the old top-down garden walk (`enterGreen` in `game/rooms.js`, unreachable since the glass doors lead straight to rooms): bring it back or delete it.
 
 ## Completed
 
 ### December 2026
+- **1 Dec: the game loads in stages and starts from the phone's copy.** thumbs.js (230 KB, the figures cut on solved plates) now loads just after the title is on screen; until then a solved plate shows its lettering. Every game file is asked for with the build stamp (`?v=`), so the offline copy now serves those straight away instead of asking the network first: only the page itself checks for a new build. Title ready on a reload: about 180 ms → 85 ms in desktop Chrome; on a phone with a weak signal the saving is larger, as the 37 files no longer each wait on the network.
 - **1 Dec: `tools/make-thumbs.py` is repeatable.** It waits until a finished figure has stayed the same for three looks in a row (150 ms apart) before taking it, so a late redraw (1.28, 1.29) can't land on either side of the snapshot; two runs now give the same `thumbs.js` byte for byte. It is only run when a proof's finished figure changes; re-run now to bring the thumbnails up to date (differences were tenths of a pixel, plus this month's proof changes).
 - **1 Dec: checked on the iPhone:** the installed app works on its side and in Airplane Mode.
 - **1 Dec: 1.44, 76% → 91%; the sweep of watched comparison frames is done** (1.11, 1.16, 1.31, 1.44, 1.46, 1.48). In 1.44 you drag angle ABM onto GBE (vertical angles, a half turn), which shows ABM = D, instead of watching it; the frames that only repeated the construction are gone, and one closing frame shades the equal areas (the complements LB and BF, Prop 43, and triangle C). `core` keeps the construction alone for 1.45.
