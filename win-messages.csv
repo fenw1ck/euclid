@@ -16,11 +16,11 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.15,Vertical angles are equal,"When two lines cross, opposite angles are equal!",8,1,0,1,89%,1 watched frame,ext hollow line spinw
 1.16,The outside angle is bigger,The outside angle is bigger than either inside opposite angle!,11,1,0,1,92%,1 watched frame,circ drop eqtri ext gemin line turn
 1.17,Two angles of a triangle are less than two right angles,Any two angles of a triangle make less than two right angles!,6,1,0,1,86%,1 watched frame,ext gemin hollow
-1.18,The greater side has the greater angle opposite it,The longer side faces the bigger angle!,5,1,0,1,83%,1 watched frame,circ gemin line
+1.18,The greater side has the greater angle opposite it,The longer side faces the bigger angle!,6,1,0,1,86%,1 watched frame,circ gemin line
 1.19,The greater angle has the greater side opposite it,The bigger angle faces the longer side!,3,1,0,1,75%,1 watched frame,gemin home wrong
 1.20,Two sides together are longer than the third,Two sides of a triangle are always longer than the third!,7,1,0,1,88%,1 watched frame,circ ext gemin line string
 1.21,Two lines meeting inside a triangle,"A shorter way round, but a wider angle!",6,1,0,1,86%,1 watched frame,ext gemin string
-1.22,Triangle from three given lines,We can build a triangle from any three lengths!,6,5,2,3,55%,Prop 3 ×2; 3 watched frames,carry circ cut line rot
+1.22,Triangle from three given lines,We can build a triangle from any three lengths!,10,3,0,3,77%,3 watched frames,carry circ line rot
 1.23,Copy an angle onto a line,Now we can copy any angle onto any line!,9,4,2,2,69%,choose a point ×2; 2 watched frames,carry circ line place rot
 1.24,Hinge: a bigger angle gives a bigger base,A wider angle between equal sides gives a longer base!,5,1,0,1,83%,1 watched frame,gemin lay line string
 1.25,Converse of the hinge,A longer base means a wider angle!,2,1,0,1,67%,1 watched frame,straighten wrong
