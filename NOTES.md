@@ -113,6 +113,7 @@ Each proposition's given parts, construction, finished figure and `uses` (the re
 
 Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 
+- **Already drawn means drawn** (1 Dec 2026, decided): a `line` whose two ends already lie on a drawn line or a drawn ray (a pulled-on or dropped line) is counted as drawn at once (`onDrawn` checks `W.rays` too); a `drop` with `{from:F}` is grabbed at F when CF is already drawn (1.10).
 - **The alphabet rule** (1 Dec 2026, decided): points are lettered in the order the construction makes them, A, B, C, … with **I and L left out** (too like 1 and each other), so following the letters walks through the proof, like a dot-to-dot. Euclid's own letters give way to this rule where they differ.
 - **A used proposition is not redone** (1 Dec 2026, decided): when a proof uses an earlier proposition, it plays that proposition's compressed version, as Euclid simply cites it. 1.12 used to replay 1.10 in full (`{full:1}`), which also replayed 1.9's second triangle; it now builds the triangle EFG on EF and drags its line from G through EF to H (1.10's compressed version), then the learner joins CE, CF and CH, flips triangle CEH over CH onto CFH (Prop 8), and drags the two angles at H into the perpendicular hollow. 70% → 83% hands-on. An `"away:X"` given to a `use` now also wins over a sub-proof's own side (`"up"`), so 1.10's triangle sits below EF, away from C.
 
