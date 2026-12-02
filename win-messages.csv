@@ -13,7 +13,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.12,Draw a perpendicular from a point off a line,Dropped a perpendicular from the point to the line!,9,2,1,1,82%,choose a point; 1 watched frame,circ drop eqtri flip hollow line place
 1.13,Angles on a straight line,Angles along a straight line make two right angles!,11,1,0,1,92%,1 watched frame,eqtri hmerge hollow line
 1.14,Two angles that make a straight line,Angles that make two right angles lie on one straight line!,8,1,0,1,89%,1 watched frame,eqtri ext hollow line raise stretch
-1.15,Vertical angles are equal,"When two lines cross, opposite angles are equal!",8,1,0,1,89%,1 watched frame,ext hollow line spinw
+1.15,Vertical angles are equal,"When two lines cross, opposite angles are equal!",8,1,0,1,89%,1 watched frame,hollow line spinw
 1.16,The outside angle is bigger,The outside angle is bigger than either inside opposite angle!,12,1,0,1,92%,1 watched frame,circ drop eqtri ext gemin line reach turn
 1.17,Two angles of a triangle are less than two right angles,Any two angles of a triangle make less than two right angles!,6,1,0,1,86%,1 watched frame,ext gemin hollow
 1.18,The greater side has the greater angle opposite it,The longer side faces the bigger angle!,6,1,0,1,86%,1 watched frame,circ gemin line

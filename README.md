@@ -49,7 +49,8 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 
 ### Proof engine
-- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batches 1, 2 and 3 (1.1–1.36) done (NOTES.md); next 1.37–1.48. 1.15's B (made after E) waits for a decision.
+- [ ] 1.26: add Euclid's second case (BH = EF, AH, Proposition 16).
+- [ ] 1.43: decide whether its letters follow the alphabet rule (K is placed first) or stay Euclid's.
 
 ### Game
 - [ ] Test every lock on a real iPhone and a real Android phone after the December performance work.
@@ -59,6 +60,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: Fitzpatrick check, batch 4 (1.37–1.48): all 48 checked.** Table in NOTES.md. 1.15: B is given and you pull AE on to it. 1.30: letters G, H, J in the order they are made. Left for later: 1.26's second case, 1.43's letters.
 - **2 Dec: 1.45 reworked (first pass, for review).** Every point the learner uses is lettered, in the order it is made (F–Z, no I or L). Part 1 is Proposition 42 in full for triangle ABD: halve BD at G (BFD and a drop from F), copy angle E to G (triangle EHJ laid on GD, arm GK), carry GD to A (AM), pull GK on to N, carry GN to D (O), and drag GDON out of the figure onto P (PQRS). Part 2 is Proposition 44 for triangle DBC along RQ, with the two parallels swivelled (QTUV, W, X, Y, Z). Then two hollows show PQ, QZ and SR, RY are straight, and the two triangles slide onto their parallelograms. Engine: a marked point (`mk`) waits until the moves before it are done (angle E no longer flashes while BD is to be joined); `use` takes `{quick:1}`; the short version of 44 swivels its parallels; prompts with unlettered points fall back to plain words.
 - **2 Dec: 1.48 squares by hand.** After joining DC you drag the square on DA onto the square on BA (DA = BA), then the square on DC onto the square on BC (Proposition 47 and the given: DC = BC gets its colour), then flip BAC onto DAC (Proposition 8). The click-through frames of squares are gone.
 - **2 Dec: swings keep partial progress (1.47 and every `rot`).** Let go part way and the line stays where you left it (pink dashes); grab it there and swing it the rest of the way, as in 1.1. More of the line can be grabbed (30 px either side, was 22), and the hint arrow starts from where the line now is.
