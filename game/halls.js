@@ -365,8 +365,38 @@ function showPlaque(m){plq.innerHTML=`<h2>${esc(m.n)}</h2><div class="d">${esc(m
 function statueTap(m){if(statueDone(m.room))return showPlaque(m);const got=(S.statues||{})[m.room]||0,have=S.frags||0;
  plq.innerHTML=`<h2>A broken statue</h2><div class="d">${got} of ${FRAG_NEED} pieces in place</div><div class="a">${have?`You carry ${have} statue fragment${have===1?"":"s"}.`:"Statue fragments turn up in the rooms. Bring them here to rebuild it and learn who it is."}</div>${have?`<button id="rebuild" style="margin-top:10px">Set the pieces</button>`:""}<div class="x">Tap to close</div>`;
  plq.style.display="block";PLQ=true;sfxChime(false);const b=document.getElementById("rebuild");if(b)b.onclick=e=>{e.stopPropagation();rebuildOpen(m)}}
-/* placeholder until the rebuild game: set every piece you carry at once */
-function rebuildOpen(m){const S0=S.statues=S.statues||{},need=FRAG_NEED-(S0[m.room]||0),k=Math.min(need,S.frags||0);S.frags-=k;S0[m.room]=(S0[m.room]||0)+k;save();hidePlaque();if(statueDone(m.room)){sfxChime(true);showPlaque(m)}else toast(`${S0[m.room]} of ${FRAG_NEED} pieces in place.`)}
+/* the rebuild game (2 Dec 2026): the statue stands large with ten gaps; the fragments you carry wait below as the
+   pieces that fit them. Drag each piece into its own gap; it clicks in, and one fragment is used. Pieces set so far are
+   kept (S.statueM[room]); at ten the statue is whole and its plaque opens. */
+const RB_PIECES=(()=>{const c=[];for(let a=0;a<10;a++)c.push([.5+.1*Math.cos(a/10*6.283),.19+.1*Math.sin(a/10*6.283)]);return[c,
+ [[.3,.31],[.5,.31],[.5,.46],[.27,.49]],[[.5,.31],[.7,.31],[.73,.49],[.5,.46]],[[.27,.49],[.5,.46],[.5,.71],[.3,.73]],[[.5,.46],[.73,.49],[.7,.73],[.5,.71]],
+ [[.73,.49],[.84,.53],[.82,.82],[.73,.8],[.7,.73]],[[.3,.73],[.5,.71],[.5,.99],[.26,1.01]],[[.5,.71],[.7,.73],[.74,1.01],[.5,.99]],
+ [[.26,1.01],[.5,.99],[.5,1.25],[.22,1.25]],[[.5,.99],[.74,1.01],[.78,1.25],[.5,1.25]]]})();
+const rbC=P=>[P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length];
+let RB=null;
+function rebuildOpen(m){hidePlaque();S.statueM=S.statueM||{};const done=S.statueM[m.room]=S.statueM[m.room]||[];
+ let o=document.getElementById("rbuild");if(!o){o=document.createElement("div");o.id="rbuild";o.style.cssText="position:fixed;inset:0;z-index:8;background:rgba(12,9,6,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none";document.body.appendChild(o)}
+ o.innerHTML=`<div style="color:#f0e2c0;font:600 18px Georgia,serif;margin:6px">Set the pieces</div><canvas id="rbc" style="touch-action:none;max-width:96vw;max-height:78vh"></canvas><div id="rbm" style="color:#d8c8a0;font:15px Georgia,serif;margin:6px">Drag each piece into its gap.</div><button id="rbx">Close</button>`;o.style.display="flex";
+ const cv=document.getElementById("rbc"),W0=420,H0=720,dpr=Math.min(2,devicePixelRatio||1);cv.width=W0*dpr;cv.height=H0*dpr;cv.style.width=W0+"px";cv.style.aspectRatio=W0+"/"+H0;const g=cv.getContext("2d");g.scale(dpr,dpr);
+ const U=W0*.8,OX=W0*.1,OY=16,toP=([x,y])=>[OX+x*U,OY+y*U];
+ const left=[...Array(10).keys()].filter(i=>!done.includes(i)),tray=left.slice(0,Math.min(left.length,S.frags||0)).map((i,k)=>({i,x:W0*((k%5)+.5)/5,y:H0-112+Math.floor(k/5)*86,s:.5}));
+ RB={m,done,tray,drag:null,g,W0,H0,toP,U};document.getElementById("rbx").onclick=()=>{o.style.display="none";RB=null};
+ if(!tray.length)document.getElementById("rbm").textContent=left.length?"You have no fragments to set. Find more in the rooms.":"";
+ const draw=()=>{g.clearRect(0,0,W0,H0);g.fillStyle="#8a7f70";const pl=[toP([.13,1.25]),toP([.87,1.45])];g.fillRect(pl[0][0],pl[0][1],pl[1][0]-pl[0][0],pl[1][1]-pl[0][1]);g.fillStyle="#a89c8a";g.fillRect(pl[0][0]-6,pl[0][1]-8,pl[1][0]-pl[0][0]+12,10);
+  const path=(P,ox,oy,sc)=>{g.beginPath();P.forEach((p,k)=>{const q=[ox+(p[0]-.5)*U*sc,oy+(p[1]-.75)*U*sc];k?g.lineTo(...q):g.moveTo(...q)});g.closePath()};
+  const cx=OX+.5*U,cy=OY+.75*U;
+  RB_PIECES.forEach((P,i)=>{path(P,cx,cy,1);if(done.includes(i)){g.fillStyle="#ddd5c6";g.fill();g.strokeStyle="rgba(90,80,66,.6)";g.lineWidth=1;g.stroke()}else{g.fillStyle="#2a231c";g.fill();g.setLineDash([5,4]);g.strokeStyle="#c9a55a";g.lineWidth=1.5;g.stroke();g.setLineDash([])}});
+  for(const t of tray){if(t===RB.drag)continue;const P=RB_PIECES[t.i],c=rbC(P);path(P,t.x+(.5-c[0])*U*t.s,t.y+(.75-c[1])*U*t.s,t.s);g.fillStyle="#e6dfd2";g.fill();g.strokeStyle="#8a7f70";g.stroke()}
+  const d=RB.drag;if(d){const P=RB_PIECES[d.i],c=rbC(P);path(P,d.x+(.5-c[0])*U,d.y+(.75-c[1])*U,1);g.fillStyle="rgba(240,233,220,.95)";g.fill();g.strokeStyle="#c9a55a";g.lineWidth=2;g.stroke()}};
+ const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W0/r.width,(e.clientY-r.top)*H0/r.height]};
+ cv.onpointerdown=e=>{const p=at(e);let best=null,bd=1e9;for(const t of tray){const dd=Math.hypot(p[0]-t.x,p[1]-t.y);if(dd<bd){bd=dd;best=t}}if(best&&bd<60){RB.drag=best;best.x=p[0];best.y=p[1];cv.setPointerCapture(e.pointerId);draw()}};
+ cv.onpointermove=e=>{if(!RB||!RB.drag)return;const p=at(e);RB.drag.x=p[0];RB.drag.y=p[1];draw()};
+ cv.onpointerup=e=>{if(!RB||!RB.drag)return;const d=RB.drag;RB.drag=null;const c=rbC(RB_PIECES[d.i]),gp=toP(c);
+  if(Math.hypot(d.x-gp[0],d.y-gp[1])<U*.09){done.push(d.i);tray.splice(tray.indexOf(d),1);S.frags=Math.max(0,(S.frags||0)-1);S.statues=S.statues||{};S.statues[m.room]=done.length;save();sfxChime(false);
+   if(done.length>=FRAG_NEED){draw();setTimeout(()=>{o.style.display="none";RB=null;sfxChime(true);showPlaque(m)},700);return}
+   document.getElementById("rbm").textContent=`${done.length} of ${FRAG_NEED} in place.`+(tray.length?"":" Find more fragments to finish it.")}
+  else{tray.forEach((t,k)=>{t.x=W0*((k%5)+.5)/5;t.y=H0-112+Math.floor(k/5)*86});document.getElementById("rbm").textContent="That piece belongs somewhere else."}draw()};
+ draw()}
 function hidePlaque(){plq.style.display="none";PLQ=false}plq.addEventListener("click",hidePlaque);
 /* blueprints: double-tap a painting to see its figure, its number and its steps */
 let BP=null,artTap={id:null,t:0};const BPC={};
