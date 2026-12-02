@@ -169,7 +169,7 @@ function drawGreen(t){const G=GHS;if(!G){ctx.fillStyle="#000";ctx.fillRect(0,0,W
   const lg=ctx.createRadialGradient(W*.3,H*.2,0,W*.5,H*.5,Math.max(W,H)*.8);lg.addColorStop(0,"rgba(255,250,220,.12)");lg.addColorStop(1,"rgba(0,20,10,.35)");ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
 function greenTap(x,y){const G=GHS;if(!G)return;const s=clamp(Math.min(W,H)/10,30,70),P=G.P,vw=W/s,vh=H/s,cx=P.w<vw-2?P.w/2:clamp(G.x,vw/2-1,P.w-vw/2+1),cy=P.h<vh-2?P.h/2:clamp(G.y,vh/2-1,P.h-vh/2+1);
   G.target=[clamp(cx+(x-W/2)/s,.3,P.w-.3),clamp(cy+(y-H/2)/s,0,P.h)]}
-addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if((scene==="green"||scene==="hall")&&!MENU&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if((scene==="green"||scene==="hall")&&!MENU&&!SHOP&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
 addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
 
 
@@ -382,7 +382,7 @@ function itemTap(it){if(it.ledge&&PLY.base<it.ledge-.05){toast(it.ledge>EN.moves
 function bagIcon(){const b=document.getElementById("bagb");if(!b)return;const sc=scholar();b.style.display=(scene==="doors"||scene==="hall"||scene==="map"||(!sc&&scene==="lock"))?"":"none";b.firstChild.nodeValue=sc?"Map":"Bag";b.setAttribute("aria-label",sc?"Map, solved puzzles and settings":"Bag: inventory, map, solved puzzles and settings");document.getElementById("bagn").textContent=sc?"":(bagCount()||"")}
 let BAGSEL=-1;
 function bagOpen(){const box=document.getElementById("bag");box.style.display="block";renderBag()}
-function bagClose(){if(MENU==="inv"){MENU=null;syncTabs()}const tp=document.getElementById("stip");if(tp)tp.style.display="none";document.getElementById("bag").style.display="none";BAGSEL=-1;SHOP=false}
+function bagClose(){if(MENU==="inv"){MENU=null;syncTabs()}const tp=document.getElementById("stip");if(tp)tp.style.display="none";document.getElementById("bag").style.display="none";BAGSEL=-1;SHOP=false;shopCover(false)}
 /* the wardrobe: eight carved hollows, one per slot (the necklace hollow, under the hat, added 26 Nov 2026) (the gem-and-hollow idea from the locks). Drag clothes from the bag
    into the hollow they fit, and back out to take them off; Wear / Take off buttons do the same. Worn clothes leave the bag. */
 /* (27 Nov 2026) two more hollows either side of the necklace: the sword (the weapon in your hand, S.wield) and the shield */
@@ -412,10 +412,26 @@ let BDRAG_T=-1e9;
 /* the statue shop: a blue statue in every greenhouse room. It sells the boots and the scrolls, buys at half price,
    and sells back (at full price) anything you sold it. */
 let SHOP=false,SHOPSEL=null;
-function shopOpen(){SHOP=true;SHOPSEL=null;const box=document.getElementById("bag");box.style.display="block";sfxChime(false);renderBag()}
+/* while the shop is open nothing behind it can be touched (2 Dec 2026): a dark cover over the whole screen, under the
+   shop, takes every tap (a tap on it closes the shop), so Back, Turn round and the doors cannot move you to another room */
+function shopCover(on){let c=document.getElementById("shopcov");if(!c){c=document.createElement("div");c.id="shopcov";c.style.cssText="position:fixed;inset:0;z-index:7;background:rgba(8,6,4,.6);display:none;touch-action:none";c.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation()});c.addEventListener("click",e=>{e.stopPropagation();bagClose()});document.body.appendChild(c)}c.style.display=on?"block":"none"}
+function shopOpen(){SHOP=true;SHOPSEL=null;const box=document.getElementById("bag");box.style.display="block";shopCover(true);sfxChime(false);renderBag()}
 const owns=id=>S.inv.includes(id)||Object.values(S.worn).includes(id);
 /* the shop keeps to the room's tier too: a statue in a room of proposition 12 sells the weak potions, one in 44 the strong */
-function shopStock(){const n=lvl(hallId);return shopAll().filter((id,i,a)=>a.indexOf(id)===i&&(S.sold.includes(id)||tierOK(itemById(id),n)))}
+/* the shop's choice (2 Dec 2026): ten things, fitted to the room. The health potion and the necklaces of the room's band,
+   weapons of its metal (bronze in rooms 1-30, iron 20-40, starmetal 30-48), two foods whose health grows with the room,
+   the scrolls for the locks around it, the next pack and the next boots; the rest is picked once per room from what is
+   left. Anything you sold here can still be bought back, after the ten. */
+function shopStock(){const n=lvl(hallId),R=rng(hallId*131+7),ok=id=>{const it=itemById(id);return it&&tierOK(it,n)},T=n<=24?"bronze":n<=38?"iron":"starmetal";
+ const potion=["health-supreme","health-greater","health-minor"].find(ok)||"health-minor",
+  foods=["burnt","potato-baked","dish-squash-roast","dish-rhubarb-crumble","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(id=>itemById(id)),fi=Math.min(foods.length-2,Math.max(1,Math.round((n-1)/47*(foods.length-2)))),
+  must=[potion,...(nextPack()?[nextPack()[0]]:[]),...ITEMS.filter(it=>it.speed&&!owns(it.id)).sort((a,b)=>(a.find||0)-(b.find||0)).slice(0,1).map(it=>it.id)],
+  pool=[...ITEMS.filter(it=>it.kind==="necklace"&&it.tier&&ok(it.id)).map(it=>it.id),...EN.combat.allWeapons().filter(w=>w.endsWith("-"+T)),foods[fi],foods[fi+1],
+   ...ITEMS.filter(it=>it.kind==="scroll"&&Object.keys(SCROLLFOR).includes(it.id)&&[0,3,6,9].some(d=>scrollFits(it.id,Math.min(48,n+d)))).map(it=>it.id),
+   ...["potion-weak","potion-strong","potion-strongest","potion-ghost","shield-bronze","soil","firewood"].filter(ok)];
+ for(let k=pool.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
+ const out=[];for(const id of[...must,...pool])if(!out.includes(id)&&out.length<10)out.push(id);
+ for(const id of S.sold)if(!out.includes(id)&&!itemById(id).speed&&itemById(id).kind!=="scroll")out.push(id);return out}
 function shopAll(){return["health-minor","health-greater","health-supreme","necklace-fire-weak","necklace-poison-weak","necklace-heal-gentle",...(nextPack()?[nextPack()[0]]:[]),"firewood",...EN.combat.allWeapons()].concat(ITEMS.filter(it=>(it.speed||it.kind==="scroll"||it.kind==="soil"||it.ghost||it.kind==="shield")&&!(it.speed&&owns(it.id))).map(it=>it.id).concat(S.sold.filter((x,i,a)=>a.indexOf(x)===i&&!itemById(x).speed&&itemById(x).kind!=="scroll")))}
 function shopBuy(id){const it=itemById(id),p=it.price;if((S.coins||0)<p){toast(`You need ${p-(S.coins||0)} more coin${p-(S.coins||0)===1?"":"s"}.`);return}if(it.kind==="pack"){S.coins-=p;S.pack=id;save();sfxChime(true);toast(`${it.name}: your bag now holds ${it.slots}.`);SHOPSEL=null;bagIcon();renderBag();return}if(id==="firewood"){S.coins-=p;S.wood=(S.wood||0)+1;save();sfxChime(false);toast(`Bought a log: firewood ${S.wood}.`);hudUpdate();renderBag();return}if(!addInv(id))return;S.coins-=p;const k=S.sold.indexOf(id);if(k>=0)S.sold.splice(k,1);save();sfxChime(true);toast(`Bought: ${it.name}`);SHOPSEL=null;renderBag()}
 function shopSell(i){const id=S.inv[i],it=itemById(id),p=sellOf(it);S.inv.splice(i,1);S.coins=(S.coins||0)+p;S.sold.push(id);save();bagIcon();sfxChime(false);toast(`Sold: ${it.name} · +${p} coin${p===1?"":"s"}`);SHOPSEL=null;renderBag()}
@@ -505,7 +521,7 @@ function renderShop(box){const stock=shopStock(),inv=S.inv,sell=inv.map((id,i)=>
  itemCanvas("#bag [data-b] canvas",stock);itemCanvas("#bag [data-s] canvas",sell.map(x=>x[0]));shopTip(box,{buy:stock,sell:sell.map(x=>x[0])});document.getElementById("bagx").onclick=bagClose;
  box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
  box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{SHOPSEL={b:+b.dataset.b};renderBag()});box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{SHOPSEL={s:+b.dataset.s};renderBag()});
- const d=document.getElementById("bdet");if(!SHOPSEL){d.innerHTML=`<p class="bn">The statue glows blue. It always sells health potions, and the next size of backpack; also boots, scrolls, weapons and firewood. It buys anything at half price, and will sell back what you sold it.</p>`;return}
+ const d=document.getElementById("bdet");if(!SHOPSEL){d.innerHTML=`<p class="bn">The statue glows blue. It offers ten things suited to this part of the house: a health potion, the next backpack and boots, and weapons, food and charms of the room's strength. It buys anything at half price, and will sell back what you sold it.</p>`;return}
  if(SHOPSEL.b!=null){const id=stock[SHOPSEL.b],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${coinsTxt(it.price)}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}${S.sold.includes(id)?" · you sold this":""}</p><p><b>${esc(useLine(it))}</b></p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bbuy">Buy</button></div>`;document.getElementById("bbuy").onclick=()=>shopBuy(id)}
  else{const[id,i]=sell[SHOPSEL.s],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">sells for ${coinsTxt(sellOf(it))}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bsell">Sell</button></div>`;document.getElementById("bsell").onclick=()=>shopSell(i)}}
 

@@ -360,3 +360,4 @@ the next move; on a game lock it is the plate caption. A **correction** (`say("â
 - 2 Dec 2026: finished statues are busts drawn by `statues.js` (`STATUES.draw(g,who,cx,top,w)`, features in `STATUES.F` by name, from the "look" column). A new statue person needs an entry there.
 - 2 Dec 2026: propositions with `cases` play them in a row: `win()` loads the next case (CASE[id]) instead of winning; `solveAll` follows on (NEXTCASE). 1.43 letters follow the alphabet rule (E, F, G, H, J).
 - 2 Dec 2026: Android testing is simulated (no hardware virtualization here for a real emulator): `tools/test-android.py` (Pixel 7 emulation, touch). First run: 48/48 locks pass.
+- 2 Dec 2026: **shop rules**: modal (`shopCover`); `shopStock()` gives 10 picks fitted to `lvl(hallId)` (potion of the band, next pack, next boots, then a per-room shuffle of band necklaces, weapons of the metal for the room, two foods by health, nearby scrolls, consumables), then bought-back items.
