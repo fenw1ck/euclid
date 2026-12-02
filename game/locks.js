@@ -90,7 +90,9 @@ g.strokeStyle="rgba(30,15,5,.25)";g.lineWidth=1;for(let k=0;k<9;k++){const xx=x+
 for(const yy of[.1,.9]){g.fillStyle="#2d2a27";g.fillRect(0,H*yy-14,W,28);g.fillStyle="#8a8278";for(let x=pw/2;x<W;x+=pw){g.beginPath();g.arc(x,H*yy,5,0,7);g.fill()}}
 const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.75)");g.fillStyle=vg;g.fillRect(0,0,W,H);woodC={c,w:W,h:H,d:DPR};return c}
 /* the figure sits inside the lettering: FK is its size as a share of the plate */
-const FK=.74,lockGeo=()=>{const P=Math.min(W,H)*.45,R=P*FK;return{R,P,cx:W/2,cy:H/2}};
+/* on a phone held upright (1 Dec 2026) the plate (already the full width) keeps its size, its lettering is larger and the proof
+   on it is drawn wider (EMB_W), so the figure's letters are big enough to read */
+const FK=.74,portrait=()=>H>W*1.25,lockGeo=()=>{const P=Math.min(W,H)*.45,R=P*FK;return{R,P,cx:W/2,cy:H/2}},EMB_W=()=>portrait()?2:1.5;
 /* names and win words come from proofs.js, the same file the site reads */
 const PROOF=id=>(typeof ALL!=="undefined"&&ALL.find(p=>p.id===id))||null,NAMES={};for(let i=1;i<=48;i++)NAMES[i]=(PROOF(i)||{}).t||"";
 const winToast=id=>{const p=PROOF(id);if(p&&p.winTxt)setTimeout(()=>toast(p.winTxt),400)};
@@ -98,7 +100,7 @@ const winToast=id=>{const p=PROOF(id);if(p&&p.winTxt)setTimeout(()=>toast(p.winT
 function arcText(txt,cx,cy,r,size,bottom){ctx.font=`600 ${size}px Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="alphabetic";const ws=[...txt].map(c=>ctx.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)/r;let acc=0;
 [...txt].forEach((ch,i)=>{const a=bottom?Math.PI/2+tot/2-(acc+ws[i]/2)/r:-Math.PI/2-tot/2+(acc+ws[i]/2)/r;acc+=ws[i];ctx.save();ctx.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.rotate(bottom?a-Math.PI/2:a+Math.PI/2);
 ctx.fillStyle="rgba(255,232,180,.45)";ctx.fillText(ch,size*.05,size*.07);ctx.fillStyle="rgba(58,30,8,.9)";ctx.fillText(ch,0,0);ctx.restore()})}
-function plateLabel(id,cx,cy,P){const big=P*.1;if(big<5)return;arcText("1."+id,cx,cy,P*.74,big,false);
+function plateLabel(id,cx,cy,P){const big=P*(portrait()?.115:.1);if(big<5)return;arcText("1."+id,cx,cy,P*.74,big,false);
 const nm=NAMES[id]||"";ctx.font=`600 ${big}px Georgia,serif`;const w=ctx.measureText(nm).width,maxArc=P*.86*Math.PI*.92,size=Math.max(big*.4,Math.min(big*.85,big*.85*maxArc/w));if(size<4.5)return;arcText(nm,cx,cy,P*.86,size,true)}
 /* the lock's backdrop (wood, glow, bronze plate, lettering) never changes while the lock is open, so it is drawn once into
    LOCKBG and copied each frame. When the plate holds a Home proof (EMB), even the copy is skipped: the canvas keeps its
@@ -111,29 +113,22 @@ function plateImg(id){const{P}=lockGeo(),k=id+"|"+Math.round(P)+"|"+DPR;rTouch("
  const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);try{drawPlate(e,e,P);plateLabel(id,e,e,P)}finally{ctx=keep}c._e=e;return PLATEC[k]=c}
 function lockBg(){const k=W+"|"+H+"|"+DPR+"|"+lockId+"|"+(S.lite?1:0);if(LOCKBG&&LOCKBG.k===k)return LOCKBG;const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);
 try{const{P,cx,cy}=lockGeo(),pl=plateImg(lockId);ctx.drawImage(woodCanvas(),0,0,W,H);glow(cx,cy,P*1.6,.18,[255,170,60]);ctx.drawImage(pl,cx-pl._e,cy-pl._e,2*pl._e,2*pl._e)}finally{ctx=keep}return LOCKBG={k,c,shown:false}}
+/* blit part of the backdrop back onto the screen (x,y,w,h in screen pixels) */
+function lockBlit(b,x,y,w,h){const k=DPR,X=Math.max(0,Math.floor(x*k)),Y=Math.max(0,Math.floor(y*k)),X2=Math.min(b.c.width,Math.ceil((x+w)*k)),Y2=Math.min(b.c.height,Math.ceil((y+h)*k));if(X2<=X||Y2<=Y)return;
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(b.c,X,Y,X2-X,Y2-Y,X,Y,X2-X,Y2-Y);ctx.restore()}
 /* Once the whole backdrop is on screen, a frame only repaints what can change: the plate (front-door locks). A Home
    proof on the plate (EMB) is drawn by figure.js above the canvas, so then the canvas is not touched at all. */
 function lockStill(){const b=lockBg();if(fade||!b.shown){ctx.drawImage(b.c,0,0,W,H);b.shown=!fade;return!!EMB&&b.shown}
- return!!EMB}
-/* the plate layer (1 Dec 2026, trial): once the backdrop is on screen, the front-door locks (1, 4) and the cut-step locks draw on
-   their own small canvas over the plate (#lkc), so a move repaints a plate-sized square and the browser never has to
-   send the whole screen's canvas again. The big canvas keeps the still backdrop. During a fade the lock is drawn on the
-   big canvas as before (the fade's dark veil is painted there). */
-const LKL={c:null,g:null,k:"",used:false},LAYER_URL=/[?&]layer=1\b/.test(location.search);const layerOn=()=>LAYER_URL||!!S.layer;/* off unless Settings → Phone → "Plate on its own layer" (S.layer) or game.html?layer=1: in Chrome and WebKit, slowed down, a drag took 5–15% longer with the layer than without. Kept to try on a real iPhone, where the gain (a smaller picture to send each frame) may be real. */
-function lockLayer(cx,cy,P){const b=LOCKBG;if(!b)return null;const e=P*1.25,X=Math.max(0,Math.floor((cx-e)*DPR)),Y=Math.max(0,Math.floor((cy-e)*DPR)),X2=Math.min(b.c.width,Math.ceil((cx+e)*DPR)),Y2=Math.min(b.c.height,Math.ceil((cy+e)*DPR)),w=X2-X,h=Y2-Y;if(w<=0||h<=0)return null;
- if(!LKL.c){const c=document.createElement("canvas");c.id="lkc";c.setAttribute("aria-hidden","true");Object.assign(c.style,{position:"fixed",pointerEvents:"none",zIndex:1,display:"none"});document.getElementById("c").after(c);LKL.c=c;LKL.g=c.getContext("2d")}
- const c=LKL.c,k=[X,Y,w,h,DPR].join("|");if(LKL.k!==k){LKL.k=k;c.width=w;c.height=h;Object.assign(c.style,{left:X/DPR+"px",top:Y/DPR+"px",width:w/DPR+"px",height:h/DPR+"px"})}
- const g=LKL.g;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation="source-over";g.drawImage(b.c,X,Y,w,h,0,0,w,h);g.setTransform(DPR,0,0,DPR,-X,-Y);LKL.used=true;return g}
-/* called at the end of every drawn frame: the layer shows only while a lock is drawing on it */
-function lockLayerSync(){if(!LKL.c)return;const on=LKL.used;LKL.used=false;const d=on?"":"none";if(LKL.c.style.display!==d)LKL.c.style.display=d}
+ if(EMB)return true;const{P,cx,cy}=lockGeo(),e=P*1.25;lockBlit(b,cx-e,cy-e,2*e,2*e);return false}
 function drawLock(t){if(lockStill()){placeEmbed();return}const{R,P,cx,cy}=lockGeo(),T=now(),dt=Math.min(.05,(T-lastT)/1000);
-if(LKF&&LKF.drag&&LKF.drag.k==="copy"&&LKF.tip){const s_=LKF.def.steps[LKF.step];if(s_&&s_.t==="copy")gcopy(LKF,LKF.drag,LKF.tip,s_,dt)}if(EMB){placeEmbed();return}
-const L=(layerOn()&&!fade&&LOCKBG&&LOCKBG.shown)?lockLayer(cx,cy,P):null,keep=ctx;if(L)ctx=L;
-try{if(lockId===4)drawL4(cx,cy,R,LK4,true);else if(FIGS[lockId])drawFig(cx,cy,R,LKF,true);else{stepAuto(dt);drawL1(cx,cy,R,LK,true)}drawHelp(cx,cy,R)}finally{ctx=keep}}
+if(LKF&&LKF.drag&&LKF.drag.k==="copy"&&LKF.tip){const s_=LKF.def.steps[LKF.step];if(s_&&s_.t==="copy")gcopy(LKF,LKF.drag,LKF.tip,s_,dt)}if(EMB)placeEmbed();else if(lockId===4)drawL4(cx,cy,R,LK4,true);else if(FIGS[lockId])drawFig(cx,cy,R,LKF,true);else{stepAuto(dt);drawL1(cx,cy,R,LK,true)}drawHelp(cx,cy,R)}
+/* finger size (1 Dec 2026): on a touch screen a grab or snap reaches at least 30 screen pixels (Apple asks for 44-point
+   targets; this is a bit more than their radius, as a fingertip covers what it aims at) */
+const FINGER=matchMedia("(pointer:coarse)").matches;function FPX(px){return FINGER?Math.max(px,30):px}
 function toLocal(x,y){const{R,cx,cy}=lockGeo();return[(x-cx)/R,(y-cy)/R]}
 const angDeg=(c,p)=>Math.atan2(p[1]-c[1],p[0]-c[0])*180/Math.PI;
 function markArc(cov,from,d){const T=now(),n=Math.ceil(Math.abs(d));for(let j=0;j<=n;j++){const g=from+d*j/Math.max(1,n),i=((Math.floor(g)%360)+360)%360;if(!cov[i])cov[i]=T}}
-function lkDown(x,y){HELP=null;if(LK.won||LK.auto)return;const p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.1,28/R);let d=null;
+function lkDown(x,y){HELP=null;if(LK.won||LK.auto)return;const p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.1,FPX(28)/R);let d=null;
 if(!LK.dA&&dist(p,L1.B)<hit)d={k:"A",ctr:L1.A,cov:LK.cA};else if(!LK.dB&&dist(p,L1.A)<hit)d={k:"B",ctr:L1.B,cov:LK.cB};
 else if(LK.C){for(const n of["A","B","C"])if(dist(p,L1[n])<hit){d={k:"line",from:n};break}}
 if(!d)return;if(d.ctr){d.prev=angDeg(d.ctr,p);d.dir=0;const a=d.prev*Math.PI/180;LK.tip=[d.ctr[0]+Math.cos(a)*L1.r,d.ctr[1]+Math.sin(a)*L1.r]}else LK.tip=L1[d.from].slice();
@@ -141,7 +136,7 @@ LK.drag=d;LK.trail.push({p:LK.tip.slice(),t:now(),brk:true})}
 function lkMove(x,y){const d=LK.drag;if(!d)return;const p=toLocal(x,y);
 if(d.ctr){const a=angDeg(d.ctr,p);let dl=a-d.prev;while(dl>180)dl-=360;while(dl<-180)dl+=360;if(Math.abs(dl)>60)return;markArc(d.cov,d.prev,dl);d.prev=a;if(dl)d.dir=Math.sign(dl);
 const r=a*Math.PI/180;LK.tip=[d.ctr[0]+Math.cos(r)*L1.r,d.ctr[1]+Math.sin(r)*L1.r];if(Math.random()<.25)sfxTick()}else LK.tip=p;LK.trail.push({p:LK.tip.slice(),t:now()})}
-function lkUp(x,y){const d=LK.drag;if(!d)return;LK.drag=null;const p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.1,28/R);
+function lkUp(x,y){const d=LK.drag;if(!d)return;LK.drag=null;const p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.1,FPX(28)/R);
 if(d.ctr){if(covered(d.cov,NEED[d.k]))LK.auto={k:d.k,ctr:d.ctr,cov:d.cov,ang:d.prev,dir:d.dir||-1};return}
 let to=null;for(const n of["A","B","C"])if(n!==d.from&&dist(p,L1[n])<hit)to=n;if(!to)return;const key=[d.from,to].sort().join("");
 if((key==="AC"||key==="BC")&&!LK[key]){LK[key]=now();sfxChime(false);if(LK.AC&&LK.BC)win1()}}
@@ -189,7 +184,7 @@ if(live&&!lk.drag&&!lk.anim){const t=T/1000,pb=R*.035,st=l4Next(lk),mid=(a,b)=>{
 if(st==="AC"||st==="AB")L4SIDE[st].forEach(([a,b],i)=>pulse(...mid(a,b),pb,t+i*.5));
 else if(st==="A"){pulse(...Q("A"),pb,t);pulse(...Q("D"),pb,t+.5)}
 else if(st==="slide"){const g=lk.ghost,ps=g?Object.values(g.pts):["A","B","C"].map(n=>L4[n]),c=[(ps[0][0]+ps[1][0]+ps[2][0])/3,(ps[0][1]+ps[1][1]+ps[2][1])/3];pulse(...P(c),pb,t);if(g&&g.pivot)pulse(...P(g.pts[g.pivot]),pb,t+.5)}}}
-function l4Down(x,y){HELP=null;const lk=LK4;if(lk.won||lk.anim)return;const p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.08,24/R),st=l4Next(lk);let d=null;
+function l4Down(x,y){HELP=null;const lk=LK4;if(lk.won||lk.anim)return;const p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.08,FPX(24)/R),st=l4Next(lk);let d=null;
 if(st==="AC"||st==="AB"){for(const[i,j]of[[0,1],[1,0]]){const[a,b]=L4SIDE[st][i];if(segD(p,L4[a],L4[b])<hit){d={k:st,tgt:L4SIDE[st][j],start:p,base:[L4[a].slice(),L4[b].slice()]};lk.ghost={t:"s",p:L4[a].slice(),q:L4[b].slice()};break}}}
 else if(st==="A"){for(const[v,w]of[["A","D"],["D","A"]])if(dist(p,L4[v])<hit*1.6){lk.ghost=wedgeOf(v);d={k:"A",tgt:w,start:p,V0:L4[v].slice()};break}}
 else if(st==="slide"){const g=lk.ghost;if(g&&inPoly(p,Object.values(g.pts)))d={k:"slide",last:p};
@@ -242,7 +237,7 @@ let EMB=null,FIGP=null;const capE=document.getElementById("cap");
 const homeLock=id=>id!==1&&id!==4&&!!PROOF(id)&&PROOF(id).kind!=="read";
 function needFig(){if(window.EuclidFigure)return Promise.resolve();if(FIGP)return FIGP;const add=(tag,at)=>new Promise((res,rej)=>{const e=document.createElement(tag);Object.assign(e,at);e.onload=res;e.onerror=rej;document.head.appendChild(e)});
  FIGP=Promise.all([add("link",{rel:"stylesheet",href:`figure.css?v=${BUILD}`}),add("script",{src:`figure.js?v=${BUILD}`})]).catch(e=>{FIGP=null;throw e});return FIGP}
-function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),w=P*1.5,h=w*420/640,k=`${cx-w/2},${cy-h/2},${w},${h}`;if(EMB.k===k)return;EMB.k=k;Object.assign(EMB.box.style,{left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"})}
+function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),w=P*EMB_W(),h=w*420/640,k=`${cx-w/2},${cy-h/2},${w},${h}`;if(EMB.k===k)return;EMB.k=k;Object.assign(EMB.box.style,{left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"})}
 function showEmbed(id){hideEmbed();const box=document.createElement("div");box.className="plate fixed";document.body.appendChild(box);EMB={id,box,fig:null};placeEmbed();capE.textContent="";capE.style.display="none";
  needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m)});box.classList.toggle("lite",!!S.lite)}},()=>toast("The lock could not load. Check your connection and try again."))}
 function hideEmbed(){if(EMB){if(EMB.fig)EMB.fig.destroy();EMB.box.remove()}EMB=null;capE.style.display="none"}
@@ -364,7 +359,7 @@ const a=lk.auto;if(a){const step=560*dt*a.dir,o=a.o,c=lk.pts[o.c];markArc(o.cov,
 if(o.cov.every(v=>v>0)){lk.auto=null;const st=lk.def.steps[lk.step];lk.spark=lk.spark||{};st.show.forEach(n=>lk.spark[n]=T);figDone(lk)}}}
 const linger=(lk,ms)=>{const g=lk.ghost;setTimeout(()=>{if(lk.ghost===g)lk.ghost=null},ms)};
 const snapTo=(lk,to,dur,done)=>{lk.anim={f:JSON.parse(JSON.stringify(lk.ghost)),to,t0:now(),dur,done}};
-function figDown(x,y){HELP=null;const lk=LKF;if(!lk||lk.won||lk.anim||lk.auto)return;const st=lk.def.steps[lk.step];if(!st)return;const pt=lk.pts,p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.08,24/R);let d=null;
+function figDown(x,y){HELP=null;const lk=LKF;if(!lk||lk.won||lk.anim||lk.auto)return;const st=lk.def.steps[lk.step];if(!st)return;const pt=lk.pts,p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.08,FPX(24)/R);let d=null;
 if(st.t==="line"){for(const n of[st.a,st.b])if(dist(p,pt[n])<hit*1.3){d={k:"line",from:n,to:n===st.a?st.b:st.a};lk.tip=pt[n].slice();break}}
 else if(st.t==="tri"){if(inPoly(p,st.p.map(n=>pt[n]))){lk.spark=lk.spark||{};lk.spark[st.p[2]]=now();figDone(lk);return}}
 else if(st.t==="short"){if(st.lines.some(([a,b])=>segD(p,pt[a],pt[b])<hit*1.4)||st.show.some(n=>dist(p,pt[n])<hit*1.8)){lk.spark=lk.spark||{};st.show.forEach(n=>lk.spark[n]=now());figDone(lk);return}}
@@ -399,7 +394,7 @@ if(bd<.07){const sh=[g.tgt[bi][0]-g.pts[bi][0],g.tgt[bi][1]-g.pts[bi][1]];g.pts.
 else{const c=g.pts[g.pivot],da=wrapA(ang2(c,p)-ang2(c,d.last));if(dist(p,c)>.06)for(let i=0;i<n;i++)if(i!==g.pivot)g.pts[i]=rot2(g.pts[i],c,da);if(Math.random()<.15)sfxTick();
 for(let i=0;i<n;i++){if(i===g.pivot||dist(g.pts[i],g.tgt[i])>.05)continue;lk.drag=null;g.pts=g.tgt.map(q=>q.slice());lk.ghost=null;figDone(lk);return}}d.last=p}
 lk.trail.push({p:lk.tip.slice(),t:now()})}
-function figUp(x,y){const lk=LKF;if(!lk)return;const d=lk.drag;if(!d)return;lk.drag=null;const st=lk.def.steps[lk.step],pt=lk.pts,p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.08,24/R);
+function figUp(x,y){const lk=LKF;if(!lk)return;const d=lk.drag;if(!d)return;lk.drag=null;const st=lk.def.steps[lk.step],pt=lk.pts,p=toLocal(x,y),{R}=lockGeo(),hit=Math.max(.08,FPX(24)/R);
 if(d.k==="line"){if(dist(p,pt[d.to])<hit*1.3)figDone(lk)}
 else if(d.k==="ext"){const f=lk.ext.f;lk.ext=null;if(f>.3)figDone(lk)}
 else if(d.k==="circ"){if(st.show.every(n=>covered(d.o.cov,needDeg(pt[st.c],pt[n]))))lk.auto={o:d.o,ang:d.prev,dir:d.dir||1}}

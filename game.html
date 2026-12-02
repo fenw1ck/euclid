@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #ltimer{position:fixed;left:50%;top:calc(var(--hudb,54px) + 6px);transform:translateX(-50%);width:min(300px,72vw);height:22px;z-index:5;background:rgba(0,0,0,.45);border-radius:6px;overflow:hidden;pointer-events:none}#ltimer i{position:absolute;inset:2px;background:#e0b040;border-radius:4px;transform-origin:left center;will-change:transform}#ltimer i[data-low="1"]{background:#e0402a}#ltimer span{position:relative;display:block;text-align:center;font:13px/22px Georgia,serif;color:#fff;text-shadow:0 1px 2px #000}
 #perf{position:fixed;left:50%;top:calc(var(--hudb,54px) + 32px);transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 8px;font:12px/1.4 ui-monospace,Menlo,monospace;pointer-events:none;display:none;white-space:nowrap}
 /* ⚙ panel (1 Dec 2026): Site, Menu, Speed, Simple and Music live behind the gear, so the top row holds only what a scene needs */
-#gear{position:fixed;left:10px;top:calc(var(--hudb,54px) + 6px);z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:min(360px,calc(100vw - 20px));padding:8px;background:rgba(20,16,10,.88);border:1px solid rgba(230,190,110,.45);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.5)}#gear #gmus{flex-basis:100%}#gearb{font-size:17px;padding:5px 10px}#gearb.on,#gear .tog.on{background:rgba(227,176,75,.85);color:#1d140a}
+#gearb{font-size:17px;padding:5px 10px}#gearb.on{background:rgba(227,176,75,.85);color:#1d140a}
 #hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:5;max-width:calc(100vw - 20px)}body.shudon #hud{max-width:calc(100vw - 130px)}@media (max-width:520px){#hud{gap:4px}#hud .btn{padding:6px 7px;font-size:13px}}#hud .tog.on{background:rgba(227,176,75,.85);color:#1d140a}
 .btn{background:rgba(20,16,10,.55);border:1px solid rgba(230,190,110,.45);color:#f3e6c4;border-radius:10px;padding:7px 11px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;line-height:1.2}
 #music{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:6px;background:rgba(20,16,10,.62);border:1px solid rgba(230,190,110,.4);border-radius:12px;padding:5px 7px;font:13px system-ui,sans-serif}
@@ -44,19 +44,19 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:max-content;max-width:88vw;font:15px/1.35 Georgia,serif;text-align:center;color:#f3e6c4;background:rgba(15,12,8,.72);border:1px solid rgba(230,190,110,.35);border-radius:10px;padding:6px 12px;z-index:5;display:none;pointer-events:none}
 #menu{position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:6;gap:12px;flex-wrap:wrap;justify-content:center;max-width:94vw}.btn.big{font-size:17px;padding:11px 18px}#menu .mode{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:180px}#menu .mode small{font:12px system-ui;color:#d9c49a;font-weight:400}
 #tabs{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;gap:4px;background:rgba(20,16,10,.85);border:1px solid rgba(230,190,110,.5);border-radius:12px;padding:4px;max-width:96vw;overflow-x:auto}#tabs .btn{white-space:nowrap}#tabs .btn.on{background:#c9a55a;color:#1a120a}
-#bag,#solved,#settings{top:calc(50% + 24px)!important;max-height:calc(90vh - 56px)!important}
+#bag,#solved{top:calc(50% + 24px)!important;max-height:calc(90vh - 56px)!important}#settings{max-height:calc(100% - 24px)!important;z-index:12!important}
 #solved,#settings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(760px,94vw);overflow:auto;background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;color:#f3e6c4;font:15px/1.45 Georgia,serif}
 #solved .bh,#settings .bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#solved .bh b,#settings .bh b{font-size:20px}#solved .bh span{flex:1;color:#d9c49a}#settings .bh span{flex:1}
 #solved .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}#solved .sp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:10px;border:1px solid #6a5434;background:radial-gradient(#2a1f14,#17110b);color:#f3e6c4;font:13px Georgia;cursor:pointer}#solved .sp canvas{width:84px;height:84px;border-radius:6px}#solved .sp.no{opacity:.4;cursor:default}#solved .sp small{color:#cdb88e;font-size:11px;text-align:center;line-height:1.2}
 #solved .play{display:flex;flex-direction:column;gap:8px}#solved #svf{width:100%;aspect-ratio:640/420;border-radius:10px;background:#efe0bb;overflow:hidden}#solved .bbtn{display:flex;gap:8px;flex-wrap:wrap}
-#settings h3{margin:12px 0 6px;font-size:17px;color:#f3e2b4}#settings table{width:100%;border-collapse:collapse}#settings td{padding:4px 6px;border-top:1px solid #4a3a24}#settings .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#settings .btn.on{background:#c9a55a;color:#1a120a}#settings label{display:flex;gap:6px;align-items:center}#settings input[type=range]{accent-color:#e3b04b}#settings .musicslot #music{position:static;display:flex!important}#gear #music{position:static;margin:0;flex-wrap:wrap}
+#settings h3{margin:12px 0 6px;font-size:17px;color:#f3e2b4}#settings table{width:100%;border-collapse:collapse}#settings td{padding:4px 6px;border-top:1px solid #4a3a24}#settings .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#settings .btn.on{background:#c9a55a;color:#1a120a}#settings label{display:flex;gap:6px;align-items:center}#settings input[type=range]{accent-color:#e3b04b}#settings .musicslot #music{position:static;display:flex!important}#settings .musicslot #music{flex-wrap:wrap}
 @media (max-width:520px){#music select{max-width:92px}#music input{width:60px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><button class="btn" id="gearb" title="Settings: site, menu, speed, simple mode, music" aria-label="Settings" aria-expanded="false" aria-controls="gear">⚙</button><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button></div>
-<div id="gear" style="display:none" role="menu"><a class="btn" href="index.html" title="Back to Elemental Geometry">‹ Site</a><button class="btn" id="setb" style="display:none" title="All settings">⚙ Settings</button><button class="btn tog" id="speedb" title="Show or hide the speed meter">⏱ Speed</button><button class="btn tog" id="liteb" title="Simple mode: no glow, smoother on older phones">◇ Simple</button><button class="btn tog" id="musb" title="Music: song, volume, on or off" aria-expanded="false">♪ Music</button><div id="gmus"></div></div>
+<div id="hud"><button class="btn" id="gearb" title="Settings: sound, controls, speed, site" aria-label="Settings" aria-expanded="false" aria-controls="settings">⚙</button><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button></div>
+<div id="gmus" hidden></div>
 <div id="menu" style="display:none"><button class="btn big" id="cont">Continue</button><button class="btn big mode" id="newsch">New game: Scholar<small>just the locks, and the rooms between them</small></button><button class="btn big mode" id="newdc">New game: Dungeon Crawler<small>vines, traps, creatures, cooking and the Euler walk</small></button></div>
 <div id="music" style="display:none"><button class="btn" id="mute" title="Music on or off" aria-label="Music on or off">♪</button><select id="track" aria-label="Song"></select><button class="btn" id="nexttr" title="Next song" aria-label="Next song">⏭</button><input id="vol" type="range" min="0" max="1" step="0.01" aria-label="Music volume"></div>
 <button class="btn" id="toolb" style="display:none" aria-label="Your ax"><canvas width="88" height="88"></canvas></button>
@@ -64,35 +64,35 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 <div id="plaque"></div>
 <button class="btn" id="bagb" style="display:none" aria-label="Bag">Bag<span id="bagn"></span></button><div id="bag" role="dialog" aria-label="Bag"></div><div id="cook" class="dlg" role="dialog" aria-label="Cooking"></div><div id="keys" class="dlg" role="dialog" aria-label="Keys"></div>
 <div id="shud" style="display:none"><div id="hclock" hidden></div><div class="hpw"><i id="hhp"></i><b id="hhpt"></b></div><div id="hfuel" hidden></div><div id="hwep" hidden></div><button id="hkeys" aria-label="Keys" hidden>?</button></div>
-<div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" data-t="settings" role="tab">Settings</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
+<div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261201i"></script>
-<script src="thumbs.js?v=20261201i"></script>
-<script src="plants.js?v=20261201i"></script>
-<script src="world.js?v=20261201i"></script>
-<script src="core.js?v=20261201i"></script>
-<script src="tools.js?v=20261201i"></script>
-<script src="vines.js?v=20261201i"></script>
-<script src="garden.js?v=20261201i"></script>
-<script src="furniture.js?v=20261201i"></script>
-<script src="floors.js?v=20261201i"></script>
-<script src="bedroom.js?v=20261201i"></script>
-<script src="containers.js?v=20261201i"></script>
-<script src="items.js?v=20261201i"></script>
-<script src="creatures.js?v=20261201i"></script>
-<script src="kitchen.js?v=20261201i"></script>
-<script src="traps.js?v=20261201i"></script>
-<script src="engine.js?v=20261201i"></script>
-<script src="game/base.js?v=20261201i"></script>
-<script src="game/audio.js?v=20261201i"></script>
-<script src="game/draw.js?v=20261201i"></script>
-<script src="game/intro.js?v=20261201i"></script>
-<script src="game/locks.js?v=20261201i"></script>
-<script src="game/halls.js?v=20261201i"></script>
-<script src="game/map.js?v=20261201i"></script>
-<script src="game/rooms.js?v=20261201i"></script>
-<script src="game/systems.js?v=20261201i"></script>
-<script src="game/ui.js?v=20261201i"></script>
+<script src="proofs.js?v=20261201j"></script>
+<script src="thumbs.js?v=20261201j"></script>
+<script src="plants.js?v=20261201j"></script>
+<script src="world.js?v=20261201j"></script>
+<script src="core.js?v=20261201j"></script>
+<script src="tools.js?v=20261201j"></script>
+<script src="vines.js?v=20261201j"></script>
+<script src="garden.js?v=20261201j"></script>
+<script src="furniture.js?v=20261201j"></script>
+<script src="floors.js?v=20261201j"></script>
+<script src="bedroom.js?v=20261201j"></script>
+<script src="containers.js?v=20261201j"></script>
+<script src="items.js?v=20261201j"></script>
+<script src="creatures.js?v=20261201j"></script>
+<script src="kitchen.js?v=20261201j"></script>
+<script src="traps.js?v=20261201j"></script>
+<script src="engine.js?v=20261201j"></script>
+<script src="game/base.js?v=20261201j"></script>
+<script src="game/audio.js?v=20261201j"></script>
+<script src="game/draw.js?v=20261201j"></script>
+<script src="game/intro.js?v=20261201j"></script>
+<script src="game/locks.js?v=20261201j"></script>
+<script src="game/halls.js?v=20261201j"></script>
+<script src="game/map.js?v=20261201j"></script>
+<script src="game/rooms.js?v=20261201j"></script>
+<script src="game/systems.js?v=20261201j"></script>
+<script src="game/ui.js?v=20261201j"></script>
 </body>
 </html>
