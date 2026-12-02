@@ -28,7 +28,7 @@ function pulse(x,y,base,t,c="255,176,60"){const f=(t*1.1)%1;ctx.strokeStyle=`rgb
       Nothing else is kept while a lock is open.
    6. Full-screen backdrops (the lock's wood and plate, the front doors' wall) are let go when you leave them. */
 const RUSE=new Map();let RPLACE=null,RLAST=null;
-const isRoom=()=>scene==="hall"||scene==="green";
+const isRoom=()=>scene==="hall";
 const placeTag=()=>RPLACE!=null?RPLACE:isRoom()?hallId:scene==="lock"?"lock:"+lockId:scene;
 function rTouch(name,key){const k=name+"\u0000"+key;let t=RUSE.get(k);if(!t)RUSE.set(k,t=new Set());t.add(placeTag())}
 /* the places next to room n, as rule 4 says: rooms to walk into, and the locks of amber doors */
@@ -62,7 +62,7 @@ const wake=(ms=1500)=>{WAKE=Math.max(WAKE,now()+ms)};
 for(const ev of["pointerdown","pointermove","pointerup","wheel","keydown","keyup","resize","focus"])addEventListener(ev,()=>wake(),{passive:true,capture:true});
 addEventListener("gamepadconnected",()=>{PADS=true;wake()});addEventListener("gamepaddisconnected",()=>{PADS=navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean)});
 function moving(T){if(fade||T<WAKE||PADS)return true;if(!IDLE_MS[scene])return true;if(scene==="lock")return!EMB&&!!(HELP||LK.drag||LK.auto||LK4.drag||LK4.anim||(LKF&&(LKF.drag||LKF.auto||LKF.anim||LKF.mv)));if(typeof KEYS!=="undefined"&&KEYS.size)return true;if(typeof TL!=="undefined"&&TL&&TL.walk)return true;
- if(scene==="hall"||scene==="green"){if((typeof CAM!=="undefined"&&CAM&&CAM.target)||FX.length||T-HURT<600||PLY.y>0||PLY.climb||(SWING&&T-SWING.t0<700)||SW||SWQ||VP.length||COOK)return true;
+ if(scene==="hall"){if((typeof CAM!=="undefined"&&CAM&&CAM.target)||FX.length||T-HURT<600||PLY.y>0||PLY.climb||(SWING&&T-SWING.t0<700)||SW||SWQ||VP.length||COOK)return true;
   const m=scene==="hall"&&!scholar()&&mobOf(hallId);if(m&&m.hp>0&&!m.friendly)return true}
  return false}
 const hasProgress=()=>S.solved.length>0;
@@ -76,7 +76,7 @@ async function wakeSync(){const want=scene==="lock"&&document.visibilityState===
 document.addEventListener("visibilitychange",wakeSync);
 function buzz(win){if(scene!=="lock"||!navigator.vibrate)return;try{navigator.vibrate(win?[25,70,25]:12)}catch(e){}}
 function go(s){scene=s;sceneT0=now();wake();wakeSync();if(s!=="lock"&&typeof EMB!=="undefined"&&EMB)hideEmbed();if(typeof BP!=="undefined"){BP=null;hidePlaque()}const show=(id,on)=>document.getElementById(id).style.display=on?"":"none";
-show("back",s==="lock"||s==="hall"||s==="green");show("relock",s==="hall");show("turnb",s==="hall");show("help",s==="lock");document.getElementById("menu").style.display=s==="title"?"flex":"none";if(typeof syncTitle==="function")syncTitle();
+show("back",s==="lock"||s==="hall");show("relock",s==="hall");show("turnb",s==="hall");show("help",s==="lock");document.getElementById("menu").style.display=s==="title"?"flex":"none";if(typeof syncTitle==="function")syncTitle();
 if(s!=="map"&&s!=="hall"&&s!=="doors"&&typeof MENU!=="undefined"&&MENU){MENU=null;syncTabs();hideDlgs()}HELP=null;SW=null;SWQ=null;VP.length=0;if(s==="doors"||s==="hall")checkAx();axIcon();if(typeof hudUpdate==="function")hudUpdate();if(s!=="hall"&&typeof cookClose==="function"&&COOK)cookClose()}
 function fadeTo(s,ms=700,cb){if(fade)return;fade={t0:now(),ms,s,cb,sw:false}}
 /* ---------- the speed meter (Settings → Speed, or game.html?perf=1) ----------
@@ -107,7 +107,7 @@ function slowWatch(T,active){const dt=T-SLOW.last;SLOW.last=T;const lite=S.lite,
 function frame(){const T=now(),t=(T-sceneT0)/1000,tick=Math.min(.1,(T-lastTick)/1000);lastTick=T;perfTick(T);slowWatch(T,moving(T));
 if(!moving(T)&&T-lastT<IDLE_MS[scene]*(S.saver?3:1)){sysTick(tick);if(!fade)roomWatch();requestAnimationFrame(frame);return}
 ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
-if(scene==="title")drawTitle(t);else if(scene==="intro")drawIntro(t);else if(scene==="doors")drawDoors(t);else if(scene==="lock")drawLock(t);else if(scene==="hall")drawHall(t);else if(scene==="map")drawMap(t);else if(scene==="green")drawGreen(t);
+if(scene==="title")drawTitle(t);else if(scene==="intro")drawIntro(t);else if(scene==="doors")drawDoors(t);else if(scene==="lock")drawLock(t);else if(scene==="hall")drawHall(t);else if(scene==="map")drawMap(t);
 if(scene==="doors"||scene==="hall"){drawVP();drawSwing();drawHold(now()/1000)}if(scene==="hall")drawSwingFP();drawLockTimer();cookDraw();sysTick(tick);
 if(fade){const u=(T-fade.t0)/fade.ms;if(u>=.5&&!fade.sw){fade.sw=true;go(fade.s);fade.cb&&fade.cb()}const a=u<.5?u*2:Math.max(0,2-u*2);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H);if(u>=1)fade=null}
 if(!fade)roomWatch();lastT=T;requestAnimationFrame(frame)}

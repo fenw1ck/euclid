@@ -26,7 +26,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
    - The places next to where you are are made ready while the phone is idle; everything else is let go.
    - A lock counts as a place. Next to a room are the rooms you can walk into now and the locks of its amber doors (plate drawn ahead, proof engine loaded). A covered door, whose lock is not yet available, uses no memory, nor does the room behind it.
    - While a lock is open, the only places kept are the lock and the room beyond it: finishing a lock takes you through into that room.
-10. **Art in `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
+10. **Art in `core.js`, `tools.js`, `vines.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
 11. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
 
 ### Files
@@ -54,12 +54,11 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
-- [ ] If the lock plates are still slow on phones, draw the proof figure into the game's canvas instead of an SVG layer over it.
-- [ ] Decide on the old top-down garden walk (`enterGreen` in `game/rooms.js`, unreachable since the glass doors lead straight to rooms): bring it back or delete it.
 
 ## Completed
 
 ### December 2026
+- **2 Dec: the old garden walk is gone.** The top-down walled garden (`enterGreen`, `enterGarden`, the "green" scene, `garden.js`), unreachable since glass doors lead straight into rooms, is deleted; greenhouse rooms are unchanged. The "draw the lock figure into the game canvas" task is dropped: the plates are fast enough on phones.
 - **2 Dec: Clothes tab.** The wardrobe hollows have their own tab, Clothes, next to Inventory. Tapping something wearable in Inventory and choosing Wear asks first ("Wear the Indigo Night Cape? It moves out of your bag into the cape hollow in Clothes"); yes moves it out of the bag into its hollow (anything already there comes back to the bag). In Clothes, tap a hollow to see what is in it and take it off.
 - **2 Dec: the shop.** While it is open a dark cover lies over the whole screen: Back, Turn round and the doors cannot be reached, a tap on the cover (or Back, or a walking key) only closes the shop, so it can no longer send you to another room. It now offers ten things fitted to the room: the health potion of its band, the next backpack and boots, necklaces of its band, weapons of its metal (bronze to room 24, iron to 38, starmetal after), two foods whose health grows with the room (a baked potato early, ratatouille late), scrolls for the locks around it, and weed killer, Ghost Draught, shield, soil or firewood; the rest picked once per room. Anything you sold can still be bought back.
 - **2 Dec: every lock tested on a simulated Android phone: 48 of 48 pass.** `tools/test-android.py` runs Chrome as a Pixel 7 (screen, pixel ratio, Android user agent, touch only). Lock 1 is played by real touch (two circle sweeps, two joins); lock 4 opens, takes a touch drag and wins; each of the 46 proof plates opens (419–480 ms, 440 on average), takes a touch drag on the figure, and is solved in the plate. Slowest frame while solving: 33 ms (locks 5, 29, 45); no page errors.

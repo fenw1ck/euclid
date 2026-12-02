@@ -424,7 +424,7 @@ const hasLock=id=>id===1||id===4||homeLock(id);
 let lockFrom="doors",hallStack=[];
 /* finishing a lock for the first time takes you through it, into the room beyond (1 Dec 2026); a replay of a solved
    lock still returns you to where you were */
-function throughLock(id){if(!WR(id))return fadeTo(lockFrom,900);const from=(lockFrom==="hall"||lockFrom==="green")?hallId:lockFrom==="doors"?0:null;if(from===null)hallStack=[];enterHall(id,from)}
+function throughLock(id){if(!WR(id))return fadeTo(lockFrom,900);const from=lockFrom==="hall"?hallId:lockFrom==="doors"?0:null;if(from===null)hallStack=[];enterHall(id,from)}
 function enterHall(id,via){const from=via!==undefined?via:scene==="hall"?hallId:scene==="doors"?0:null;crossWay(from,id);const k=hallStack.length;if(k>=2&&hallStack[k-2]===id)hallStack.pop();else hallStack.push(id);setView(id,from);hallId=id;CAM={x:entryX(id,from),z:Math.min(1.2,Math.max(0,roomGeo(id).RL-1.6)),target:null};VIEW.ty=VIEW.yaw=0; /* a step inside the door */fadeTo("hall",800);setTimeout(()=>{lockHint(id);save()},900)}
 /* (27 Nov 2026) coming into a room whose walls hold a lock you can open now: say which, and where it is from where you stand */
 function lockHint(n){if(scene!=="hall"||hallId!==n)return;const v=curView(),L=v.doors.filter(d=>d.id>0&&d.id<100&&doorState(d.id)==="amber"&&hasLock(d.id));if(!L.length)return;

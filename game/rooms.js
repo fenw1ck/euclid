@@ -118,58 +118,8 @@ let AXCUR={};function axCursor(x,y){let on=false;if(S.ax&&!SW){if(scene==="doors
   if(on&&!AXCUR[S.ax]){const c=document.createElement("canvas");c.width=c.height=40;TOOLS.drawAx(c.getContext("2d"),S.ax-1,24,38,38,-.7,{mirror:true});AXCUR[S.ax]=`url(${c.toDataURL()}) 6 10, pointer`}
   cv.style.cursor=on?AXCUR[S.ax]:(scene==="doors"&&(axSpotHit(x,y)||swordSpotHit(x,y))?"pointer":"")}
 
-/* ---------- greenhouses you walk through ----------
-   A glass door between two halls opens into a greenhouse: a walled garden from garden.js (Art-Assets), its own size
-   and layout for each pair of halls (8×16 up to 50×50 cells), with beds of plants and wild floors (irregular flagstone
-   or dirt paths, grass creeping in). Walk with WASD, the arrow keys, a controller (left stick or d-pad) or by tapping
-   where to go. Beds and the fountain block the way. The gate at the bottom leads back; the glass door at the top
-   leads on into the other hall. */
-let GHS=null;const KEYS=new Set();
-/* a junction greenhouse's garden: both gates lead back into the greenhouse */
-function enterGarden(n){const g=gardenOf(n);if(!g||!window.GARDEN)return;const P=GARDEN.plan(g.seed,{w:g.w,h:g.h}),gx=P.gate.x;
-  GHS={from:n,to:n,P,img:null,x:gx,y:P.h-1.4,dir:-Math.PI/2,walk:0,target:null,armed:false,top:{x:gx,y:.5}};fadeTo("green",800);return}
-function enterGreen(from,to){if(!window.GARDEN){enterHall(to);return}const a=Math.min(from,to),b=Math.max(from,to),P=GARDEN.plan(a*1000+b),gx=P.gate.x;
-  GHS={from,to,P,img:null,x:gx,y:P.h-1.4,dir:-Math.PI/2,walk:0,target:null,armed:false,top:{x:gx,y:.5}};fadeTo("green",800);
-  if(!S.walkHint){S.walkHint=1;save();setTimeout(()=>toast("Walk with WASD, the arrow keys, a controller, or tap where to go."),900)}}
-function greenFree(x,y){const P=GHS.P,R=.28;if(x<R||y<R||x>P.w-R||y>P.h-R)return false;
-  for(const[dx,dy]of[[-R,-R],[R,-R],[-R,R],[R,R]]){const cx=Math.floor(x+dx),cy=Math.floor(y+dy);if(cx<0||cy<0||cx>=P.w||cy>=P.h||P.cell[cy*P.w+cx]===2)return false}
-  if(P.fountain&&Math.hypot(x-P.fountain.x-.5,y-P.fountain.y-.5)<1.45)return false;return true}
-function greenInput(){let ix=0,iy=0;if(held("left"))ix--;if(held("right"))ix++;if(held("up"))iy--;if(held("down"))iy++;
-  const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.22){ix+=ax;iy+=ay}const b=i=>g.buttons[i]&&g.buttons[i].pressed;if(b(14))ix--;if(b(15))ix++;if(b(12))iy--;if(b(13))iy++}
-  if(ix||iy)GHS.target=null;else if(GHS.target){const dx=GHS.target[0]-GHS.x,dy=GHS.target[1]-GHS.y,d=Math.hypot(dx,dy);if(d<.12)GHS.target=null;else{ix=dx/d;iy=dy/d}}
-  const m=Math.hypot(ix,iy);return m>1?[ix/m,iy/m]:[ix,iy]}
-function drawGreen(t){const G=GHS;if(!G){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return}const P=G.P,dt=Math.min(.05,(now()-lastT)/1000);
-  if(!G.img)G.img=GARDEN.render(P,32,{wild:true});
-  /* move: one axis at a time, so you slide along beds instead of sticking */
-  const[ix,iy]=greenInput(),sp=3.4*bootSpeed()*dt;if(ix||iy){G.dir=Math.atan2(iy,ix);G.walk+=dt*9;const nx=G.x+ix*sp,ny=G.y+iy*sp;let moved=false;if(greenFree(nx,G.y)){G.x=nx;moved=true}if(greenFree(G.x,ny)){G.y=ny;moved=true}if(!moved)G.target=null}
-  if(G.y<P.h-2)G.armed=true;
-  if(!fade&&G.armed&&G.y>P.h-.62&&Math.abs(G.x-P.gate.x)<1.3){hallId=G.from;fadeTo("hall",700);return}
-  if(!fade&&G.y<.62&&Math.abs(G.x-G.top.x)<1.3){const to=G.to;GHS=null;enterHall(to);return}
-  /* camera follows, kept inside the glasshouse */
-  const s=clamp(Math.min(W,H)/10,30,70),vw=W/s,vh=H/s,cx=P.w<vw-2?P.w/2:clamp(G.x,vw/2-1,P.w-vw/2+1),cy=P.h<vh-2?P.h/2:clamp(G.y,vh/2-1,P.h-vh/2+1),ox=W/2-cx*s,oy=H/2-cy*s,X=x=>ox+x*s,Y=y=>oy+y*s;
-  ctx.fillStyle="#1a2420";ctx.fillRect(0,0,W,H);
-  /* the glass walls: a frame of panes round the garden */
-  const fw=.7;ctx.fillStyle="rgba(150,210,190,.25)";ctx.fillRect(X(-fw),Y(-fw),(P.w+2*fw)*s,(P.h+2*fw)*s);ctx.strokeStyle="rgba(230,250,240,.55)";ctx.lineWidth=Math.max(1,s*.05);
-  for(let i=0;i<=P.w;i+=2){ctx.beginPath();ctx.moveTo(X(i),Y(-fw));ctx.lineTo(X(i),Y(0));ctx.moveTo(X(i),Y(P.h));ctx.lineTo(X(i),Y(P.h+fw));ctx.stroke()}
-  for(let j=0;j<=P.h;j+=2){ctx.beginPath();ctx.moveTo(X(-fw),Y(j));ctx.lineTo(X(0),Y(j));ctx.moveTo(X(P.w),Y(j));ctx.lineTo(X(P.w+fw),Y(j));ctx.stroke()}
-  ctx.strokeStyle="#3d4a44";ctx.lineWidth=Math.max(2,s*.12);ctx.strokeRect(X(-fw),Y(-fw),(P.w+2*fw)*s,(P.h+2*fw)*s);ctx.strokeRect(X(0),Y(0),P.w*s,P.h*s);
-  ctx.drawImage(G.img,X(0),Y(0),P.w*s,P.h*s);
-  if(P.fountain)GARDEN.fountain(ctx,X(P.fountain.x+.5),Y(P.fountain.y+.5),s,t);
-  for(const q of P.props)if(q.t==="lantern")GARDEN.lantern(ctx,X(q.x),Y(q.y),s,t);
-  /* the way back (gate, bottom) and the glass door on (top), with the hall numbers */
-  GARDEN.gate(ctx,X(P.gate.x),Y(P.h+fw*.35),s);ctx.fillStyle="rgba(190,240,215,.55)";ctx.fillRect(X(G.top.x-.8),Y(-fw),1.6*s,fw*s);ctx.strokeStyle="#e8fff2";ctx.lineWidth=2;ctx.strokeRect(X(G.top.x-.8),Y(-fw),1.6*s,fw*s);
-  ctx.font=`600 ${Math.round(s*.36)}px Georgia,serif`;ctx.textAlign="center";ctx.fillStyle="#f3e6c4";ctx.fillText("1."+G.to,X(G.top.x),Y(-fw-.15));ctx.fillText("1."+G.from,X(P.gate.x),Y(P.h+fw+.55));
-  pulse(X(G.top.x),Y(.2),s*.35,t,"180,255,210");
-  if(G.target){ctx.strokeStyle="rgba(255,240,200,.6)";ctx.lineWidth=2;circ(X(G.target[0]),Y(G.target[1]),s*.25);ctx.stroke()}
-  /* you, seen from above: a cloak, a hood, a step in your stride */
-  const px=X(G.x),py=Y(G.y),bob=Math.sin(G.walk)*.04*s,r=s*.3;ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(px+2,py+r*.5,r*1.05,r*.5,0,0,7);ctx.fill();
-  ctx.save();ctx.translate(px,py-bob);ctx.rotate(G.dir+Math.PI/2);ctx.fillStyle="#2e3f73";ctx.beginPath();ctx.ellipse(0,r*.15,r,r*.8,0,0,7);ctx.fill();ctx.strokeStyle="#1c2748";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle="#d9b38c";ctx.beginPath();ctx.arc(0,-r*.35,r*.45,0,7);ctx.fill();ctx.fillStyle="#3a2a1c";ctx.beginPath();ctx.arc(0,-r*.2,r*.45,0,Math.PI);ctx.fill();ctx.restore();
-  /* light through the glass roof */
-  const lg=ctx.createRadialGradient(W*.3,H*.2,0,W*.5,H*.5,Math.max(W,H)*.8);lg.addColorStop(0,"rgba(255,250,220,.12)");lg.addColorStop(1,"rgba(0,20,10,.35)");ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
-function greenTap(x,y){const G=GHS;if(!G)return;const s=clamp(Math.min(W,H)/10,30,70),P=G.P,vw=W/s,vh=H/s,cx=P.w<vw-2?P.w/2:clamp(G.x,vw/2-1,P.w-vw/2+1),cy=P.h<vh-2?P.h/2:clamp(G.y,vh/2-1,P.h-vh/2+1);
-  G.target=[clamp(cx+(x-W/2)/s,.3,P.w-.3),clamp(cy+(y-H/2)/s,0,P.h)]}
-addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if((scene==="green"||scene==="hall")&&!MENU&&!SHOP&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+const KEYS=new Set();
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
 addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
 
 
@@ -189,7 +139,6 @@ const ROOMLOOK={greenhouse:{wl:[150,190,170],wr:[140,182,162],ce:[178,208,212],f
   library:{wl:[92,60,38],wr:[86,56,36],ce:[66,44,30],fa:[118,38,40],fb:[110,34,38],far:[92,60,38],rug:[46,52,96],win:false}};
 function roomType(n){const r=WR(n);return r&&ROOMTYPES.includes(r.kind)?r.kind:"corridor"} /* fixed by the building plan (world.js) */
 /* a junction greenhouse's garden: its seed and its size, fixed in the plan */
-const gardenOf=n=>WR(n)&&WR(n).garden;
 let CAM={x:0,z:0,target:null};
 /* looking around (25 Nov 2026, ENGINE.look): L toggles look mode (pointer lock: move the mouse to turn, forward to look up,
    a click acts on what is under the crosshair, Esc stops); holding the right mouse button looks too; so does a pad's right
