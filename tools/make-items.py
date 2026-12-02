@@ -37,7 +37,7 @@ JS = r"""async()=>{
  const ids=[...ITEMS.map(i=>i.id),"chest","potato-red","potato-purple","potato-brown","potato-baked","burnt","firewood"];
  for(const p of PLANTS.list){const H=PLANTS.harvest(p);if(!H||H.tuber)continue;ids.push("produce-"+p.id);if(H.ingredient)ids.push("cooked-"+p.id)}
  for(const r of EN.cook.RECIPES)ids.push("dish-"+r.id);
- for(const w of EN.combat.allWeapons())ids.push(w);
+ for(const w of EN.combat.allWeapons())ids.push(w);for(const w of Object.keys(EN.combat.SPECIAL||{}))ids.push(w);
  const TIER={low:"low (rooms 1-30)",mid:"mid (rooms 20-40)",high:"high (rooms 30-48)"},rows=[];
  const cv=document.createElement("canvas");cv.width=cv.height=96;const g=cv.getContext("2d");
  for(const id of [...new Set(ids)]){const it=itemById(id);if(!it)continue;

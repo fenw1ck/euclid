@@ -54,11 +54,12 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
-- [ ] Waiting on uses: Lapis Pendant, Golden Ratio Torc, Bronze Gnomon Blade, Starmetal Sword, Zinnia, French Marigold.
+- [ ] Trap panels: every room with traps has a panel; solve its peg puzzle (triangular peg solitaire, harder deeper in) to switch the room's traps off. Golden Ratio Torc: switches a room's traps off without the puzzle.
 
 ## Completed
 
 ### December 2026
+- **2 Dec: the last items.** Zinnias and French marigolds are greenhouse decor only: nothing to pick, and they are out of the items table (any in a bag are removed). The Lapis Pendant turns aside all fire while worn, and never wears out. The two ornamental swords are real blades now: the Bronze Gnomon Blade (rooms 5–20; 5 damage, 20 uses) and the Starmetal Sword of the Fallen Star (only one, in room 39, never in the shop; 40 damage, reach 2.1 m, 150 uses: the best weapon in the game). Old saves holding the old swords get the new blades.
 - **2 Dec: chalice, wreath, cloak.** Drink from a Silver Chalice (Use; three in the house) and every statue shop asks 10% less, for good (up to 30% with all three). Wear the Laurel Wreath and the vines on a lock you may open wither as you walk into its room, without the ax (falling leaves when the door is in view); it crumbles after five doors. Carry or wear the Constellation Cloak (room 45) and the bag has a Constellation tab: the relationship map as a night sky, solved propositions shining white, the rest grey.
 - **2 Dec: travel.** Use the Ebony Straightedge, the Iron Compass or the Brass Astrolabe in a room, then tap a room on the map: you are there at once, walking no doorways, so no doorway traps are set (and its creature is back). Straightedge: up to three rooms away, used up. Compass: any room you can reach, 3 uses. Astrolabe: any room you can reach, then Use it again to come straight back; 3 trips.
 - **2 Dec: creatures.** A room's creature comes back, whole, every time you walk into the room again. Play the Tortoiseshell Lyre (Use) near an angry creature and it grows calm; three songs, then the lyre is used up. Wearing the Indigo Night Cape (found from room 30), creatures don't notice you: every one stays calm unless you strike it.

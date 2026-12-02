@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261203k";
+const BUILD="20261203l";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -91,7 +91,7 @@ const ITEMS=[
 {id:"scroll-parallels",kind:"scroll",name:"Scroll of Parallels",price:25,desc:"Traces the lines that never meet (Props 27–34)."},
 {id:"scroll-areas",kind:"scroll",name:"Scroll of Equal Areas",price:30,desc:"Shows which shape slides onto which (Props 35–45)."},
 {id:"scroll-squares",kind:"scroll",name:"Scroll of Squares",price:40,desc:"The last three locks, step by glowing step (Props 46–48)."},
-{id:"necklace-lapis",kind:"necklace",name:"Lapis Pendant",price:12,desc:"A blue stone cut as a perfect hexagon on a braided cord."},
+{id:"necklace-lapis",kind:"necklace",fire:1,name:"Lapis Pendant",price:12,desc:"A blue stone cut as a perfect hexagon on a braided cord."},
 {id:"necklace-fire-weak",kind:"necklace",name:"Ember Charm",price:15,fire:.3,desc:"One lick of flame on a bronze chain. Worn, it takes 30% of the harm from fire."},
 {id:"necklace-fire-strong",kind:"necklace",name:"Twin Flame Pendant",price:35,fire:.6,desc:"Two licks of flame on a silver chain. Worn, it takes 60% of the harm from fire."},
 {id:"necklace-fire-powerful",kind:"necklace",name:"Triple Flame Amulet",price:80,fire:.98,desc:"Three licks of flame on a gold chain. Worn, fire barely touches you: 98% of its harm is turned aside."},
@@ -102,8 +102,6 @@ const ITEMS=[
 {id:"necklace-heal-effective",kind:"necklace",name:"Effective Caduceus",price:45,regen:3,desc:"A silver caduceus. Worn, it heals you 3 health a minute."},
 {id:"necklace-heal-reckless",kind:"necklace",name:"Reckless Caduceus",price:90,regen:10,desc:"A gold caduceus with full wings. Worn, it heals you 10 health a minute."},
 {id:"necklace-gold",kind:"necklace",name:"Golden Ratio Torc",price:30,desc:"A neck ring whose spirals grow by the same proportion every turn."},
-{id:"sword-bronze",kind:"sword",name:"Bronze Gnomon Blade",price:18,desc:"Its blade casts a shadow that tells the hour. Ornamental, and sharp only in theory."},
-{id:"sword-star",kind:"sword",name:"Starmetal Sword",price:40,desc:"Forged from a fallen star; its edge is a perfectly straight line."},
 {id:"boots-sandals",kind:"boots",name:"Scholar's Sandals",price:8,speed:1.25,find:1,desc:"Strapped sandals, worn smooth by a thousand walks between the columns. Walk a quarter faster."},
 {id:"boots-wayfarer",kind:"boots",name:"Wayfarer's Boots",price:30,speed:1.5,find:2,desc:"Laced hunting boots with a long tongue. Walk half again as fast."},
 {id:"boots-winged",kind:"boots",name:"Winged Sandals",price:70,speed:1.8,find:3,desc:"Gold straps with small wings at the ankle, like Hermes'. Walk nearly twice as fast."},
