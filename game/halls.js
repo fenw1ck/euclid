@@ -92,7 +92,7 @@ function farFixture(o,pr,col,f,D,XS,t,HS,RT,near){const xl=o.x/XS,w=(o.len||.3)/
  /* on the wall behind the view's start the picture reads the right way round from inside the room */
  const ya=o.kind==="shelf"?-1.0:-1.3,yb=o.kind==="shelf"?1.1:-.2,x0=near?xl+w/2:xl-w/2,x1=near?xl-w/2:xl+w/2;if(Math.min(fwd3(x0*XS,D),fwd3(x1*XS,D))<.3)return;
  const at=(u,v)=>pr(x0+(x1-x0)*u,ya+(yb-ya)*v,D),q=[at(0,0),at(1,0),at(1,1),at(0,1)];
- if(o.kind==="shelf"){const img=shelfImg(o.seed);mapOnDoor(img,at,q)}
+ if(o.kind==="shelf"){const img=shelfImg(o.seed);mapOnDoor(img,at,q);if(!scholar())hallHits.push({kind:"shelf",seed:o.seed,poly:q})}
  else{const img=paintPic(o.id,Math.abs(q[3][1]-q[0][1])*DPR);mapOnDoor(img,at,q);ctx.strokeStyle=col([210,160,60],fw);ctx.lineWidth=Math.max(2,12/fw);poly(q);ctx.stroke();hallHits.push({poly:q,kind:"art",id:o.id})}
  ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(fw-1)*.15)*1.15,0,.8)})`;poly(q);ctx.fill()}
 /* armchairs (27 Nov 2026): every armchair has 1 to 5 coins down the side of its cushion, found once by searching it

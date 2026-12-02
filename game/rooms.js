@@ -184,11 +184,11 @@ function roomSurfaces(RT,pr,col,quad,f,Zr,t){const FY=1.1,CY=-1.75,ZN=.4,RW=CURG
   else if(RT==="library"){ /* a dado rail all round */
     ctx.strokeStyle="rgba(200,160,90,.45)";ctx.lineWidth=1.5;ctx.beginPath();for(const sd of[-1,1])line3([sd*RW,.2,a],[sd*RW,.2,b]);for(const z of[a,b])line3([-RW,.2,z],[RW,.2,z]);ctx.stroke()}}
 /* furniture and plants that differ by room */
-const SHELF={},shelfImg=seed=>{rTouch("SHELF",seed);return SHELF[seed]||(SHELF[seed]=FURNITURE.bookshelf(220,380,seed))};
+const SHELF={},shelfImg=seed=>{const un=!scholar()&&!(S.shelvesRead||{})[seed],k=seed+(un?"u":"");rTouch("SHELF",k);return SHELF[k]||(SHELF[k]=FURNITURE.bookshelf(220,380,seed,un))};
 function shelfOnWall(pr,col,s,za,zb,seed){const HW=1.49,ya=-1.0,yb=1.1,img=shelfImg(seed),iw=img.width,ih=img.height,at=(u,v)=>pr(s*HW,ya+v*(yb-ya),s<0?za+u*(zb-za):zb-u*(zb-za)),N=8;
   for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
     ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
-  const zc=(za+zb)/2;ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(zc-1)*.15)*1.15,0,.8)})`;poly([at(0,0),at(1,0),at(1,1),at(0,1)]);ctx.fill()}
+  const zc=(za+zb)/2;ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(zc-1)*.15)*1.15,0,.8)})`;poly([at(0,0),at(1,0),at(1,1),at(0,1)]);ctx.fill();if(!scholar())hallHits.push({kind:"shelf",seed,poly:[at(0,0),at(1,0),at(1,1),at(0,1)]})}
 
 
 /* ---------- room sizes, indoor floors and bedrooms ----------

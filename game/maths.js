@@ -1,0 +1,32 @@
+/* ---------- bookshelves and the Mathematics tab (2 Dec 2026) ----------
+   The bag's Mathematics tab names the maths behind each minigame. Every bookshelf you have not read has its middle
+   shelf's books lying flat in a stack; tap it to read it, and the books stand up. Each shelf read reveals the next
+   piece, in order: the basic idea of all four games first, then the reasons, then the deeper results.
+   Saved: S.shelvesRead[seed] = 1, S.maths = pieces revealed. */
+const MATHS=[
+ {name:"Euler Traps",where:"the pressure plates in trapped rooms"},
+ {name:"Triangular Peg Solitaire",where:"the shop's game"},
+ {name:"Knight's Tour",where:"the trap panel by the doors"},
+ {name:"Tower of Hanoi",where:"the stacked dishes in kitchens"}];
+/* the pieces, in the order they are revealed: [game, title, text] */
+const MATHBITS=[
+ [0,"Every edge once","A walk that crosses every line of a drawing exactly once is called an Euler path. Before you start, count how many lines meet at each junction."],
+ [1,"One jump, one peg","A peg jumps over a neighbour in a straight line into an empty hole, and the peg it jumped is taken away. Each jump removes exactly one peg, so going from N pegs to one peg always takes N − 1 jumps."],
+ [2,"The knight's L","A knight moves two squares one way and one square across. A tour visits every square of the board exactly once."],
+ [3,"Fewest moves","Move one dish at a time and never put a bigger dish on a smaller one. With n dishes the fewest moves is 2ⁿ − 1: 7 for three dishes, 15 for four, 31 for five."],
+ [0,"Odd and even junctions","Each time you pass through a junction you use two of its lines, one in and one out. So every junction except where you start and finish needs an even number of lines. A path exists exactly when the drawing is in one piece and has no odd junctions or two; with two, start at one and finish at the other. Euler proved this in 1736, showing the seven bridges of Königsberg could not each be crossed once."],
+ [3,"Thinking in halves","To move n dishes: move the top n − 1 out of the way onto the spare post, move the biggest dish once, then put the n − 1 back on top of it. So each extra dish doubles the work and adds one move, which is where 2ⁿ − 1 comes from."],
+ [2,"Light and dark","Every knight move lands on the other colour. So a tour alternates colours, and on a board with an odd number of squares, like 5 × 5, it must start and end on the colour there is more of. Warnsdorff's rule (1823) finds tours on most boards: always jump to the square with the fewest onward jumps."],
+ [1,"Three colours","Colour the holes of the triangle in three colours so that every straight line of three holes has one of each. A jump empties two holes and fills the third, so every colour's count changes by one, and the evenness of the gaps between the counts never changes. That rules out many finishing holes before you begin (George Bell, 2008)."],
+ [0,"Which bridge to cross","The counting rule says whether a path exists, not how to walk it. Fleury's rule finds one: never cross a line that would cut you off from lines you have not used yet, unless there is no other choice."],
+ [2,"Squares, not lines","A knight's tour visits every square once, a Hamiltonian path, where Euler's walks use every line once. No simple count like Euler's tells you whether a Hamiltonian path exists; in general it is one of the hardest kinds of problem to decide, which is why tours are found by search. Schwenk (1991) found exactly which rectangles have a tour that returns to its start."],
+ [3,"Counting in binary","On move k, the dish that moves is given by the last 1 in k written in binary: the smallest dish moves on every odd move, the next on moves 2, 6, 10, and so on. Drawing every arrangement of the dishes and joining those one move apart makes a Sierpiński triangle."],
+ [1,"Pagoda weights","Give every hole a weight so that, for any jump, the hole landed in weighs no more than the two holes emptied. Then the total weight of the pegs can never go up. If the pegs you start with weigh less than the finish you want, it cannot be done."]];
+function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};if(S.shelvesRead[seed]){toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the bag's Mathematics tab.");return}
+ S.shelvesRead[seed]=1;let msg="You read the shelf and stand the books back up.";
+ if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the bag's Mathematics tab: ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
+ save();toast(msg)}
+function renderMaths(){const box=document.getElementById("solved");box.style.display="block";const k=S.maths||0;
+ box.innerHTML=`<div class="bh"><b>Mathematics</b><span>${k} of ${MATHBITS.length} read · read a bookshelf to learn more</span><button class="btn" id="svx">✕</button></div>`+
+  MATHS.map((m,i)=>{const bits=MATHBITS.slice(0,k).filter(b=>b[0]===i);return `<div style="margin:10px 0 14px"><div style="font:600 17px Georgia,serif;color:#f3e6c4">${esc(m.name)}</div><div style="color:#bfa97e;font-size:13px;margin-bottom:4px">${esc(m.where)}</div>${bits.map(b=>`<p style="margin:6px 0;line-height:1.45"><b style="color:#e8cf95">${esc(b[1])}.</b> ${esc(b[2])}</p>`).join("")||`<p style="margin:6px 0;color:#8f7d5c;font-style:italic">Not read yet.</p>`}</div>`}).join("");
+ document.getElementById("svx").onclick=menuClose}
