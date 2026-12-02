@@ -87,7 +87,7 @@ S.arm=S.arm||{};
 const noTraps=n=>scholar()||n<=4||n===WORLD.start||hostsOf(n).some(h=>h<=4);
 const today=()=>EN.clock.day(EN.clock.now(S));
 function walkDay(){if(!S.walk||S.walk.day!==today()){S.walk={day:today(),ways:{}};S.arm={}}return S.walk}
-function crossWay(a,b){if(a==null||b==null||a===b||scholar())return;const w=walkDay(),k=Math.min(a,b)+"-"+Math.max(a,b);
+function crossWay(a,b){if(b!=null&&b>0&&a!==b)respawnIn(b);if(a==null||b==null||a===b||scholar())return;const w=walkDay(),k=Math.min(a,b)+"-"+Math.max(a,b);
  if(w.ways[k]){if(b>0&&!noTraps(b)&&!S.arm[b]){S.arm[b]=1;setTimeout(()=>toast("You came back through a doorway you have already walked today. A trap is set in this room."),900)}}else w.ways[k]=1;save()}
 function armTrap(n){walkDay();if(!S.arm[n]||noTraps(n))return null;const L=LEDGES[n];if(!L)return null;return{z0:L.z0+.55,z1:L.z0+1.1,kind:rng(n*61+7)()<.5?"floor":"wall"}}
 const ghostOn=()=>!!S.ghost&&EN.clock.now(S)<S.ghost;
@@ -144,13 +144,18 @@ function drawFX(P,f,CZ,t){const T=now();for(let i=FX.length-1;i>=0;i--){const e=
  else if(e.kind==="fog")TRAPS.fog(ctx,W/2,H*.7,Math.max(W,H)*.45,t,clamp(Math.sin(u/1.6*Math.PI)*1.3,0,1))}
  const hu=(T-HURT)/1000;if(hu<.5){ctx.fillStyle=`rgba(200,20,10,${.3*(1-hu/.5)})`;ctx.fillRect(0,0,W,H)}}
 /* --- combat --- */
+/* creatures (2 Dec 2026): a room's creature comes back, whole, every time you walk into the room again (respawnIn, from
+   crossWay). The Indigo Night Cape hides you: every creature stays calm until you strike it. The Tortoiseshell Lyre
+   soothes the creature in the room to calm; it has three songs, then it is used up. */
+const capeHidden=()=>!!(S.worn&&S.worn.cape==="cape-indigo");
+function respawnIn(n){if(S.mob&&S.mob[n])delete S.mob[n]}
 function mobOf(n){if(scholar())return null;if(S.mob[n]){const m=fitView(n,S.mob[n]),G=roomGeo(n);m.x=clamp(m.x,-(G.RW-.5),G.RW-.5);m.z=clamp(m.z,.8,Math.max(.8,G.RL-1));return m}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),sp=EN.combat.spawn(lvl(n),RT,7+n);if(!sp)return null;const R=rng(n*41+3);
- S.mob[n]={kind:sp.kind,friendly:sp.friendly,hp:sp.hp,x:(R()-.5)*G.RW,z:Math.min(G.RL-1.8,3.5+R()*Math.max(1,G.RL-6)),t:0,face:-1,vf:fkey(Fc)};return fitView(n,S.mob[n])}
+ S.mob[n]={kind:sp.kind,friendly:sp.friendly||capeHidden(),hp:sp.hp,x:(R()-.5)*G.RW,z:Math.min(G.RL-1.8,3.5+R()*Math.max(1,G.RL-6)),t:0,face:-1,vf:fkey(Fc)};return fitView(n,S.mob[n])}
 let SWING=null;
 function attack(target){const m=mobOf(hallId);const w=S.wield&&EN.combat.weapon(S.wield.id),broken=S.wield&&S.wield.left<=0,W0=w&&!broken?w:EN.combat.FIST;
  if(SWING&&now()-SWING.t0<W0.rate*1000)return;SWING={t0:now(),id:w&&!broken?S.wield.id:null};if(broken)toast("Your weapon is broken: fists only. Sell it or buy another at the statue.");
  if(!m||m.hp<=0){return}const d=Math.hypot(m.x-CAM.x,m.z-PZ());if(d>W0.reach+.35){if(target)toast("Too far: walk closer.");return}
- m.hp-=W0.dmg;m.friendly=false;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
+ m.hp-=W0.dmg;m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
  if(m.hp<=0){const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round(C.hp*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);mobDrop(m)}
  save();hudUpdate()}
 /* what a creature drops (2 Dec 2026): mostly healing (a potion or food of the room's strength) or a weapon of the room's
@@ -160,7 +165,7 @@ function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Mat
  else if(R<.8)id=pick(EN.combat.allWeapons().filter(ok))||null;else if(R<.9)id=pickItem(Math.random,roomType(hallId),n);
  if(id&&addInv(id))setTimeout(()=>toast(`It dropped: ${itemById(id).name}.`),1200)}
 function mobTick(dt){const m=mobOf(hallId);if(!m||m.hp<=0)return;const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
- if(m.friendly)return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d;m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
+ if(m.friendly||(capeHidden()&&!m.struck))return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d;m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
  if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}hurt(C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}
 function drawMob(addR,P,f,CZ,t){const m=mobOf(hallId);if(!m)return;const r=m.z-CZ,fw=fwd3(m.x,r);if(fw<.6)return;addR(m.z,()=>{const st=EN.combat.state(m),C=EN.combat.CREATURES[m.kind],b=P(m.x,1.1,r),h=(m.kind==="hydra"?1.7:m.kind==="minotaur"?2.1:1.5)*f/fw;
  const hov=C.flies&&st!=="dead"?.25*f/fw*(1+.2*Math.sin(t*4)):0;ctx.save();if(m.hitT&&now()-m.hitT<200)ctx.filter="brightness(1.8)";CREATURES.draw(ctx,m.kind,b[0],b[1]-hov,h,st,{seed:hallId,mirror:m.face>0});ctx.restore();
