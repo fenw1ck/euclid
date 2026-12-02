@@ -147,7 +147,7 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 | Prop | Construction and figure | `uses` vs Euclid's citations | Letters (alphabet rule) | Done |
 |---|---|---|---|---|
 | 1.25 | Rebuilt by request: one figure, AB shared, AC = AD, D swung from C (Euclid: two triangles ABC, DEF) | ✓ 1.4, 1.24 | ✓ | — |
-| 1.26 | ✓ first case: BG = DE, GC (Prop 3, 4). Euclid's second case (BH = EF, AH, Prop 16) is not shown, though `uses` lists 16 | ✓ 1.3, 1.4, 1.16 | ✓ G | Road Map |
+| 1.26 | ✓ both cases (the second was behind a button; now played straight after the first, 2 Dec) | ✓ 1.3, 1.4, 1.16 | ✓ G | Road Map |
 | 1.27 | ✓ EF across AB, CD; produced, they meet at G; triangle GEF (Prop 16) | ✓ 1.16 | ✓ | — |
 | 1.28 | ✓ EF cuts AB at G and CD at H; both cases (EGB = GHD; BGH + GHD = two right angles) | ✓ 1.13, 1.15, 1.27 | ✓ | — |
 | 1.29 | ✓ EF across parallels at G, H; the pretend meeting point (Euclid names none) | ✓ 1.13, 1.15 (and Postulate 5) | Meeting point was K; after H comes **J** | fixed |
@@ -168,7 +168,7 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 | 1.40 | ✓ ABC = CDE on equal bases BC, CE; AF ∥ BE meets DE at F; FC (rebuilt like 1.39) | ✓ 1.31, 1.38 | ✓ | — |
 | 1.41 | ✓ parallelogram ABCD and triangle EBC on BC between BC, AE; AC joined | ✓ 1.34, 1.37 | ✓ | — |
 | 1.42 | ✓ BC halved at E, AE, angle CEF = D, AG ∥ EC, CG ∥ EF: FECG | ✓ 1.10, 1.23, 1.31, 1.38, 1.41 | ✓ | — |
-| 1.43 | ✓ ABCD, diagonal AC, K on it, EH and FG through K: complements BK, KD | ✓ 1.34 (and 1.27 for the swivels) | Euclid's letters; K is placed first, so by the rule it would be E and the others F, G, H, J | decide |
+| 1.43 | ✓ ABCD, diagonal AC, K on it, EH and FG through K: complements BK, KD | ✓ 1.34 (and 1.27 for the swivels) | Now E, F, G, H, J by the rule (2 Dec) | fixed |
 | 1.44 | ✓ BEFG equal to C in angle D with BE on AB produced; GF to H; AH ∥ BG; HB, K; KL ∥ EA; L, M; LB = BF (1.43) | ✓ 1.15, 1.29, 1.31, 1.42, 1.43 | ✓ (Euclid's) | — |
 | 1.45 | ✓ DB; a parallelogram equal to ABD in angle E (1.42), then one equal to DBC applied along its side (1.44); the sides line up (1.29, 1.14). Reworked 2 Dec: letters follow the rule (F–Z), so the result is PZYS where Euclid has KFLM | ✓ 1.14, 1.29, 1.30, 1.33, 1.34, 1.42, 1.44 (plus 1.10, 1.23 for the full 1.42) | rule | changed |
 | 1.46 | ✓ AC at right angles to AB, AD = AB, DE ∥ AB, BE ∥ AD | ✓ 1.3, 1.11, 1.29, 1.31, 1.34 | ✓ | — |
@@ -358,3 +358,4 @@ the next move; on a game lock it is the plate caption. A **correction** (`say("�
 - 2 Dec 2026: **`items.csv` is the source for items** (game/base.js `applyItemsCSV`, after load). Rows of an ITEMS kind replace or add items (levels low/mid/high set the tier, rooms set ITEMROOMS, sale price overrides half price via `sellOf`); other rows (food, flowers, weapons, fuel, chest) are laid over `itemById`. The ITEMS list in code is the fallback only. Don't run `make-items.py --table` after hand edits: it rebuilds from code.
 - 2 Dec 2026: statues: `MINDS` (game/halls.js) holds the 16 from minds.csv with `room`; `mindOf(n)`, `STATUE_ROOMS`, `FRAG_NEED`=10, `S.statues[room]` pieces set, `S.frags` fragments carried (picked up from `bust-<k>` heaps, one per room; `addInv` turns them into the count). The old two-minds-per-hall layout is gone.
 - 2 Dec 2026: finished statues are busts drawn by `statues.js` (`STATUES.draw(g,who,cx,top,w)`, features in `STATUES.F` by name, from the "look" column). A new statue person needs an entry there.
+- 2 Dec 2026: propositions with `cases` play them in a row: `win()` loads the next case (CASE[id]) instead of winning; `solveAll` follows on (NEXTCASE). 1.43 letters follow the alphabet rule (E, F, G, H, J).
