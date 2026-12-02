@@ -183,4 +183,7 @@ const GEARB=document.getElementById("gearb");
 GEARB.addEventListener("click",()=>{audioInit();if(MENU==="settings")menuClose();else menuOpen("settings")});
 function syncToggles(){}
 {const hud=document.getElementById("hud"),put=()=>document.documentElement.style.setProperty("--hudb",Math.round(hud.getBoundingClientRect().bottom)+"px");if(window.ResizeObserver)new ResizeObserver(put).observe(hud);addEventListener("resize",put);put()}
+/* loading in stages (1 Dec 2026): thumbs.js (230 KB, the finished figures cut on solved plates and in Solved Puzzles) is
+   fetched after the title is on screen; until it arrives a solved plate shows its lettering only */
+addEventListener("load",()=>setTimeout(()=>{const t=document.createElement("script");t.src="thumbs.js?v="+BUILD;t.onload=()=>{for(const k in TIMG)delete TIMG[k];LOCKBG=null;if(typeof HBG!=="undefined")HBG=null;wake();if(MENU==="solved")renderSolved()};document.head.appendChild(t)},50));
 perfShow(S.perf||/[?&]perf=1/.test(location.search));syncToggles();go("title");requestAnimationFrame(frame);
