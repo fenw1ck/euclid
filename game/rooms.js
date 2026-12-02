@@ -316,7 +316,7 @@ const KINDROOMS={scroll:{library:3,corridor:1,bedroom:1,greenhouse:0},necklace:{
 const ITEMROOMS={"necklace-fire-powerful":{corridor:.15,library:.15,bedroom:.3,greenhouse:.1,kitchen:.1},"necklace-poison-powerful":{corridor:.15,library:.15,bedroom:.3,greenhouse:.1,kitchen:.1},"necklace-heal-reckless":{corridor:.1,library:.1,bedroom:.2,greenhouse:.1,kitchen:.05},"potion-strongest":{greenhouse:1,corridor:.3,library:.3,bedroom:.3,kitchen:0},"potion-weak":{kitchen:0},"potion-strong":{kitchen:0},"health-minor":{corridor:1.5,library:1,bedroom:1.5,greenhouse:1,kitchen:1.5},"health-greater":{corridor:.7,library:.6,bedroom:.8,greenhouse:.5,kitchen:.8},"health-supreme":{corridor:.2,library:.2,bedroom:.25,greenhouse:.15,kitchen:.25},"backpack-rucksack":{corridor:0,library:0,bedroom:0,greenhouse:0,kitchen:0},"backpack-expedition":{corridor:0,library:0,bedroom:0,greenhouse:0,kitchen:0},map:{library:3,corridor:1,bedroom:0,greenhouse:0},astrolabe:{library:3},compass:{library:3},straightedge:{library:3},hourglass:{library:2,bedroom:2},lamp:{library:2,bedroom:2},amphora:{greenhouse:2,corridor:2},tile:{greenhouse:2},"crown-elements":{corridor:0,library:0,bedroom:0,greenhouse:0}};
 /* the ax upgrades can also be found (tiered: iron 20–40, starmetal 30–48); picking one up swaps it for your ax */
 Object.assign(ITEMROOMS,{"iron-ax":{corridor:.5,library:.3,bedroom:.3,greenhouse:.5,kitchen:.2},"starmetal-ax":{corridor:.35,library:.2,bedroom:.2,greenhouse:.35,kitchen:.1}});
-const itemById0=id=>id==="chest"?{id:"chest",kind:"container",name:"Chest",price:12,desc:"Empty now. Carry it and set it down in any room."}:ITEMS.find(x=>x.id===id)||foodItem(id);
+const itemById0=id=>/^bust-\d+$/.test(id)?Object.assign({},ITEMS.find(x=>x.id==="bust"),{id,count:+id.slice(5),name:`Statue Fragments (${id.slice(5)})`}):id==="chest"?{id:"chest",kind:"container",name:"Chest",price:12,desc:"Empty now. Carry it and set it down in any room."}:ITEMS.find(x=>x.id===id)||foodItem(id);
 const itemById=id=>{const it=itemById0(id),k=String(id||"").replace(/@\d+$/,""),o=ITEMCSV[k];return it&&o?Object.assign({},it,o):it};
 /* food from the greenhouse (25 Nov 2026): harvested, not found. A raw potato must be cooked (in the Bag, in any room:
    over its lamps or torches) before it can be eaten; other produce is eaten as it is. Art: items.js potato / produce. */
@@ -331,7 +331,7 @@ function foodItem(id){id=String(id||"");const sk=id.match(/^potato-(red|purple|b
  const wm=id.match(/^(weapon-[a-z]+-[a-z]+)(?:@(\d+))?$/),w=wm&&EN.combat.weapon(wm[1]);if(w){const left=wm[2]!=null?+wm[2]:w.dur,st=EN.combat.wear(left,w.dur);return{id,kind:"weapon",name:w.name+(st==="perfect"?"":` (${st})`),price:Math.max(1,Math.round(w.price*(.3+.7*left/w.dur))),dur:w.dur,left,desc:`${w.dmg} damage, reach ${w.reach} m. ${left} of ${w.dur} uses left.`}}
  if(id==="firewood")return{id,kind:"fuel",name:"Firewood",price:EN.fuel.FIREWOOD_PRICE,desc:"A split log. A cauldron dish takes 2."};
  return null}
-function itemW(it,RT,n){if(it.find||!tierOK(it,n))return 0; /* the speed boots are one-time finds (BOOTFIND), never random */const w=(ITEMROOMS[it.id]||{})[RT];if(it.id==="crown-elements"&&RT!=="greenhouse")return .3;return w!=null?w:((KINDROOMS[it.kind]||{})[RT]??1)}
+function itemW(it,RT,n){if(it.find||it.id==="bust"||!tierOK(it,n))return 0; /* the speed boots are one-time finds (BOOTFIND), never random */const w=(ITEMROOMS[it.id]||{})[RT];if(it.id==="crown-elements"&&RT!=="greenhouse")return .3;return w!=null?w:((KINDROOMS[it.kind]||{})[RT]??1)}
 function pickItem(R,RT,n){const pool=ITEMS.map(it=>[it,itemW(it,RT,n)]).filter(x=>x[1]>0),tot=pool.reduce((a,x)=>a+x[1],0);let u=R()*tot;for(const[it,w]of pool){u-=w;if(u<=0)return it.id}return pool[0][0].id}
 const RITEMS={};
 /* a kitchen is stocked with 3–5 Ingredients on its table or island (once per room, seeded): usually everything one
@@ -347,6 +347,8 @@ function roomItems(n){if(scholar())return[];if(RITEMS[n]){for(const it of RITEMS
     table), and what has no table to go on goes into a chest; the room's ledge may take one out to sit up there (ledgeOf). */
  const FX=fixturesOf(n),spots=FX.filter(o=>o.top&&o.kind!=="island"&&o.kind!=="ktable"),picks=[];let chest=null;
  for(let i=0;i<k;i++){if(i===ci){chest={uid:`${n}:${i}`,id:"chest",holds:[pickItem(R,RT,lvl(n))]};continue}picks.push([i,pickItem(R,RT,lvl(n))])}
+ /* statue fragments (2 Dec 2026): one heap in every room, 4, 3, 3 in rooms 1–3 (ten by room 3), then 3 or 4 (about 160, ten for each of the sixteen statues) */
+ {const nf=n<=3?[4,3,3][n-1]:3+(n%3===0?1:0);picks.push([k,"bust-"+nf])}
  for(const[i,id]of picks){const sp=spots.shift();if(sp){L.push({uid:`${n}:${i}`,id,x:sp.cx+(R()-.5)*.08,z:sp.cz-.03,lift:sp.top,on:sp.kind});continue}
   if(!chest)chest={uid:`${n}:${i}`,id:"chest",holds:[]};chest.holds.push(id)}
  if(chest){const at=FX.wallSpot(n,.7,R);chest.x=at[0];chest.z=at[1];L.push(chest)}
@@ -354,7 +356,7 @@ function roomItems(n){if(scholar())return[];if(RITEMS[n]){for(const it of RITEMS
  for(const it of L)it.vf=fkey(Fc);RITEMS[ik]=L;return roomItems(n)}
 S.taken=S.taken||{};S.opened=S.opened||{};S.drops=S.drops||{};
 const bagCount=()=>S.inv.filter(id=>!(S.worn&&Object.values(S.worn).includes(id))).length;
-function addInv(id){if(/^(iron|starmetal)-ax$/.test(id)&&window.TOOLS){const t=TOOLS.AXES.findIndex(a=>a.id===id)+1;
+function addInv(id){const fm=/^bust(?:-(\d+))?$/.exec(id);if(fm){const k=+(fm[1]||1);S.frags=(S.frags||0)+k;save();toast(`${k} statue fragment${k===1?"":"s"} · you carry ${S.frags}`);return true}if(/^(iron|starmetal)-ax$/.test(id)&&window.TOOLS){const t=TOOLS.AXES.findIndex(a=>a.id===id)+1;
   if(t>(S.ax||0)){S.ax=t;save();axIcon();toast(`${TOOLS.AXES[t-1].name}: vines come down in fewer blows`);return true}
   const c=Math.floor((itemById(id).price||0)/2);S.coins=(S.coins||0)+c;save();toast(`Your ax is as good already: the ${itemById(id).name} is worth ${c} coins.`);return true}
  if(bagCount()>=bagSize()){toast("Your bag is full. Drop or sell something first.");return false}S.inv.push(id);if((itemById(id)||{}).speed)S.got[id]=1;save();bagIcon();return true}
@@ -475,7 +477,7 @@ const coinsTxt=n=>`${n} coin${n===1?"":"s"}`;
 const itemHp=it=>it.heal||(it.kind==="food"&&!it.ingredient?(it.hp||EN.cook.RAW_HP):0);
 function renderBag(){const box=document.getElementById("bag"),inv=S.inv;if(SHOP)return renderShop(box);
  if(scholar()){box.innerHTML=`<div class="bh"><b>Inventory</b><span></span><button class="btn" id="bagx">✕</button></div><p class="bn">Scholar mode has no items: only the locks and the rooms between them. Switch to Dungeon Crawler in Settings for the bag, tools, food and creatures.</p>`;document.getElementById("bagx").onclick=bagClose;return}
- box.innerHTML=`<div class="bh"><b>Inventory</b><span>${bagCount()} / ${bagSize()} · ${coinsTxt(S.coins||0)} · firewood ${S.wood||0}, kindling ${S.kindling||0} · ${EN.clock.isNight(S.time)?"☾":"☀"} ${EN.clock.fmt(S.time)}</span><button class="btn" id="bagx">✕</button></div><p class="bn">Tools: ${S.ax?esc(axT().name)+" (tap the ax at the bottom left for its card)":"none"}</p><p class="bn">In hand: ${S.wield?`${esc(itemById(S.wield.id).name)}, ${S.wield.left} of ${itemById(S.wield.id).dur} uses left <button class="btn" id="bunw">Put away</button>`:"nothing (fists). Wield a knife, sword or staff from the bag."}</p>
+ box.innerHTML=`<div class="bh"><b>Inventory</b><span>${bagCount()} / ${bagSize()} · ${coinsTxt(S.coins||0)} · firewood ${S.wood||0}, kindling ${S.kindling||0} · statue fragments ${S.frags||0} · ${EN.clock.isNight(S.time)?"☾":"☀"} ${EN.clock.fmt(S.time)}</span><button class="btn" id="bagx">✕</button></div><p class="bn">Tools: ${S.ax?esc(axT().name)+" (tap the ax at the bottom left for its card)":"none"}</p><p class="bn">In hand: ${S.wield?`${esc(itemById(S.wield.id).name)}, ${S.wield.left} of ${itemById(S.wield.id).dur} uses left <button class="btn" id="bunw">Put away</button>`:"nothing (fists). Wield a knife, sword or staff from the bag."}</p>
  <div class="ward">${SLOTS.map(([k,nm])=>`<button class="whol w-${k}${wornId(k)?" on":""}" data-s="${k}" aria-label="${nm}">${wornId(k)?`<canvas width="96" height="96"></canvas>`:""}<i>${nm}</i></button>`).join("")}</div>
  <div class="bgrid">${Array.from({length:bagSize()},(_,i)=>`<button class="bslot${i===BAGSEL?" sel":""}" data-i="${i}" ${i<inv.length?"":"disabled"}>${i<inv.length?`<canvas width="96" height="96"></canvas>`:""}</button>`).join("")}</div><div class="bdet" id="bdet"></div>`;
  itemCanvas("#bag .bslot canvas",inv);itemCanvas("#bag .whol canvas",SLOTS.map(x=>wornId(x[0])).filter(Boolean));bagDrag(box);
