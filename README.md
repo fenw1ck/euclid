@@ -50,7 +50,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 - [ ] On the iPhone: install the game (Settings → Site says how), open it from the Home Screen, try it with the phone on its side, and once with Airplane Mode on.
 
 ### Proof engine
-- [ ] Sweep all 48 proofs: turn the remaining watched frames that move comparison pieces into drags the learner does. Next: 1.46 (58%), 1.16 (65%), 1.44 (76%). Done: 1.11, 1.31, 1.48.
+- [ ] Sweep all 48 proofs: turn the remaining watched frames that move comparison pieces into drags the learner does. Next: 1.16 (65%), 1.44 (76%). Done: 1.11, 1.31, 1.46, 1.48.
 - [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map.
 - [ ] Make `tools/make-thumbs.py` repeatable: a proof's delayed redraws can land before or after the snapshot (seen on 1.28 and 1.29).
 
@@ -63,6 +63,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: 1.46 by hand, 58% → 85%.** The four equal sides take one colour as DE and BE fall into place (was a frame). You drag angles BAD and ADE into a half-circle hollow (they fill it: two right angles, so ADE is right), then drag BAD onto the opposite angle DEB and ADE onto EBA (opposite angles are equal: all four are right). One closing frame shades the square. `core` keeps the construction alone for 1.47's three squares. A line that turns out already drawn now gets its `mark` too.
 - **1 Dec: 1.48 by hand, 50% → 78%.** Joining D to C now colours AD and AB as equal (no frame needed), and you flip triangle BAC over AC onto DAC yourself: it fits, BC landing on DC and the angle at A on the right angle (was two watched frames). Two closing frames show why it fits (the squares, Prop 47, so DC = BC). A move's `mark` now joins an existing colour group that shares a line, so equal lines keep one colour.
 - **1 Dec: 1.23 and 1.31 by hand.** 1.23 (62% → 69%): copying DE to F is now a carry you drag, like copying CE to A, instead of a tap on Prop 2 (a `use` with `{mid:1}` plays the compressed version even when it was already seen). 1.31 (57% → 71%): instead of watching the two alternate angles light up, you drag angle ADC onto angle DAE; it turns half round and fits exactly (a `gemin`), and one closing frame says EF is parallel to BC.
 - **1 Dec: corrections built from a template are checked.** `tools/check-prompts.py` now checks the 8 correction templates in figure.js (``say(`…${…}`)``) like the other lines, and in all 48 propositions works out every point each template would name: it found 3 that could name a point with no letter on the figure ("Drop the line from H…" in 1.12, 1.16, 1.42, 1.44, 1.45; "Drag the triangle so N lands on…" in 1.44, 1.45; "now it swings round E" in 1.3, 1.6). Those now say a plain line instead when a point has no letter ("Drop the line straight down, through the line and past it."). A new template the script doesn't know stops it, so none goes unchecked. 255 prompts, 0 break a rule.
