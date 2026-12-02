@@ -127,7 +127,7 @@ let AXCUR={};function axCursor(x,y){let on=false;if(S.ax&&!SW){if(scene==="doors
   cv.style.cursor=on?AXCUR[S.ax]:(scene==="doors"&&(axSpotHit(x,y)||swordSpotHit(x,y))?"pointer":"")}
 
 const KEYS=new Set();
-addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&!(typeof KN!=="undefined"&&KN)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&!(typeof KN!=="undefined"&&KN)&&!(typeof HAN!=="undefined"&&HAN)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
 addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
 
 

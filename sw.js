@@ -1,7 +1,7 @@
 /* sw.js: the offline copy (1 Dec 2026). Installed as an app (Add to Home Screen), the game opens from this copy, so it
    starts at once and works with no connection. The copy is named after the build stamp: a new build (README rule 7
    changes the stamp here too) makes a fresh copy in the background, and the next launch uses it. */
-const V="eg-20261203n";
+const V="eg-20261203o";
 const FILES=[
   "./","index.html","game.html","figure.js","figure.css","app.webmanifest",
   "icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png",
@@ -31,7 +31,7 @@ const FILES=[
   "game/halls.js",
   "game/map.js",
   "game/rooms.js",
-  "game/systems.js","game/pegs.js","game/knight.js",
+  "game/systems.js","game/pegs.js","game/knight.js","game/hanoi.js",
   "game/ui.js",
 ];
 /* fill the copy one file at a time, so one file that fails (a weak signal) does not throw the whole copy away; tell(done,
