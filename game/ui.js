@@ -128,7 +128,6 @@ cv.addEventListener("pointerup",e=>{tiltAsk();if(TL){const t=TL;TL=null;clearTim
 cv.addEventListener("pointercancel",()=>{TL=null;if(SW&&!SW.up)SW.up=now();if(scene==="lock"){LK.drag=null;LK4.drag=null;if(LKF){LKF.drag=null;LKF.ghost=null;LKF.ext=null}if(LK4.ghost&&LK4.ghost.t!=="t")LK4.ghost=null}});
 addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;audioInit();if(scene==="title"){if(hasProgress()&&e.key==="Enter")contGame()}else if(scene==="intro")endIntro()});
 document.getElementById("back").addEventListener("click",()=>{if(scene==="green"){if(GHS)hallId=GHS.from;fadeTo("hall",600);return}if(scene==="lock")fadeTo(lockFrom,600);else if(scene==="hall"){if(stripBetween(PZ(),1.25)){CAM.target=[CAM.x,0];PEND=()=>document.getElementById("back").click();toast("You walk back to the door you came in by.");return}const was=hallId;hallStack.pop();if(hallStack.length){hallId=hallStack[hallStack.length-1];crossWay(was,hallId);setView(hallId,WNB[hallId]&&WNB[hallId].includes(was)?was:null);CAM={x:entryX(hallId,was),z:Math.min(1.2,Math.max(0,roomGeo(hallId).RL-1.6)),target:null};VIEW.ty=VIEW.yaw=0;fadeTo("hall",600)}else{crossWay(was,0);fadeTo("doors",600)}}});
-document.getElementById("replay").addEventListener("click",()=>{audioInit();fade=null;go("intro")});
 function contGame(){audioInit();const a=S.at;if(a&&WR(a.id)&&Array.isArray(a.F)){try{hallStack=(a.stack&&a.stack.length?a.stack:[a.id]).slice();if(hallStack[hallStack.length-1]!==a.id)hallStack.push(a.id);
   hallId=a.id;RV[a.id]=viewOf(a.id,a.F);delete LEDGES[a.id];const G=roomGeo(a.id);CAM={x:clamp(a.x,-(G.RW-.3),G.RW-.3),z:clamp(a.z,0,Math.max(0,G.RL-.3)),target:null};VIEW.ty=VIEW.yaw=0;fadeTo("hall",800);return}catch(e){}}
  hallStack=[];fadeTo("doors",800)}
@@ -139,7 +138,7 @@ let newArm={};
 function syncTitle(){document.getElementById("cont").style.display=hasProgress()?"":"none";for(const id of["newsch","newdc"])document.getElementById(id).firstChild.textContent=id==="newsch"?"New game: Scholar":"New game: Dungeon Crawler"}
 function newGame(mode,btn){audioInit();if(hasProgress()&&now()-(newArm[mode]||-1e9)>3500){newArm[mode]=now();btn.firstChild.textContent="Erase progress? Tap again";setTimeout(syncTitle,3500);return}
 S.solved=[];S.coins=0;S.inv=[];S.ax=0;S.vd={};S.rooms={};S.taken={};S.opened={};S.drops={};S.got={};S.worn={};S.sold=[];S.dead={};S.grow={};S.hill={};S.picked={};HOLD=null;S.time=EN.clock.START;S.hp=EN.health.MAX;S.cool={};S.wood=0;S.kindling=0;S.wield=null;S.mob={};S.path={};S.fruit={};S.chop={};S.sword=0;S.pack=null;S.walk=null;S.arm={};S.ghost=0;S.shieldHits={};S.capeDay=0;S.marker=null;S.kit=0;
-S.mode=mode;if(mode==="crawler")startKit();save();VC.clear();doorOpenT={1:null,4:null};hallStack=[];newArm={};syncTitle();begin()}
+S.mode=mode;if(mode==="crawler")startKit();save();for(const k in VDMG)delete VDMG[k];doorOpenT={1:null,4:null};hallStack=[];newArm={};syncTitle();begin()}
 document.getElementById("newsch").addEventListener("click",e=>newGame("scholar",e.currentTarget));document.getElementById("newdc").addEventListener("click",e=>newGame("crawler",e.currentTarget));
 document.getElementById("turnb").addEventListener("click",turnRound);
 document.getElementById("relock").addEventListener("click",()=>{if(scene==="hall"&&hasLock(hallId))openLock(hallId)});

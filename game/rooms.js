@@ -22,20 +22,38 @@ const vineDmg=id=>solved(id)?1:clamp(S.vd[id]||0);
 const vined=id=>!scholar()&&id>0&&id<100&&!!window.VINES&&!solved(id)&&vineDmg(id)<.999;
 function checkAx(){if(!window.TOOLS)return;if(!S.ax&&S.solved.length)S.ax=1;if(!S.ax)return;let t=1;AXUP.forEach((n,i)=>{if(S.solved.length>=n)t=i+1});
   if(t>S.ax){S.ax=t;save();const a=axT();setTimeout(()=>{sfxChime(true);toast(`${a.name}: vines come down in fewer blows`)},900)}axIcon()}
-/* the vines on one door, drawn once per damage step and kept */
-const VC=new Map();
-function vineCanvas(id,aspect,lock,px){const d=vineDmg(id),rw=[48,80,128,200,300].find(b=>b>=px)||300,key=`${id}|${rw}|${aspect}|${lock[1].toFixed(3)}|${Math.round(d*100)}`;
-  rTouch("VC",key);let c=VC.get(key);if(c)return c;const v=vineOf(id);c=document.createElement("canvas");c.width=rw;c.height=Math.ceil(rw*aspect);const g=c.getContext("2d");
-  try{VINES.render(g,v.kind,rw,rw*aspect,{seed:vineSeed(id),damage:d,state:d>=.999?"cut":undefined,bloom:v.bloom,lock})}catch(e){console.warn(e)}
-  VC.set(key,c);if(VC.size>90)VC.delete(VC.keys().next().value);c._aspect=aspect;c._lock=lock;return c}
+/* the vines on one door (1 Dec 2026). Growing a vine picture is slow (one to several seconds on a phone, whatever its
+   size), and it used to be grown again at every strike and at every size as you walked up. Now:
+   - each door's vine is grown once, uncut, at one size (VFULL), on a background thread (a Worker with an OffscreenCanvas)
+     where the phone has one, so the game never waits for it; until it is ready the door shows a green wash;
+   - each strike rubs out, on a copy (VDMG), exactly the leaves that strike takes off (VINES.removed), which is quick;
+   - when the last strike lands, the vine is gone: a cut or solved door shows no vine at all. */
+const VINE_W=200,VFULL={},VDMG={},VPEND={};let VWK=null;
+const vkey=(id,aspect,lock)=>`${id}|${aspect}|${lock[1].toFixed(3)}`;
+function vineWorker(){if(VWK!==null)return VWK;try{if(!window.Worker||!window.OffscreenCanvas||!new OffscreenCanvas(1,1).getContext("2d"))throw 0;
+ const u=f=>JSON.stringify(new URL(f+"?v="+BUILD,location.href).href),src=`self.window=self;importScripts(${u("core.js")},${u("vines.js")});
+onmessage=e=>{const q=e.data;try{const c=new OffscreenCanvas(q.w,q.h);VINES.render(c.getContext("2d"),q.kind,q.w,q.h,{seed:q.seed,damage:0,bloom:q.bloom,lock:q.lock});const b=c.transferToImageBitmap();postMessage({k:q.k,b},[b])}catch(err){postMessage({k:q.k,err:String(err)})}}`;
+ VWK=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));
+ VWK.onmessage=e=>{const{k,b,err}=e.data,q=VPEND[k];if(!q)return;if(err||!b){vineHere(q);return}delete VPEND[k];VFULL[k]={img:b,q};wake()};
+ VWK.onerror=()=>{VWK=false;for(const k in VPEND)vineHere(VPEND[k])}}catch(e){VWK=false}return VWK}
+/* no worker: grow it on this thread when the phone is idle */
+function vineHere(q){idleDo(()=>{if(VFULL[q.k])return;const c=document.createElement("canvas");c.width=q.w;c.height=q.h;try{VINES.render(c.getContext("2d"),q.kind,q.w,q.h,{seed:q.seed,damage:0,bloom:q.bloom,lock:q.lock})}catch(e){console.warn(e)}delete VPEND[q.k];VFULL[q.k]={img:c,q};wake()})}
+function vineImg(id,aspect,lock){const k=vkey(id,aspect,lock);rTouch("VFULL",k);rTouch("VDMG",k);const F=VFULL[k];
+ if(!F){if(!VPEND[k]){const v=vineOf(id),q=VPEND[k]={k,id,kind:v.kind,bloom:v.bloom,seed:vineSeed(id),lock,aspect,w:VINE_W,h:Math.ceil(VINE_W*aspect)};const w=vineWorker();if(w)w.postMessage(q);else vineHere(q)}return null}
+ const d=vineDmg(id);if(d<=0)return F.img;let D=VDMG[k];
+ if(!D||D.d>d){const c=document.createElement("canvas");c.width=F.q.w;c.height=F.q.h;c.getContext("2d").drawImage(F.img,0,0);D=VDMG[k]={c,d:0}}
+ if(D.d<d){const g=D.c.getContext("2d"),W0=F.q.w;g.globalCompositeOperation="destination-out";g.beginPath();for(const l of VINES.removed(F.q.kind,aspect,F.q.seed,D.d,d,lock)){g.moveTo(l.x*W0+Math.max(1.5,l.s*W0*.6),l.y*W0);g.arc(l.x*W0,l.y*W0,Math.max(1.5,l.s*W0*.6),0,7)}g.fill();g.globalCompositeOperation="source-over";D.d=d}
+ return D.c}
+/* while a vine is still growing on its thread, the door gets a green wash so it reads as overgrown */
+function vineWash(w,h){ctx.fillStyle="rgba(46,78,34,.5)";ctx.fillRect(0,0,w,h)}
 const VMETA={};  /* the aspect and lock of each door's vines, for the falling leaves */
 const vShake={};
 function shakeOf(id,k){const s=vShake[id];if(!s)return[0,0];const u=(now()-s)/350;if(u>1)return[0,0];const a=(1-u)*k;return[Math.sin(u*40)*a,Math.cos(u*33)*a*.5]}
 /* front doors: the vines lie flat on the leaf, w x h, origin top-left (inside drawLeaf's transform) */
-function vineOnLeaf(id,w,h){if(!window.VINES||scholar())return;const aspect=Math.round(h/w*20)/20,lock=[.5,.5];VMETA[id]={aspect,lock};const c=vineCanvas(id,aspect,lock,w*DPR),[jx,jy]=shakeOf(id,w*.02);ctx.drawImage(c,jx,jy,w,w*aspect)}
+function vineOnLeaf(id,w,h){if(!window.VINES||scholar()||vineDmg(id)>=.999)return;const aspect=Math.round(h/w*20)/20,lock=[.5,.5];VMETA[id]={aspect,lock};const c=vineImg(id,aspect,lock),[jx,jy]=shakeOf(id,w*.02);if(!c)return vineWash(w,h);ctx.drawImage(c,jx,jy,w,w*aspect)}
 /* a hall door on a side wall: the vine image mapped in narrow strips so it follows the perspective, clipped to the arch */
-function vineOnWall(id,at,clip,aspect,lock){if(!window.VINES||scholar())return;VMETA[id]={aspect,lock};const a=at(.5,0),b=at(.5,1),hp=dist(a,b);if(hp<8)return;
-  const img=vineCanvas(id,aspect,lock,hp/aspect*DPR),iw=img.width,ih=img.height,N=8,[jx,jy]=shakeOf(id,hp*.01);ctx.save();poly(clip);ctx.clip();ctx.translate(jx,jy);
+function vineOnWall(id,at,clip,aspect,lock){if(!window.VINES||scholar()||vineDmg(id)>=.999)return;VMETA[id]={aspect,lock};const a=at(.5,0),b=at(.5,1),hp=dist(a,b);if(hp<8)return;
+  const img=vineImg(id,aspect,lock);if(!img){ctx.save();poly(clip);ctx.fillStyle="rgba(46,78,34,.45)";ctx.fill();ctx.restore();return}const iw=img.width,ih=img.height,N=8,[jx,jy]=shakeOf(id,hp*.01);ctx.save();poly(clip);ctx.clip();ctx.translate(jx,jy);
   for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
     ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
   ctx.restore()}
@@ -58,6 +76,10 @@ function takeAx(){S.ax=1;save();checkAx();sfxChime(true);const a=axT();toast(a.n
 
 /* the swing, the strike and the falling leaves */
 let SW=null;const VP=[];
+/* a strike sends at most LEAF_MAX leaves flying (it was every leaf the strike took off, often about a hundred), each a
+   small leaf picture made once per kind and colour, turned and moved, instead of a leaf drawn afresh every frame */
+const LEAF_MAX=14,LEAF_S=32,LEAFSPR={};
+function leafSprite(kind,col){const k=kind+"|"+col;if(LEAFSPR[k])return LEAFSPR[k];const c=document.createElement("canvas");c.width=c.height=LEAF_S*3;try{VINES.drawLeaf(c.getContext("2d"),kind,LEAF_S*1.5,LEAF_S*1.5,0,LEAF_S,col)}catch(e){}return LEAFSPR[k]=c}
 function chopTap(id,x,y,map,blocked){if(!S.ax){AXNEED=now();vShake[id]=now();sfxRustle();toast(scene==="doors"?"Vines cover the lock. Find an ax.":"Vines cover the lock. The ax is by the front doors.");return}
   SW={id,x,y,map,blocked,t0:now(),hit:true,up:0,side:x>W*.5?1:-1,scene0:scene};strike()} /* every tap is a blow at once; a tap during a swing starts a new one */
 let SWQ=null;
@@ -65,7 +87,8 @@ function strike(){const s=SW,id=s.id;vShake[id]=now();
   if(s.blocked){sfxClang();for(let i=0;i<9;i++)VP.push({spark:1,x:s.x,y:s.y,vx:(Math.random()-.5)*420,vy:-Math.random()*320,t0:now(),life:.45});setTimeout(()=>{sfxRattle();toast("Not yet: its lock is covered.")},160);return}
   const n=axStrikes(id),d0=vineDmg(id),d1=d0+1/n>.995?1:d0+1/n;S.vd[id]=d1;S.kindling=(S.kindling||0)+EN.fuel.KINDLING_PER_STRIKE;save();sfxChop(d1>=1);
   const m=VMETA[id],v=vineOf(id);if(m){const top=s.map(.5,0),bot=s.map(.5,1),hp=dist(top,bot),wp=hp/m.aspect;
-    for(const l of VINES.removed(v.kind,m.aspect,vineSeed(id),d0,d1,m.lock)){const p=s.map(l.x,l.y/m.aspect);VP.push({leaf:v.kind,x:p[0],y:p[1],a:l.a,s:Math.max(4,l.s*wp),col:l.col,vx:(Math.random()-.5)*90+(p[0]-s.x)*.6,vy:-40-Math.random()*90,vr:(Math.random()-.5)*5,t0:now()+Math.random()*120,life:1.4+Math.random()*.8,ph:Math.random()*6})}}
+    const gone=VINES.removed(v.kind,m.aspect,vineSeed(id),d0,d1,m.lock),step=Math.max(1,Math.ceil(gone.length/LEAF_MAX));
+    for(let gi=0;gi<gone.length;gi+=step){const l=gone[gi];const p=s.map(l.x,l.y/m.aspect);VP.push({leaf:v.kind,x:p[0],y:p[1],a:l.a,s:Math.max(4,l.s*wp),col:l.col,vx:(Math.random()-.5)*90+(p[0]-s.x)*.6,vy:-40-Math.random()*90,vr:(Math.random()-.5)*5,t0:now()+Math.random()*120,life:1.4+Math.random()*.8,ph:Math.random()*6})}}
   for(let i=0;i<7;i++)VP.push({chip:1,x:s.x,y:s.y,vx:(Math.random()-.5)*260,vy:-60-Math.random()*220,a:Math.random()*6,vr:(Math.random()-.5)*14,t0:now(),life:.9,s:3+Math.random()*4});
   if(d1>=1)setTimeout(()=>{sfxChime(true)},350)}
 const SWING_BACK=140; /* ms: the recoil after you let go */
@@ -76,7 +99,7 @@ function drawSwing(){if(!SW||!window.TOOLS)return;const s=SW;let u=TOOLS.HIT;if(
   const P=TOOLS.swing(u),a=TOOLS.STRIKE+(P.angle-TOOLS.STRIKE)*.55,ang=(s.side<0?a:-a)+s.off; /* a narrower arc than the side view: the ax comes over from behind */
   ctx.save();ctx.globalAlpha=clamp(Math.min(u*6,(1-u)*5));TOOLS.drawAx(ctx,S.ax-1,s.hp[0],s.hp[1]-P.lift*s.size,s.size,ang,{mirror:s.side<0,glint:Math.max(0,1-Math.abs(u-TOOLS.HIT)*9)});ctx.restore()}
 function drawVP(){const T=now(),dt=Math.min(.05,(T-lastT)/1000);for(let i=VP.length-1;i>=0;i--){const p=VP[i],age=(T-p.t0)/1000;if(age<0)continue;if(age>p.life){VP.splice(i,1);continue}
-  const al=clamp((p.life-age)/.35);if(p.leaf){p.vy+=260*dt;p.vy*=.985;p.vx*=.98;p.x+=(p.vx+Math.sin(age*5+p.ph)*40)*dt;p.y+=p.vy*dt;p.a+=p.vr*dt;ctx.globalAlpha=al;VINES.drawLeaf(ctx,p.leaf,p.x,p.y,p.a,p.s,p.col);ctx.globalAlpha=1}
+  const al=clamp((p.life-age)/.35);if(p.leaf){p.vy+=260*dt;p.vy*=.985;p.vx*=.98;p.x+=(p.vx+Math.sin(age*5+p.ph)*40)*dt;p.y+=p.vy*dt;p.a+=p.vr*dt;const sp=leafSprite(p.leaf,p.col),k=p.s/LEAF_S;ctx.save();ctx.globalAlpha=al;ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.drawImage(sp,-sp.width/2*k,-sp.height/2*k,sp.width*k,sp.height*k);ctx.restore()}
   else if(p.chip){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.vr*dt;ctx.save();ctx.globalAlpha=al;ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle="#e6d2a0";ctx.fillRect(-p.s/2,-p.s/5,p.s,p.s/2.5);ctx.restore()}
   else{p.vy+=700*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=`rgba(255,230,150,${al})`;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}}}
 /* sounds */
