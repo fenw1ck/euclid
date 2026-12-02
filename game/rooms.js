@@ -376,7 +376,7 @@ function itemTap(it){if(it.ledge&&PLY.base<it.ledge-.05){toast(it.ledge>EN.moves
   sfxChime(true);picks.forEach((pick,j)=>{if(addInv(pick))got.push(itemById(pick).name);else(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now()+j,id:pick,x:it.x+(it.x>0?-.3:.3),z:it.z-.2*(j+1)})});save();toast(`+${c} coin${c>1?"s":""}${got.length?" · "+got.join(", "):""}`);bagIcon();return} /* a chest you carried and set down is empty */
  if(!addInv(it.id))return;if(dropped)S.drops[hallId]=S.drops[hallId].filter(x=>x!==it);else if(!it.hidden)S.taken[it.uid]=1;save();sfxChime(!!it.hidden);toast(itemById(it.id).name+(it.hidden?": hidden here all along! Wear them (Bag) to walk faster.":""))}
 /* the bag */
-function bagIcon(){const b=document.getElementById("bagb");if(!b)return;b.style.display=!scholar()&&(scene==="doors"||scene==="hall"||scene==="map"||scene==="lock")?"":"none";document.getElementById("bagn").textContent=bagCount()||""}
+function bagIcon(){const b=document.getElementById("bagb");if(!b)return;const sc=scholar();b.style.display=(scene==="doors"||scene==="hall"||scene==="map"||(!sc&&scene==="lock"))?"":"none";b.firstChild.nodeValue=sc?"Map":"Bag";b.setAttribute("aria-label",sc?"Map, solved puzzles and settings":"Bag: inventory, map, solved puzzles and settings");document.getElementById("bagn").textContent=sc?"":(bagCount()||"")}
 let BAGSEL=-1;
 function bagOpen(){const box=document.getElementById("bag");box.style.display="block";renderBag()}
 function bagClose(){if(MENU==="inv"){MENU=null;syncTabs()}const tp=document.getElementById("stip");if(tp)tp.style.display="none";document.getElementById("bag").style.display="none";BAGSEL=-1;SHOP=false}

@@ -111,15 +111,25 @@ function plateImg(id){const{P}=lockGeo(),k=id+"|"+Math.round(P)+"|"+DPR;rTouch("
  const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);try{drawPlate(e,e,P);plateLabel(id,e,e,P)}finally{ctx=keep}c._e=e;return PLATEC[k]=c}
 function lockBg(){const k=W+"|"+H+"|"+DPR+"|"+lockId+"|"+(S.lite?1:0);if(LOCKBG&&LOCKBG.k===k)return LOCKBG;const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);
 try{const{P,cx,cy}=lockGeo(),pl=plateImg(lockId);ctx.drawImage(woodCanvas(),0,0,W,H);glow(cx,cy,P*1.6,.18,[255,170,60]);ctx.drawImage(pl,cx-pl._e,cy-pl._e,2*pl._e,2*pl._e)}finally{ctx=keep}return LOCKBG={k,c,shown:false}}
-/* blit part of the backdrop back onto the screen (x,y,w,h in screen pixels) */
-function lockBlit(b,x,y,w,h){const k=DPR,X=Math.max(0,Math.floor(x*k)),Y=Math.max(0,Math.floor(y*k)),X2=Math.min(b.c.width,Math.ceil((x+w)*k)),Y2=Math.min(b.c.height,Math.ceil((y+h)*k));if(X2<=X||Y2<=Y)return;
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(b.c,X,Y,X2-X,Y2-Y,X,Y,X2-X,Y2-Y);ctx.restore()}
 /* Once the whole backdrop is on screen, a frame only repaints what can change: the plate (front-door locks). A Home
    proof on the plate (EMB) is drawn by figure.js above the canvas, so then the canvas is not touched at all. */
 function lockStill(){const b=lockBg();if(fade||!b.shown){ctx.drawImage(b.c,0,0,W,H);b.shown=!fade;return!!EMB&&b.shown}
- if(EMB)return true;const{P,cx,cy}=lockGeo(),e=P*1.25;lockBlit(b,cx-e,cy-e,2*e,2*e);return false}
+ return!!EMB}
+/* the plate layer (1 Dec 2026, trial): once the backdrop is on screen, the front-door locks (1, 4) and the cut-step locks draw on
+   their own small canvas over the plate (#lkc), so a move repaints a plate-sized square and the browser never has to
+   send the whole screen's canvas again. The big canvas keeps the still backdrop. During a fade the lock is drawn on the
+   big canvas as before (the fade's dark veil is painted there). */
+const LKL={c:null,g:null,k:"",used:false},LAYER_ON=/[?&]layer=1\b/.test(location.search);/* off unless game.html?layer=1: in Chrome and WebKit, slowed down, a drag took 5–15% longer with the layer than without. Kept to try on a real iPhone, where the gain (a smaller picture to send each frame) may be real. */
+function lockLayer(cx,cy,P){const b=LOCKBG;if(!b)return null;const e=P*1.25,X=Math.max(0,Math.floor((cx-e)*DPR)),Y=Math.max(0,Math.floor((cy-e)*DPR)),X2=Math.min(b.c.width,Math.ceil((cx+e)*DPR)),Y2=Math.min(b.c.height,Math.ceil((cy+e)*DPR)),w=X2-X,h=Y2-Y;if(w<=0||h<=0)return null;
+ if(!LKL.c){const c=document.createElement("canvas");c.id="lkc";c.setAttribute("aria-hidden","true");Object.assign(c.style,{position:"fixed",pointerEvents:"none",zIndex:1,display:"none"});document.getElementById("c").after(c);LKL.c=c;LKL.g=c.getContext("2d")}
+ const c=LKL.c,k=[X,Y,w,h,DPR].join("|");if(LKL.k!==k){LKL.k=k;c.width=w;c.height=h;Object.assign(c.style,{left:X/DPR+"px",top:Y/DPR+"px",width:w/DPR+"px",height:h/DPR+"px"})}
+ const g=LKL.g;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.globalCompositeOperation="source-over";g.drawImage(b.c,X,Y,w,h,0,0,w,h);g.setTransform(DPR,0,0,DPR,-X,-Y);LKL.used=true;return g}
+/* called at the end of every drawn frame: the layer shows only while a lock is drawing on it */
+function lockLayerSync(){if(!LKL.c)return;const on=LKL.used;LKL.used=false;const d=on?"":"none";if(LKL.c.style.display!==d)LKL.c.style.display=d}
 function drawLock(t){if(lockStill()){placeEmbed();return}const{R,P,cx,cy}=lockGeo(),T=now(),dt=Math.min(.05,(T-lastT)/1000);
-if(LKF&&LKF.drag&&LKF.drag.k==="copy"&&LKF.tip){const s_=LKF.def.steps[LKF.step];if(s_&&s_.t==="copy")gcopy(LKF,LKF.drag,LKF.tip,s_,dt)}if(EMB)placeEmbed();else if(lockId===4)drawL4(cx,cy,R,LK4,true);else if(FIGS[lockId])drawFig(cx,cy,R,LKF,true);else{stepAuto(dt);drawL1(cx,cy,R,LK,true)}drawHelp(cx,cy,R)}
+if(LKF&&LKF.drag&&LKF.drag.k==="copy"&&LKF.tip){const s_=LKF.def.steps[LKF.step];if(s_&&s_.t==="copy")gcopy(LKF,LKF.drag,LKF.tip,s_,dt)}if(EMB){placeEmbed();return}
+const L=(LAYER_ON&&!fade&&LOCKBG&&LOCKBG.shown)?lockLayer(cx,cy,P):null,keep=ctx;if(L)ctx=L;
+try{if(lockId===4)drawL4(cx,cy,R,LK4,true);else if(FIGS[lockId])drawFig(cx,cy,R,LKF,true);else{stepAuto(dt);drawL1(cx,cy,R,LK,true)}drawHelp(cx,cy,R)}finally{ctx=keep}}
 function toLocal(x,y){const{R,cx,cy}=lockGeo();return[(x-cx)/R,(y-cy)/R]}
 const angDeg=(c,p)=>Math.atan2(p[1]-c[1],p[0]-c[0])*180/Math.PI;
 function markArc(cov,from,d){const T=now(),n=Math.ceil(Math.abs(d));for(let j=0;j<=n;j++){const g=from+d*j/Math.max(1,n),i=((Math.floor(g)%360)+360)%360;if(!cov[i])cov[i]=T}}

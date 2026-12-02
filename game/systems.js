@@ -35,12 +35,12 @@ addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.targe
  const a=EN.keys.action(e.key);if(!a&&!MENU&&scene==="hall"&&!e.repeat){const k=e.key.toLowerCase();if(k==="t"){turnRound();return}if(k==="n"){S.mini=S.mini==="room"?"house":"room";save();return}}if(!a)return;const bagOpenNow=document.getElementById("bag").style.display==="block";
  if(COOK&&COOK.run&&!COOK.run.res&&(a==="jump"||a==="interact")){e.preventDefault();cookStop();return}
  if(REBIND)return;if(a==="close"&&MENU){menuClose();return}if(a==="map"&&(scene==="doors"||scene==="hall"||scene==="map")){if(MENU==="map")menuClose();else menuOpen("map");return}if(a==="bag"&&!scholar()&&(scene==="doors"||scene==="hall"||scene==="map")){e.preventDefault();if(MENU==="inv")menuClose();else menuOpen("inv");return}if(MENU)return;
- if(a==="close"){if(COOK){cookClose();return}if(bagOpenNow){bagClose();return}if(document.getElementById("keys").style.display==="block"){document.getElementById("keys").style.display="none";return}if(HOLD){HOLD=null;toast("You put it away.");return}if(scene==="map"){document.getElementById("mapb").click();return}if(scene!=="doors")document.getElementById("back").click();return}
+ if(a==="close"){if(COOK){cookClose();return}if(bagOpenNow){bagClose();return}if(document.getElementById("keys").style.display==="block"){document.getElementById("keys").style.display="none";return}if(HOLD){HOLD=null;toast("You put it away.");return}if(scene==="map"){if(MENU)menuClose();else{REVEAL=false;fadeTo(mapPrev,400)}return}if(scene!=="doors")document.getElementById("back").click();return}
  if(a==="bag"){e.preventDefault();if(bagOpenNow)bagClose();else if(document.getElementById("bagb").style.display!=="none")bagOpen();return}
 if(a==="look"){lookToggle();return}
  if(e.key.toLowerCase()==="n"&&scene==="hall"){S.mini=S.mini==="room"?"house":"room";save();return}
  if(e.key.toLowerCase()==="t"&&scene==="hall"){turnRound();return}
- if(a==="map"){if(scene==="doors"||scene==="hall"||scene==="map")document.getElementById("mapb").click();return}
+ if(a==="map"){if(scene==="doors"||scene==="hall"||scene==="map"){if(MENU)menuClose();else menuOpen("map")}return}
  if(a==="help"){keyHelp();return}
  if(scene!=="hall"||bagOpenNow||COOK)return;
  if(a==="jump"){e.preventDefault();jump()}else if(a==="climb")climb();else if(a==="attack")attack();else if(a==="interact")interact()});

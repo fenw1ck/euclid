@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261201g";
+const BUILD="20261201h";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -11,10 +11,12 @@ const BUILD="20261201g";
    Everything is drawn in code: no image or sound files.
    ============================================================ */
 const cv=document.getElementById("c");let ctx=cv.getContext("2d");
-let W=0,H=0,DPR=1;
+let W=0,H=0,DPR=1,RESCAP=2;
 /* the canvas is sized to the visible window in CSS pixels as well. On an iPhone, 100vh is taller than what shows, which
    stretched the picture (the plate looked squashed) and set the proof over it off its place. */
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+"px";cv.style.height=H+"px"}
+/* RESCAP (1 Dec 2026): the most canvas pixels per CSS pixel, 2 by default. A slow phone steps it down to 1.5, then 1
+   (automatic quality, second step, in slowWatch), or the player picks it under Settings → Phone → Sharpness. */
+function resize(){DPR=Math.min(RESCAP,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+"px";cv.style.height=H+"px"}
 addEventListener("resize",resize);if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(innerWidth!==W||innerHeight!==H)resize()});addEventListener("orientationchange",()=>setTimeout(resize,250));resize();
 const now=()=>performance.now();
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,seg=(t,a,b)=>clamp((t-a)/(b-a));
@@ -44,6 +46,7 @@ const rngW=rng;
 const SAVE_KEY="elemGeoGame1";
 const S={solved:[],vol:.6,muted:false,track:0,seenIntro:false,coins:0,inv:[],ax:0,vd:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
+if(S.res>=1&&S.res<2){RESCAP=S.res;resize()}
 function save(){try{whereAmI()}catch(e){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* where you are, for Continue (27 Nov 2026): the room, the wall you face and where you stand. Inventory and health
    are in S already. In a lock, the greenhouse or the shop you are still "in" the room they open from. */
