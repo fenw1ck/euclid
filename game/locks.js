@@ -138,7 +138,7 @@ if((key==="AC"||key==="BC")&&!LK[key]){LK[key]=now();sfxChime(false);if(LK.AC&&L
 function stepAuto(dt){const a=LK.auto;if(!a)return;const step=560*dt*a.dir;markArc(a.cov,a.ang,step);a.ang+=step;const r=a.ang*Math.PI/180;LK.tip=[a.ctr[0]+Math.cos(r)*L1.r,a.ctr[1]+Math.sin(r)*L1.r];LK.trail.push({p:LK.tip.slice(),t:now()});
 if(a.cov.every(v=>v>0)){LK.auto=null;LK[a.k==="A"?"dA":"dB"]=true;sfxChime(false);if(LK.dA&&LK.dB&&!LK.C){LK.C=now();setTimeout(()=>sfxChime(true),150)}}}
 function win1(){const T=now();LK.won=T;winToast(1);LK.AB=T;LK.AC=T;LK.BC=T;setTimeout(()=>sfxChime(true),250);
-const first=!solved(1);if(first){S.solved.push(1);save()}setTimeout(()=>{sfxUnlock();if(lockFrom!=="doors"||!first)return fadeTo(lockFrom,900);doorOpenT[1]=null;fadeTo("doors",900,()=>{doorOpenT[1]=now()+700})},1900)}
+const first=!solved(1);if(first){S.solved.push(1);save()}setTimeout(()=>{sfxUnlock();if(!first)return fadeTo(lockFrom,900);if(lockFrom!=="doors")return throughLock(1);doorOpenT[1]=null;fadeTo("doors",900,()=>{doorOpenT[1]=now()+700;setTimeout(()=>{if(scene==="doors"&&!fade){hallStack=[];enterHall(1)}},3500)})},1900)}
 
 /* Proposition 4 lock. Two triangles: two sides and the angle between them are equal.
    Lay each equal side on its partner, then the angle, then slide one triangle onto the other.
@@ -200,7 +200,7 @@ if(d.k==="AC"||d.k==="AB"){const T=d.tgt.map(n=>L4[n]),m=[(g.p[0]+g.q[0])/2,(g.p
 if(dist(m,mt)<.16)snap({p:T[0],q:T[1]},280,()=>{lk[d.k]=now();lk.ghost=null;sfxChime(false)});else lk.ghost=null;return}
 const T=wedgeOf(d.tgt);if(dist(g.V,T.V)<.16)snap(T,320,()=>{lk.ang=now();lk.ghost=null;sfxChime(false);setTimeout(()=>{lk.BC=now();sfxChime(true)},450)});else lk.ghost=null}
 function win4(){const T=now();LK4.won=T;winToast(4);LK4.ghost=null;setTimeout(()=>sfxChime(true),200);
-const first=!solved(4);if(first){S.solved.push(4);save()}setTimeout(()=>{sfxUnlock();if(lockFrom!=="doors"||!first)return fadeTo(lockFrom,900);doorOpenT[4]=null;fadeTo("doors",900,()=>{doorOpenT[4]=now()+700})},1900)}
+const first=!solved(4);if(first){S.solved.push(4);save()}setTimeout(()=>{sfxUnlock();if(!first)return fadeTo(lockFrom,900);if(lockFrom!=="doors")return throughLock(4);doorOpenT[4]=null;fadeTo("doors",900,()=>{doorOpenT[4]=now()+700;setTimeout(()=>{if(scene==="doors"&&!fade){hallStack=[];enterHall(4)}},3500)})},1900)}
 /* the help hand: a pale blue ghost finger plays the next move twice (figure units) */
 let HELP=null;
 const arcPts=(c,p,deg,n=24)=>{const r=dist(c,p),a0=ang2(c,p);return Array.from({length:n+1},(_,i)=>{const a=a0+deg*Math.PI/180*i/n;return[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]})};
@@ -237,7 +237,7 @@ function showEmbed(id){hideEmbed();const box=document.createElement("div");box.c
  needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m)});box.classList.toggle("lite",!!S.lite)}},()=>toast("The lock could not load. Check your connection and try again."))}
 function hideEmbed(){if(EMB){if(EMB.fig)EMB.fig.destroy();EMB.box.remove()}EMB=null;capE.style.display="none"}
 function plateEvent(id,m){if(!EMB||EMB.id!==id)return;
-if(m.won){if(EMB.won)return;EMB.won=1;if(!solved(id)){S.solved.push(id);save()}sfxChime(true);setTimeout(()=>{sfxUnlock();fadeTo(lockFrom,900)},1400);return}
+if(m.won){if(EMB.won)return;EMB.won=1;const first=!solved(id);if(first){S.solved.push(id);save()}sfxChime(true);setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1400);return}
 const t=(m.say||"").trim()||(m.prg||"").trim();if(capE.textContent!==t)capE.textContent=t;const dp=t?"block":"none";if(capE.style.display!==dp)capE.style.display=dp}
 function openLock(id){if(!lockGate(id))return;if(homeLock(id)){lockId=id;lockFrom=scene;LKF=null;fadeTo("lock",700,()=>showEmbed(id));return}lockId=id;lockFrom=scene;if(id===4)LK4=mkLock4();else if(FIGS[id])LKF=mkFig(id);else LK=mkLock();fadeTo("lock",700)}
 /* ---------- a general lock: a figure cut step by step ----------
@@ -296,7 +296,7 @@ d.mg=Math.abs(df)<.55?Math.min(1,(d.mg||0)+dt/.65):Math.max(0,(d.mg||0)-dt/.25);
 const O=[V[0]+Ln*Math.cos(a),V[1]+Ln*Math.sin(a)];lk.ghost=gi===0?{p:V.slice(),q:O}:{p:O,q:V.slice()};if(d.mg>=1&&!d.fired){d.fired=1;lk.drag=null;gcopyDone(lk,st,d)}}
 function gcopyDone(lk,st,d){const pt=lk.pts,sw=d.piv&&d.piv[0]!==d.piv[1];snapTo(lk,sw?{p:pt[st.to[1]],q:pt[st.to[0]]}:{p:pt[st.to[0]],q:pt[st.to[1]]},250,()=>{lk.ghost=null;lk.spark=lk.spark||{};lk.spark[st.to[1]]=now();figDone(lk)})}
 function figDone(lk){const st=lk.def.steps[lk.step],before=JSON.parse(JSON.stringify(lk.pts));applyStep(lk,st,now());if(st.collapse){lk.mv={from:before,t0:now()+(st.fail?700:450),dur:1100};if(!st.fail)setTimeout(sfxRattle,250)}lk.step++;sfxChime(false);if(lk.step>=lk.def.steps.length)setTimeout(()=>figWin(lk),st.collapse?1500:0)}
-function figWin(lk){const id=lk.id;lk.won=now();winToast(id);setTimeout(()=>sfxChime(true),250);if(!solved(id)){S.solved.push(id);save()}setTimeout(()=>{sfxUnlock();fadeTo(lockFrom,900)},1900)}
+function figWin(lk){const id=lk.id;lk.won=now();winToast(id);setTimeout(()=>sfxChime(true),250);const first=!solved(id);if(first){S.solved.push(id);save()}setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1900)}
 /* where a point is drawn: points slide home after a contradiction */
 function figPos(lk,n){const m=lk.mv,p=lk.pts[n];if(!m)return p;const u=ease(clamp((now()-m.t0)/m.dur)),f=m.from[n];return f?[lerp(f[0],p[0],u),lerp(f[1],p[1],u)]:p}
 function drawFig(cx,cy,R,lk,live){const T=now(),def=lk.def,P=q=>[cx+q[0]*R,cy+q[1]*R],pos=n=>figPos(lk,n),Q=n=>P(pos(n)),gw=Math.max(1.4,R*.02),LIFE=1500,D2R=Math.PI/180,st=def.steps[lk.step];
@@ -417,7 +417,10 @@ function startFigure(id,cx,cy,r){const p=PROOF(id);if(!p||!p.pts)return;const P=
  ctx.fillStyle="#2a1404";for(const k of ks){if(/^[sq]\d/.test(k))continue;const q=Q(k);circ(q[0],q[1],Math.max(1.2,r*.045));ctx.fill()}}
 const hasLock=id=>id===1||id===4||homeLock(id);
 let lockFrom="doors",hallStack=[];
-function enterHall(id){const from=scene==="hall"?hallId:scene==="doors"?0:null;crossWay(from,id);const k=hallStack.length;if(k>=2&&hallStack[k-2]===id)hallStack.pop();else hallStack.push(id);setView(id,from);hallId=id;CAM={x:entryX(id,from),z:Math.min(1.2,Math.max(0,roomGeo(id).RL-1.6)),target:null};VIEW.ty=VIEW.yaw=0; /* a step inside the door */fadeTo("hall",800);setTimeout(()=>{lockHint(id);save()},900)}
+/* finishing a lock for the first time takes you through it, into the room beyond (1 Dec 2026); a replay of a solved
+   lock still returns you to where you were */
+function throughLock(id){if(!WR(id))return fadeTo(lockFrom,900);const from=(lockFrom==="hall"||lockFrom==="green")?hallId:lockFrom==="doors"?0:null;if(from===null)hallStack=[];enterHall(id,from)}
+function enterHall(id,via){const from=via!==undefined?via:scene==="hall"?hallId:scene==="doors"?0:null;crossWay(from,id);const k=hallStack.length;if(k>=2&&hallStack[k-2]===id)hallStack.pop();else hallStack.push(id);setView(id,from);hallId=id;CAM={x:entryX(id,from),z:Math.min(1.2,Math.max(0,roomGeo(id).RL-1.6)),target:null};VIEW.ty=VIEW.yaw=0; /* a step inside the door */fadeTo("hall",800);setTimeout(()=>{lockHint(id);save()},900)}
 /* (27 Nov 2026) coming into a room whose walls hold a lock you can open now: say which, and where it is from where you stand */
 function lockHint(n){if(scene!=="hall"||hallId!==n)return;const v=curView(),L=v.doors.filter(d=>d.id>0&&d.id<100&&doorState(d.id)==="amber"&&hasLock(d.id));if(!L.length)return;
  const where=d=>d.wall==="far"?"ahead":d.wall==="near"?"behind you (turn round)":d.s<0?"on your left":"on your right";toast(L.map(d=>`Lock 1.${d.id} ${NAMES[d.id]||""}: ${where(d)}`).join(" · "))}

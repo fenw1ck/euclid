@@ -25,7 +25,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
    - Only what is on screen is built.
    - The places next to where you are are made ready while the phone is idle; everything else is let go.
    - A lock counts as a place. Next to a room are the rooms you can walk into now and the locks of its amber doors (plate drawn ahead, proof engine loaded). A covered door, whose lock is not yet available, uses no memory, nor does the room behind it.
-   - While a lock is open, the only places kept are the lock, the room beyond it and the room you came from (finishing a lock brings you back there).
+   - While a lock is open, the only places kept are the lock and the room beyond it: finishing a lock takes you through into that room.
 10. **Art in `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
 11. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
 
@@ -45,13 +45,12 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Road Map
 
 ### Mobile (top priority)
-- [ ] On the iPhone: walk a few rooms (swipe to look, tap to walk) and play locks 1.1–1.6 with the speed meter on (Settings → Phone, now at the top on a phone). Report the three numbers for a front-door lock (1 or 4), a proof lock (e.g. 1.5) and a room, with Simple mode off and on.
-- [ ] Walking on a phone without tapping the floor: a hold-to-walk or thumb-stick control at the bottom of the screen, now that a swipe turns the view.
-- [ ] Decide: should finishing a lock take you into the room beyond it, rather than back to the room you came from? (The memory rules work either way.)
+- [ ] On the iPhone: try the new room controls (tap, hold to walk and steer, swipe to look, and Settings → Phone → Look by moving the phone) and say which feel right. Optional: the ⏱ Speed numbers for a front-door lock, a proof lock and a room.
 - [ ] If it is still slow, with no Mac: report the speed meter numbers; or inspect the iPhone's Safari from Windows or Linux (ios-webkit-debug-proxy, or the paid inspect.dev) and record a timeline while dragging on a lock.
 - [ ] Automatic quality, second step: when frames are still slow in Simple mode, drop the canvas resolution (2× → 1.5× → 1×).
 - [ ] Front-door locks (1 and 4) on their own small canvas over the plate, so a move repaints only the plate, never the whole screen.
 - [ ] Draw a drag's moving parts (the line under the finger, the ghost triangle) on their own layer, so a drag no longer rebuilds the whole figure each frame.
+- [ ] On a phone, the top row of buttons can take two lines in a room: move the less used ones (Intro, Site) into the menu, or into one ⋯ button.
 - [ ] Bigger, friendlier touch targets on phones: a finger needs about 44 points (Apple's guideline); grab radius scaled to the screen, and a gentle snap when a drag ends near its target.
 - [ ] A bigger plate on phones: in portrait the proof plate uses most of the screen width, with larger lettering; pinch to zoom on the figure.
 - [ ] A landscape layout: the buttons and music bar move to the sides and the plate fills the height.
@@ -77,6 +76,11 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: ⏱ Speed and ◇ Simple in the top row of buttons**, lit when on, so a phone reaches them without the menu.
+- **1 Dec: menus scroll with a finger.** Settings, Inventory and Solved Puzzles could not be scrolled on a phone: every picture on the page (the Solved Puzzles tiles too) and the wardrobe hollows refused touch gestures. Now a swipe scrolls; in the bag, holding an item for a moment picks it up (it lifts), and a quick swipe over it scrolls.
+- **1 Dec: hold to walk on a phone.** Hold a finger still for a moment and you walk forward; where it rests steers (right of the middle turns right, left turns left, the middle goes straight), and sliding it steers. A tap still walks to the spot or opens; a swipe still looks.
+- **1 Dec: look by moving the phone** (Settings → Phone, off at first): turning round with the phone turns the view, tilting its top looks up and down. Off by default as in most mobile games, because moving the screen can make some players feel unwell; on an iPhone, Safari asks once for permission after a tap.
+- **1 Dec: finishing a lock takes you through it** into the room beyond (the front doors swing open first). Replaying a solved lock still brings you back. The memory rule follows: while a lock is open, only the lock and the room beyond are kept.
 - **1 Dec: memory rules** (README rule 9, `game/draw.js`). Rooms behind covered doors are no longer kept or made ready; the lock of each amber door is made ready instead (its plate drawn ahead, the proof engine loaded), so tapping it opens quickly. While a lock is open only the lock, the room beyond and the room you came from are kept; the lock's full-screen wood and plate are let go when you leave it, and the front doors' wall when you leave the doors.
 - **1 Dec: swipe to look around on a phone.** In a room, a swipe turns the view (all the way round, a wall at a time) and tilts it; a tap still walks or opens. A one-time note says so.
 - **1 Dec: Simple mode (no glow)** in Settings → Phone: no glow, gold shine, finger trail or fireworks, and the hints stand still. Switched on by itself, once, if the phone is clearly struggling (most frames slower than 1/20 s for three seconds); not on an ordinary phone. Every proof stays playable.

@@ -24,8 +24,8 @@ function pulse(x,y,base,t,c="255,176,60"){const f=(t*1.1)%1;ctx.strokeStyle=`rgb
    4. Next to a room are: rooms you can walk into now (a corridor, or a room whose lock is solved); and the lock of
       each amber door (its plate is drawn ahead, and the proof engine loaded, in case you tap it). A covered door (its
       lock not yet available) uses no memory at all, and nor does the room behind it.
-   5. Next to an open lock are: the room beyond it (made ready) and the room you came from (finishing a lock brings
-      you back there, facing the open door). Nothing else is kept while a lock is open.
+   5. Next to an open lock is only the room beyond it (made ready): finishing a lock takes you through into it.
+      Nothing else is kept while a lock is open.
    6. Full-screen backdrops (the lock's wood and plate, the front doors' wall) are let go when you leave them. */
 const RUSE=new Map();let RPLACE=null,RLAST=null;
 const isRoom=()=>scene==="hall"||scene==="green";
@@ -35,7 +35,7 @@ function rTouch(name,key){const k=name+"\u0000"+key;let t=RUSE.get(k);if(!t)RUSE
 function nextTo(n){const out=[];for(const m of WNB[n]||[]){if(!m||!WR(m))continue;const st=doorState(m);if(st==="open")out.push(m);else if(st==="amber"&&hasLock(m))out.push("lock:"+m)}return out}
 function rKeep(){const keep=new Set();
  if(isRoom()){keep.add(hallId);nextTo(hallId).forEach(x=>keep.add(x))}
- else if(scene==="lock"){keep.add("lock:"+lockId);keep.add(lockId);if(lockFrom==="hall"||lockFrom==="green")keep.add(hallId);else keep.add(lockFrom)}
+ else if(scene==="lock"){keep.add("lock:"+lockId);keep.add(lockId)}
  else{keep.add(scene);if(scene==="doors")for(const d of[1,4])keep.add(solved(d)?d:"lock:"+d)}
  return keep}
 function rEvict(){const keep=rKeep(),C={ART,BPC,TIMG,FIXT,FLOORTEX,SHELF,PSPR,PLATEC};let n=0;
@@ -61,7 +61,7 @@ let WAKE=0,PADS=false;const IDLE_MS={title:33,doors:50,hall:50,green:50,map:66,l
 const wake=(ms=1500)=>{WAKE=Math.max(WAKE,now()+ms)};
 for(const ev of["pointerdown","pointermove","pointerup","wheel","keydown","keyup","resize","focus"])addEventListener(ev,()=>wake(),{passive:true,capture:true});
 addEventListener("gamepadconnected",()=>{PADS=true;wake()});addEventListener("gamepaddisconnected",()=>{PADS=navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean)});
-function moving(T){if(fade||T<WAKE||PADS)return true;if(!IDLE_MS[scene])return true;if(scene==="lock")return!EMB&&!!(HELP||LK.drag||LK.auto||LK4.drag||LK4.anim||(LKF&&(LKF.drag||LKF.auto||LKF.anim||LKF.mv)));if(typeof KEYS!=="undefined"&&KEYS.size)return true;
+function moving(T){if(fade||T<WAKE||PADS)return true;if(!IDLE_MS[scene])return true;if(scene==="lock")return!EMB&&!!(HELP||LK.drag||LK.auto||LK4.drag||LK4.anim||(LKF&&(LKF.drag||LKF.auto||LKF.anim||LKF.mv)));if(typeof KEYS!=="undefined"&&KEYS.size)return true;if(typeof TL!=="undefined"&&TL&&TL.walk)return true;
  if(scene==="hall"||scene==="green"){if((typeof CAM!=="undefined"&&CAM&&CAM.target)||FX.length||T-HURT<600||PLY.y>0||PLY.climb||(SWING&&T-SWING.t0<700)||SW||SWQ||VP.length||COOK)return true;
   const m=scene==="hall"&&!scholar()&&mobOf(hallId);if(m&&m.hp>0&&!m.friendly)return true}
  return false}
@@ -89,7 +89,7 @@ function perfTick(T){if(!PERF.on)return;if(PERF.lastF)PERF.ft.push([T,T-PERF.las
 const SLOW={n:0,bad:0,t0:0,last:0};
 function setLite(on){S.lite=!!on;save();LOCKBG=null;HBG=null;if(EMB&&EMB.box)EMB.box.classList.toggle("lite",S.lite);const sv=document.getElementById("svf");if(sv)sv.classList.toggle("lite",S.lite)}
 function slowWatch(T,active){const dt=T-SLOW.last;SLOW.last=T;if(S.lite||S.liteAuto||!active||dt>500||!(scene==="lock"||scene==="hall"||scene==="doors"))return;if(!SLOW.t0)SLOW.t0=T;SLOW.n++;if(dt>50)SLOW.bad++;
- if(T-SLOW.t0>3000){if(SLOW.n>=6&&SLOW.bad/SLOW.n>.5){S.liteAuto=1;setLite(true);toast("Glow is off so the game runs smoothly on this phone. Settings → Phone turns it back on.")}SLOW.n=SLOW.bad=0;SLOW.t0=T}}
+ if(T-SLOW.t0>3000){if(SLOW.n>=6&&SLOW.bad/SLOW.n>.5){S.liteAuto=1;setLite(true);if(typeof syncToggles==="function")syncToggles();toast("Glow is off so the game runs smoothly on this phone. Settings → Phone turns it back on.")}SLOW.n=SLOW.bad=0;SLOW.t0=T}}
 function frame(){const T=now(),t=(T-sceneT0)/1000,tick=Math.min(.1,(T-lastTick)/1000);lastTick=T;perfTick(T);slowWatch(T,moving(T));
 if(!moving(T)&&T-lastT<IDLE_MS[scene]){sysTick(tick);if(!fade)roomWatch();requestAnimationFrame(frame);return}
 ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;

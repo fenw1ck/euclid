@@ -186,6 +186,7 @@ function lookTurn(d){if(scene!=="hall")return;const F=curView().F,R=[-F[1],F[0]]
  CAM.x=clamp(q.x,-(G.RW-.3),G.RW-.3);CAM.z=clamp(q.z,0,Math.max(0,G.RL-.3));CAM.target=null;STRIP.in=false}
 function lookToggle(){if(scene!=="hall")return;if(looking())document.exitPointerLock();else{try{cv.requestPointerLock()}catch(e){}}}
 function hallMove(){const dt=Math.min(.05,(now()-lastT)/1000);let ix=0,iz=0;if(held("left"))ix--;if(held("right"))ix++;if(held("up"))iz++;if(held("down"))iz--;
+  if(typeof TL!=="undefined"&&TL&&TL.walk){iz++;if(TL.steer)lookFeed(TL.steer*1.3*dt/EN.look.SENS,0)} /* hold to walk, steering by the finger (game/ui.js) */
   const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.22){ix+=ax;iz-=ay}const b=i=>g.buttons[i]&&g.buttons[i].pressed;if(b(14))ix--;if(b(15))ix++;if(b(12))iz++;if(b(13))iz--}
   if(ix||iz){CAM.target=null;const C=Math.cos(VIEW.yaw),Sn=Math.sin(VIEW.yaw),a=ix,b=iz;ix=a*C+b*Sn;iz=-a*Sn+b*C}else if(CAM.target){const dx=CAM.target[0]-CAM.x,dz=CAM.target[1]-CAM.z,d=Math.hypot(dx,dz);if(d<.05)CAM.target=null;else{ix=dx/d;iz=dz/d}}
   const m=Math.hypot(ix,iz)||1,sp=2.6*bootSpeed()*dt/Math.max(1,m);stepWithLedges(CAM.x+ix*sp,CAM.z+iz*sp,dt)}
@@ -366,13 +367,18 @@ function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==
  const sp=itemById(id).speed;if(sp)toast(`Walking speed ×${sp}`)}
 function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(S.inv.length>=bagSize()){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];save();BAGSEL=-1;bagIcon();renderBag()}
 let BDRAG=null;
+/* on a touch screen (1 Dec 2026) a quick swipe over the bag scrolls it, and holding an item for a moment picks it up
+   (it lifts, and the bag stops scrolling while it is carried); with a mouse, dragging picks it up at once */
+const HOLD_MS=230;
 function bagDrag(box){
+ if(!box._tm){box._tm=1;box.addEventListener("touchmove",e=>{if(BDRAG&&BDRAG.held)e.preventDefault()},{passive:false})}
  box.onpointerdown=e=>{const el=e.target.closest(".bslot,.whol");if(!el)return;const id=el.dataset.i!=null?S.inv[+el.dataset.i]:wornId(el.dataset.s);if(!id||!slotOf(itemById(id)))return;
-  BDRAG={el,id,x:e.clientX,y:e.clientY,on:false,from:el.dataset.s||null,i:el.dataset.i!=null?+el.dataset.i:-1}};
- box.onpointermove=e=>{const d=BDRAG;if(!d)return;if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.on=true;try{box.setPointerCapture(e.pointerId)}catch(_){}const g=document.createElement("canvas");g.width=g.height=96;g.className="bghost";ITEMART.draw(g.getContext("2d"),d.id,48,86,72,{fill:0});document.body.appendChild(g);d.g=g;
+  const d=BDRAG={el,id,x:e.clientX,y:e.clientY,on:false,from:el.dataset.s||null,i:el.dataset.i!=null?+el.dataset.i:-1,touch:e.pointerType!=="mouse",held:e.pointerType==="mouse"};
+  if(d.touch)d.timer=setTimeout(()=>{if(BDRAG===d){d.held=true;el.classList.add("lift")}},HOLD_MS)};
+ box.onpointermove=e=>{const d=BDRAG;if(!d)return;if(!d.held){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){clearTimeout(d.timer);BDRAG=null}return}if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.on=true;try{box.setPointerCapture(e.pointerId)}catch(_){}const g=document.createElement("canvas");g.width=g.height=96;g.className="bghost";ITEMART.draw(g.getContext("2d"),d.id,48,86,72,{fill:0});document.body.appendChild(g);d.g=g;
    const sl=slotOf(itemById(d.id));box.querySelectorAll(".whol").forEach(h=>h.classList.toggle("fit",!d.from&&h.dataset.s===sl))}
   if(d.on){d.g.style.left=e.clientX-36+"px";d.g.style.top=e.clientY-60+"px";e.preventDefault()}};
- box.onpointerup=box.onpointercancel=e=>{const d=BDRAG;BDRAG=null;if(!d||!d.on)return;d.g.remove();box.querySelectorAll(".whol.fit").forEach(h=>h.classList.remove("fit"));d.dragged=true;BDRAG_T=now();
+ box.onpointerup=box.onpointercancel=e=>{const d=BDRAG;BDRAG=null;if(d){clearTimeout(d.timer);d.el.classList.remove("lift")}if(!d||!d.on)return;d.g.remove();box.querySelectorAll(".whol.fit").forEach(h=>h.classList.remove("fit"));d.dragged=true;BDRAG_T=now();
   const at=document.elementFromPoint(e.clientX,e.clientY),h=at&&at.closest(".whol"),sl=slotOf(itemById(d.id));
   if(!d.from){if(!h)return;if(h.dataset.s!==sl){toast(`That fits the ${SLOTS.find(x=>x[0]===sl)[1].toLowerCase()} hollow.`);return}wear(d.i)}
   else if(!h||h.dataset.s!==d.from)unwear(d.from)}}
