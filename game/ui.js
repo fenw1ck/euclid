@@ -57,6 +57,18 @@ function setSaver(on){S.saver=!!on;const was=S.saverMuted;if(was){S.muted=false;
 let INSTALLP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALLP=e;if(MENU==="settings")renderSettings()});
 const installed=()=>matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
 if("serviceWorker"in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* Offline (1 Dec 2026): Settings → Offline says how much of this build is on the device (sw.js keeps the copy) and its
+   button downloads all of it now, with progress, and asks the browser to keep it (navigator.storage.persist). An
+   installed app on an iPhone keeps its own copy, apart from Safari's, so press it once inside the app. */
+function swAsk(msg,onMsg){return new Promise((res,rej)=>{if(!("serviceWorker"in navigator)||!isSecureContext)return rej("none");
+ navigator.serviceWorker.getRegistration().then(r=>r||navigator.serviceWorker.register("sw.js")).then(r=>{const w=r.active||r.waiting||r.installing;if(!w)return rej("none");
+  const ch=new MessageChannel();ch.port1.onmessage=e=>{if(onMsg)onMsg(e.data);if(e.data.cmd!=="progress")res(e.data)};w.postMessage(msg,[ch.port2])}).catch(rej)})}
+const mb=b=>(b/1048576).toFixed(1)+" MB";
+function offlineSay(t,btn){const p=document.getElementById("stoff"),b=document.getElementById("stoffb");if(p)p.textContent=t;if(b&&btn!==undefined){b.textContent=btn||b.textContent;b.disabled=!btn}}
+function offlineShow(){swAsk({cmd:"status"}).then(r=>{if(r.have>=r.total)offlineSay(`Ready to play offline: the whole game (${mb(r.bytes)}) is on this device. Airplane Mode is fine.`,"Download again");
+ else offlineSay(`${r.have} of ${r.total} files are on this device. Download the rest to play with no connection.`,"Download for offline play")}).catch(()=>offlineSay("This browser can't keep an offline copy.",""))}
+function offlineFill(){offlineSay("Starting the download…",null);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ swAsk({cmd:"fill"},m=>{if(m.cmd==="progress")offlineSay(`Downloading: ${m.done} of ${m.total} files (${mb(m.bytes)})…`,null)}).then(r=>{if(r.bad)offlineSay(`${r.bad} file${r.bad>1?"s":""} could not be downloaded. Check the connection and try again.`,"Try again");else offlineShow()}).catch(()=>offlineSay("No connection to download from. Try again online.","Try again"))}
 function renderSettings(){musicHome();const box=document.getElementById("settings");box.style.display="block";const sens=S.lookSens||1;
  const touch=matchMedia("(pointer:coarse)").matches;
  box.innerHTML=`<div class="bh"><b>Settings</b><span></span><button class="btn" id="stx" aria-label="Close the settings">✕</button></div>
@@ -73,14 +85,15 @@ function renderSettings(){musicHome();const box=document.getElementById("setting
  <div class="row"><label>Sharpness <select id="stres"><option value="2"${RESCAP>=2?" selected":""}>Sharpest</option><option value="1.5"${RESCAP===1.5?" selected":""}>Medium</option><option value="1"${RESCAP<=1?" selected":""}>Low</option></select></label></div><p class="bn">Fewer pixels to paint on a slow device; the proof's lines stay sharp.${S.resAuto&&RESCAP<2?" (Lowered by itself because the game was running slowly.)":""}</p>
  <div class="row"><label><input type="checkbox" id="stsaver" ${S.saver?"checked":""}> Battery saver</label></div><p class="bn">Scenes that are standing still are redrawn a third as often, and sounds skip the live echo (the music keeps its echo, built into each song). Music stays on; turn it off under Sound to save more.</p>
  <div class="row"><label><input type="checkbox" id="stperf" ${PERF.on?"checked":""}> Show the speed meter</label></div><p class="bn">Frames a second, the slowest frame and the longest touch delay, at the top of the screen. If the game feels slow, these numbers say where.</p>
- <h3>Site</h3><div class="row"><a class="btn" href="index.html">‹ Back to Elemental Geometry</a></div><p class="bn">The proofs on their own, with the relationship map. Your game is saved.</p>
+ <h3>Offline</h3><div class="row"><button class="btn" id="stoffb">Download for offline play</button></div><p class="bn" id="stoff">Checking what is on this device…</p>
+ <h3>Site</h3><div class="row"><a class="btn" href="index.html">‹ Home: the list of proofs</a></div><p class="bn">Elemental Geometry, the site: every proof on its own, with the relationship map. Your game is saved.</p>
  ${installed()?`<p class="bn">Installed as an app: it opens full screen and works with no connection.</p>`:`<div class="row">${INSTALLP?`<button class="btn" id="stinst">Install as an app</button>`:""}</div><p class="bn">${INSTALLP?"Adds the game to your home screen: full screen, quick to start, and it works with no connection.":/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"Install as an app: in Safari tap the Share button (the square with an arrow), then <b>Add to Home Screen</b>. It opens full screen, starts at once, works with no connection, and the edge swipe no longer leaves the game.":"Install as an app: in your browser's menu choose <b>Install app</b> or <b>Add to Home screen</b>. It opens full screen, starts at once and works with no connection."}</p>`}`;
  const $s=id=>document.getElementById(id)||{};
  $s("stx").onclick=menuClose;$s("stsch").onclick=()=>{setMode("scholar");renderSettings()};$s("stdc").onclick=()=>{setMode("crawler");renderSettings()};
  box.querySelectorAll("[data-rb]").forEach(b=>b.onclick=()=>{REBIND=REBIND===b.dataset.rb?null:b.dataset.rb;renderSettings()});
  $s("stlite").onchange=e=>{setLite(e.target.checked)};$s("stres").onchange=e=>{setRes(+e.target.value,false);renderSettings()};$s("sttilt").onchange=e=>{S.tilt=e.target.checked;save();if(S.tilt)tiltAsk();else tiltStop()};
  $s("stkr").onclick=()=>{for(const a in KEYDEF)EN.keys.MAP[a]=KEYDEF[a].slice();delete S.keymap;save();REBIND=null;renderSettings()};
- $s("stsaver").onchange=e=>{setSaver(e.target.checked);renderSettings()};$s("stinst").onclick=()=>{const p=INSTALLP;if(!p)return;INSTALLP=null;p.prompt();p.userChoice.finally(()=>{if(MENU==="settings")renderSettings()})};$s("stperf").onchange=e=>{S.perf=e.target.checked;save();perfShow(S.perf)};$s("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};$s("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
+ $s("stsaver").onchange=e=>{setSaver(e.target.checked);renderSettings()};$s("stinst").onclick=()=>{const p=INSTALLP;if(!p)return;INSTALLP=null;p.prompt();p.userChoice.finally(()=>{if(MENU==="settings")renderSettings()})};offlineShow();$s("stoffb").onclick=offlineFill;$s("stperf").onchange=e=>{S.perf=e.target.checked;save();perfShow(S.perf)};$s("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};$s("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
  const m=document.getElementById("music");m.style.display="flex";document.getElementById("stmus").appendChild(m)}
 /* a key pressed while Settings waits for one: bind it (and take it off any other action) */
 addEventListener("keydown",e=>{if(!REBIND||MENU!=="settings")return;e.preventDefault();e.stopImmediatePropagation();const k=e.key.toLowerCase();if(k==="escape"){REBIND=null;renderSettings();return}

@@ -1,7 +1,7 @@
 /* sw.js: the offline copy (1 Dec 2026). Installed as an app (Add to Home Screen), the game opens from this copy, so it
    starts at once and works with no connection. The copy is named after the build stamp: a new build (README rule 7
    changes the stamp here too) makes a fresh copy in the background, and the next launch uses it. */
-const V="eg-20261201m";
+const V="eg-20261201n";
 const FILES=[
   "./","index.html","game.html","figure.js","figure.css","app.webmanifest",
   "icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png",
@@ -33,7 +33,17 @@ const FILES=[
   "game/systems.js",
   "game/ui.js",
 ];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
+/* fill the copy one file at a time, so one file that fails (a weak signal) does not throw the whole copy away; tell(done,
+   total,bytes) reports progress to Settings → Offline */
+async function fill(tell){const c=await caches.open(V);let done=0,bytes=0,bad=0;
+ for(const u of FILES){try{const r=await fetch(new Request(u,{cache:"reload"}));if(!r.ok)throw 0;bytes+=(await r.clone().arrayBuffer()).byteLength;await c.put(u,r)}catch(e){bad++}done++;if(tell)tell(done,FILES.length,bytes,bad)}return{done,bad,bytes}}
+async function status(){const c=await caches.open(V);let have=0,bytes=0;for(const u of FILES){const r=await c.match(u,{ignoreSearch:true});if(r){have++;bytes+=(await r.clone().arrayBuffer()).byteLength}}return{have,total:FILES.length,bytes}}
+self.addEventListener("install",e=>{e.waitUntil(fill().then(()=>self.skipWaiting()))});
+/* Settings → Offline asks: {cmd:"status"} → how much of this build is on the device; {cmd:"fill"} → download it all now,
+   with {cmd:"progress"} messages as it goes and {cmd:"filled"} at the end */
+self.addEventListener("message",e=>{const port=e.ports[0],m=e.data||{};if(!port)return;
+ if(m.cmd==="status")status().then(r=>port.postMessage({cmd:"status",...r}));
+ else if(m.cmd==="fill")e.waitUntil(fill((done,total,bytes,bad)=>port.postMessage({cmd:"progress",done,total,bytes,bad})).then(r=>port.postMessage({cmd:"filled",...r})))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* the network first, so a new build shows at once while you are testing on the phone; the copy when the network fails or
    takes over 3 s (offline, a weak signal). Every file fetched refreshes the copy. The ?v= stamps are ignored in the copy. */
