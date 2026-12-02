@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261201b";
+const BUILD="20261201c";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -12,8 +12,10 @@ const BUILD="20261201b";
    ============================================================ */
 const cv=document.getElementById("c");let ctx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
-addEventListener("resize",resize);resize();
+/* the canvas is sized to the visible window in CSS pixels as well. On an iPhone, 100vh is taller than what shows, which
+   stretched the picture (the plate looked squashed) and set the proof over it off its place. */
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+"px";cv.style.height=H+"px"}
+addEventListener("resize",resize);if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(innerWidth!==W||innerHeight!==H)resize()});addEventListener("orientationchange",()=>setTimeout(resize,250));resize();
 const now=()=>performance.now();
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,seg=(t,a,b)=>clamp((t-a)/(b-a));
 const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);

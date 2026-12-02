@@ -7,6 +7,8 @@
 <style>
 html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:none;color:#f3e6c4;font-family:Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none}
 canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#ltimer{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 44px);transform:translateX(-50%);width:min(300px,72vw);height:22px;z-index:5;background:rgba(0,0,0,.45);border-radius:6px;overflow:hidden;pointer-events:none}#ltimer i{position:absolute;inset:2px;background:#e0b040;border-radius:4px;transform-origin:left center;will-change:transform}#ltimer i[data-low="1"]{background:#e0402a}#ltimer span{position:relative;display:block;text-align:center;font:13px/22px Georgia,serif;color:#fff;text-shadow:0 1px 2px #000}
+#perf{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 8px;font:12px/1.4 ui-monospace,Menlo,monospace;pointer-events:none;display:none;white-space:nowrap}
 #hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;display:flex;gap:6px;z-index:5}
 .btn{background:rgba(20,16,10,.55);border:1px solid rgba(230,190,110,.45);color:#f3e6c4;border-radius:10px;padding:7px 11px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;line-height:1.2}
 #music{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:6px;background:rgba(20,16,10,.62);border:1px solid rgba(230,190,110,.4);border-radius:12px;padding:5px 7px;font:13px system-ui,sans-serif}
@@ -58,33 +60,33 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <div id="shud" style="display:none"><div id="hclock" hidden></div><div class="hpw"><i id="hhp"></i><b id="hhpt"></b></div><div id="hfuel" hidden></div><div id="hwep" hidden></div><button id="hkeys" aria-label="Keys" hidden>?</button></div>
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" data-t="settings" role="tab">Settings</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
-<div id="cap"></div>
-<script src="proofs.js?v=20261201b"></script>
-<script src="thumbs.js?v=20261201b"></script>
-<script src="plants.js?v=20261201b"></script>
-<script src="world.js?v=20261201b"></script>
-<script src="core.js?v=20261201b"></script>
-<script src="tools.js?v=20261201b"></script>
-<script src="vines.js?v=20261201b"></script>
-<script src="garden.js?v=20261201b"></script>
-<script src="furniture.js?v=20261201b"></script>
-<script src="floors.js?v=20261201b"></script>
-<script src="bedroom.js?v=20261201b"></script>
-<script src="containers.js?v=20261201b"></script>
-<script src="items.js?v=20261201b"></script>
-<script src="creatures.js?v=20261201b"></script>
-<script src="kitchen.js?v=20261201b"></script>
-<script src="traps.js?v=20261201b"></script>
-<script src="engine.js?v=20261201b"></script>
-<script src="game/base.js?v=20261201b"></script>
-<script src="game/audio.js?v=20261201b"></script>
-<script src="game/draw.js?v=20261201b"></script>
-<script src="game/intro.js?v=20261201b"></script>
-<script src="game/locks.js?v=20261201b"></script>
-<script src="game/halls.js?v=20261201b"></script>
-<script src="game/map.js?v=20261201b"></script>
-<script src="game/rooms.js?v=20261201b"></script>
-<script src="game/systems.js?v=20261201b"></script>
-<script src="game/ui.js?v=20261201b"></script>
+<div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
+<script src="proofs.js?v=20261201c"></script>
+<script src="thumbs.js?v=20261201c"></script>
+<script src="plants.js?v=20261201c"></script>
+<script src="world.js?v=20261201c"></script>
+<script src="core.js?v=20261201c"></script>
+<script src="tools.js?v=20261201c"></script>
+<script src="vines.js?v=20261201c"></script>
+<script src="garden.js?v=20261201c"></script>
+<script src="furniture.js?v=20261201c"></script>
+<script src="floors.js?v=20261201c"></script>
+<script src="bedroom.js?v=20261201c"></script>
+<script src="containers.js?v=20261201c"></script>
+<script src="items.js?v=20261201c"></script>
+<script src="creatures.js?v=20261201c"></script>
+<script src="kitchen.js?v=20261201c"></script>
+<script src="traps.js?v=20261201c"></script>
+<script src="engine.js?v=20261201c"></script>
+<script src="game/base.js?v=20261201c"></script>
+<script src="game/audio.js?v=20261201c"></script>
+<script src="game/draw.js?v=20261201c"></script>
+<script src="game/intro.js?v=20261201c"></script>
+<script src="game/locks.js?v=20261201c"></script>
+<script src="game/halls.js?v=20261201c"></script>
+<script src="game/map.js?v=20261201c"></script>
+<script src="game/rooms.js?v=20261201c"></script>
+<script src="game/systems.js?v=20261201c"></script>
+<script src="game/ui.js?v=20261201c"></script>
 </body>
 </html>
