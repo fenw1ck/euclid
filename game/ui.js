@@ -13,12 +13,12 @@ let REBIND=null;
 /* ---------- the menu (27 Nov 2026): one window with four tabs, Inventory, Map, Solved Puzzles and Settings ----------
    Bag (or I) opens it on the Inventory, M on the Map, ⚙ → Settings on Settings (in Scholar mode the Bag button reads Map and there is no Inventory tab); Esc or ✕ closes it. The game clock stops while it is open. */
 let MENU=null;
-function syncTabs(){const tb=document.getElementById("tabs"),tabs=!!MENU&&MENU!=="settings";tb.querySelector('[data-t="inv"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="clothes"]').style.display=scholar()?"none":"";tb.style.display=tabs?"flex":"none";document.getElementById("hud").style.visibility=MENU?"hidden":"";tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===MENU))}
+function syncTabs(){const tb=document.getElementById("tabs"),tabs=!!MENU&&MENU!=="settings";tb.querySelector('[data-t="inv"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="clothes"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="stars"]').style.display=!scholar()&&hasCloak()?"":"none";tb.style.display=tabs?"flex":"none";document.getElementById("hud").style.visibility=MENU?"hidden":"";tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===MENU))}
 function hideDlgs(){if(SVFIG){SVFIG.destroy();SVFIG=null}const sv=document.getElementById("solved"),st=document.getElementById("settings");sv.style.display="none";sv.innerHTML="";st.style.display="none";musicHome();
  const b=document.getElementById("bag");if(b.style.display==="block"){const tp=document.getElementById("stip");if(tp)tp.style.display="none";b.style.display="none";BAGSEL=-1;SHOP=false}}
 function menuOpen(t){audioInit();if(scene==="intro"||(t!=="settings"&&(scene==="title"||scene==="lock")))return;if(COOK)cookClose();hideDlgs();MENU=t;syncTabs();
  if(t==="map"){if(scene!=="map"){REVEAL=false;mapPrev=scene;fadeTo("map",400)}return}
- const open=()=>{if(MENU!==t)return;if(t==="inv"||t==="clothes")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
+ const open=()=>{if(MENU!==t)return;if(t==="stars")return renderStars();if(t==="inv"||t==="clothes")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
  if(scene==="map"&&!fade){fadeTo(mapPrev,300,open)}else open()}
 function menuClose(){if(typeof TRAVEL!=="undefined")TRAVEL=null;if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"&&!fade){REVEAL=false;fadeTo(mapPrev,400)}}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="tabx")return menuClose();if(b.dataset.t&&b.dataset.t!==MENU)menuOpen(b.dataset.t)});
@@ -27,6 +27,17 @@ document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.cl
    The figure is run by the Home site's engine (figure.js) and told to solve itself: the same "Solve it for me" as on
    the site. A proof you have not solved yet is a dim plate with its number. */
 let SOLVEDSEL=null,SVFIG=null;
+/* the Constellation Cloak (2 Dec 2026): while you carry or wear it, the bag has a Constellation tab: the relationship
+   map as a night sky. Each proposition is a star, joined to the ones it relies on; solved ones shine white, the rest
+   are grey. */
+const hasCloak=()=>!!S.inv&&(S.inv.includes("cape-constellation")||(S.worn&&S.worn.cape==="cape-constellation"));
+function renderStars(){const box=document.getElementById("solved");box.style.display="block";const L=PROOFS_ALL(),dep={},d=id=>{if(dep[id]!=null)return dep[id];const p=L.find(x=>x.id===id);return dep[id]=p&&p.uses.length?1+Math.max(...p.uses.map(d)):0};
+ const cols={};L.forEach(p=>(cols[d(p.id)]=cols[d(p.id)]||[]).push(p.id));const mx=Math.max(...Object.keys(cols).map(Number)),Wd=Math.max(560,(mx+1)*58+40),Hd=Math.max(...Object.values(cols).map(c=>c.length))*34+50,pos={};
+ for(const k in cols)cols[k].forEach((id,i)=>{const c=cols[k];pos[id]=[30+k*58+((id*37)%11)-5,25+(Hd-50)*(c.length>1?i/(c.length-1):.5)+((id*53)%9)-4]});
+ let e="",n="";for(const p of L)for(const q of p.uses)if(pos[q]){const a=pos[q],b=pos[p.id],lit=solved(p.id)&&solved(q);e+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${lit?"rgba(220,232,255,.55)":"rgba(140,150,170,.18)"}" stroke-width="${lit?1.2:.8}"/>`}
+ for(const p of L){const q=pos[p.id],s=solved(p.id);n+=`<g>${s?`<circle cx="${q[0]}" cy="${q[1]}" r="11" fill="rgba(255,255,255,.12)"/>`:""}<circle cx="${q[0]}" cy="${q[1]}" r="${s?5:3.5}" fill="${s?"#ffffff":"#7d8494"}"/><text x="${q[0]}" y="${q[1]+16}" text-anchor="middle" font-size="9" fill="${s?"#e8eeff":"#6a7080"}">${p.id}</text></g>`}
+ box.innerHTML=`<div class="bh"><b>Constellation</b><span>${S.solved.length} of 48 shine</span><button class="btn" id="stx">✕</button></div><p class="bn">Each star is a proposition, joined to the ones it relies on. Solved ones shine white; the rest are still grey.</p><div style="overflow-x:auto;background:radial-gradient(#141a38,#05060f);border-radius:10px"><svg viewBox="0 0 ${Wd} ${Hd}" style="width:${Wd}px;max-width:none;height:auto;display:block">${e}${n}</svg></div>`;document.getElementById("stx").onclick=menuClose}
+const PROOFS_ALL=()=>ALL.filter(p=>p.id>=1&&p.id<=48);
 function renderSolved(){if(SVFIG){SVFIG.destroy();SVFIG=null}const box=document.getElementById("solved");box.style.display="block";const n=S.solved.length;
  if(SOLVEDSEL){const id=SOLVEDSEL;box.innerHTML=`<div class="bh"><b>1.${id} ${esc(NAMES[id]||"")}</b><span>Solve it for me</span><button class="btn" id="svback">‹ All</button><button class="btn" id="svx">✕</button></div>
   <div class="play"><div id="svf" class="plate" role="img" aria-label="Proposition ${id}, solved for you"></div><div class="bbtn"><button class="btn" id="svagain">▶ Solve it for me again</button><button class="btn" id="svstep">Step</button></div><p class="bn" id="svwin">${esc(winLine(id))}</p></div>`;
