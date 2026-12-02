@@ -99,8 +99,8 @@ Each proposition's given parts, construction, finished figure and `uses` (the re
 | Prop | Construction and figure | `uses` vs Euclid's citations | Letters | Done |
 |---|---|---|---|---|
 | 1.1 | ✓ circles on A and B, C where they cut. The game also offers the triangle below (D), Euclid draws one | ✓ none | ✓ | — |
-| 1.2 | ✓ AB, equilateral DAB, DA and DB produced, circle centre B through C, circle centre D | ✓ 1.1 | Euclid's G (on DB produced) is the game's **F**; Euclid's L (on DA produced) is the game's **E**; Euclid names the produced ends E and F | decide |
-| 1.3 | ✓ copy the short line to A (1.2), circle centre A cuts AB | ✓ 1.2 | Euclid's short line is **C** (game: CD); its copy AD is the game's **AG**; the cut point E is the game's **H** | decide |
+| 1.2 | ✓ AB, equilateral DAB, DA and DB produced, circle centre B through C, circle centre D | ✓ 1.1 | By the alphabet rule (below): the point on DB produced, made first, is now **E**, the one on DA produced **F** (they were the other way round); AF = BC | fixed |
+| 1.3 | ✓ copy the short line to A (1.2), circle centre A cuts AB | ✓ 1.2 | The short line stays **CD**; the copy's letters already follow the alphabet (E apex, F, G, then H) | kept |
 | 1.4 | ✓ (slide) | ✓ none | ✓ | — |
 | 1.5 | ✓ BD and CE produced, F at random on BD, AG = AF, join FC and GB. The game also makes BD = CE, which Euclid doesn't need | ✓ 1.3, 1.4 | ✓ | — |
 | 1.6 | ✓ suppose AB > AC, cut DB = AC off AB, join DC | ✓ 1.3, 1.4 | ✓ | — |
@@ -109,9 +109,12 @@ Each proposition's given parts, construction, finished figure and `uses` (the re
 | 1.9 | ✓ D at random on AB, AE = AD, DE, equilateral DEF away from A, join AF | ✓ 1.1, 1.3, 1.8 | ✓ | — |
 | 1.10 | ✓ equilateral ABC, bisect angle ACB by CD | ✓ 1.1, 1.4, 1.9 | Midpoint was **M** in the figure and steps but **D** in the proof list: renamed to **D**, as Euclid (also in its short versions and every `use 10`, now `{D:…}`) | fixed |
 | 1.11 | ✓ D at random on AC, CE = CD, equilateral FDE, join FC. The game adds the circle round F (1 Dec, by request) | ✓ 1.1, 1.3, 1.8 | ✓ | — |
-| 1.12 | ✓ D on the other side, circle centre C through D, bisect at H, join CH | ✓ 1.8, 1.10 | Euclid's circle meets AB at **E** and **G**; the game's at **F** and **G** | decide |
+| 1.12 | Rebuilt (see below) | ✓ 1.8, 1.10 | Circle meets AB at **E** and **F**; triangle EFG; H the middle of EF | fixed |
 
 Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
+
+- **The alphabet rule** (1 Dec 2026, decided): points are lettered in the order the construction makes them, A, B, C, … with **I and L left out** (too like 1 and each other), so following the letters walks through the proof, like a dot-to-dot. Euclid's own letters give way to this rule where they differ.
+- **A used proposition is not redone** (1 Dec 2026, decided): when a proof uses an earlier proposition, it plays that proposition's compressed version, as Euclid simply cites it. 1.12 used to replay 1.10 in full (`{full:1}`), which also replayed 1.9's second triangle; it now builds the triangle EFG on EF and drags its line from G through EF to H (1.10's compressed version), then the learner joins CE, CF and CH, flips triangle CEH over CH onto CFH (Prop 8), and drags the two angles at H into the perpendicular hollow. 70% → 83% hands-on. An `"away:X"` given to a `use` now also wins over a sub-proof's own side (`"up"`), so 1.10's triangle sits below EF, away from C.
 
 ## Design rules
 

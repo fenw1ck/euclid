@@ -10,7 +10,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.9,Bisect an angle,The angle has been cut into equal parts!,4,4,1,3,50%,choose a point; 3 watched frames,circ eqtri line place
 1.10,Bisect a line,Found the middle of the line!,6,3,0,3,67%,3 watched frames,drop eqtri line
 1.11,Draw a perpendicular at a point on a line,We can drop a perpendicular from anywhere!,6,2,1,1,75%,choose a point; 1 watched frame,circ eqtri hollow line place
-1.12,Draw a perpendicular from a point off a line,Dropped a perpendicular from the point to the line!,7,3,1,2,70%,choose a point; 2 watched frames,circ drop eqtri line place
+1.12,Draw a perpendicular from a point off a line,Dropped a perpendicular from the point to the line!,10,2,1,1,83%,choose a point; 1 watched frame,circ drop eqtri flip hollow line place
 1.13,Angles on a straight line,Angles along a straight line make two right angles!,10,1,0,1,91%,1 watched frame,eqtri hollow line
 1.14,Two angles that make a straight line,Angles that make two right angles lie on one straight line!,8,1,0,1,89%,1 watched frame,eqtri ext hollow line raise stretch
 1.15,Vertical angles are equal,"When two lines cross, opposite angles are equal!",8,1,0,1,89%,1 watched frame,ext hollow line spinw

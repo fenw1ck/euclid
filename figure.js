@@ -62,7 +62,7 @@ function fx(text){const d=document.createElement("div");d.className="fx";d.inner
 function newH(){return "_"+(HN++)}
 let FULLSET=new Set();
 function flat(ops,tr,out,pk,tag0,path0,deep){ops.forEach((o,i)=>{const t=o[0],tag=tag0===undefined?i:tag0,pth=path0===undefined?String(i):path0+"/"+i,lastO=o[o.length-1],opt=(t!=="place"&&t!=="use"&&lastO&&typeof lastO==="object"&&!Array.isArray(lastO))?lastO:{},tn=s=>s.split(">").map(tr).join(">");
-if(t==="use"){const sub=BYID[o[1]],loc={},im=o[2],om=o[3]||{};let pkx=pk;if(typeof o[4]==="string"){pkx=o[4];if(pkx.startsWith("away:"))pkx="away:"+tr(pkx.slice(5))}
+if(t==="use"){const sub=BYID[o[1]],loc={},im=o[2],om=o[3]||{};let pkx=pk;if(typeof o[4]==="string"&&!(typeof pk==="string"&&pk.startsWith("away:"))){pkx=o[4];if(pkx.startsWith("away:"))pkx="away:"+tr(pkx.slice(5))}/* an "away:X" from an outer use wins over a sub-proof's own side (1.12 puts 1.10's triangle below, away from C) */
 const ctr=n=>im[n]!==undefined?tr(im[n]):om[n]!==undefined?tr(om[n]):(loc[n]=loc[n]||newH());const oo=o[5]||{},dp=deep||!!oo.deep,short=!oo.full&&!dp&&!FULLSET.has(pth),md=short&&sub.mid&&(!!oo.mid||!MIDSEEN.has(o[1])),q=short&&!md&&sub.quick,n0=out.length;if(md)MIDSEEN.add(o[1]);const body=(md?sub.mid:q?sub.quick:(sub.core||sub.ops)).filter(x=>!(oo.omit&&oo.omit.includes(x[0])));flat(body,ctr,out,pkx,tag,pth,dp);if(q||md){for(let j=n0;j<out.length;j++)if(!out[j].prop){out[j].prop=o[1];out[j].path=pth}if(md){for(let j=out.length-1;j>=n0;j--)if(!auto(out[j])){out[j].midEnd=out[j].midEnd||o[1];break}}}return}
 const b={t,u:tag,...opt};
 if(t==="line"){const a=tr(o[1]),c=tr(o[2]);if(out.some(x=>x.t==="line"&&sk(x.a,x.b)===sk(a,c)))return;out.push({...b,a,b:c})}
