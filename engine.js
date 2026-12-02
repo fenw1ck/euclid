@@ -73,7 +73,11 @@ const combat={
   WEAPONS:{knife:{name:'Knife',reach:1.3,rate:.45,dmg:6},sword:{name:'Sword',reach:1.9,rate:.75,dmg:11},staff:{name:'Staff',reach:2.4,rate:.95,dmg:8}},
   MATERIALS:{bronze:{name:'Bronze',mult:1,dur:18,price:1},iron:{name:'Iron',mult:1.5,dur:32,price:2.2},starmetal:{name:'Starmetal',mult:2.2,dur:55,price:4.5}},
   PRICE:{knife:10,sword:22,staff:14},FIST:{dmg:2,reach:1.1,rate:.6},
-  weapon(id){const m=String(id||'').match(/^weapon-(knife|sword|staff)-(bronze|iron|starmetal)$/);if(!m)return null;const W=combat.WEAPONS[m[1]],M=combat.MATERIALS[m[2]];
+  /* two one-off blades (2 Dec 2026): the Bronze Gnomon Blade (rooms 5-20, weak) and the Starmetal Sword of the Fallen
+     Star (once, in room 39: the best weapon in the game). Never sold in the shop (allWeapons leaves them out). */
+  SPECIAL:{'weapon-gnomon-bronze':{kind:'sword',material:'bronze',name:'Bronze Gnomon Blade',reach:1.7,rate:.7,dmg:5,dur:20,price:18},
+    'weapon-sky-starmetal':{kind:'sword',material:'starmetal',name:'Starmetal Sword of the Fallen Star',reach:2.1,rate:.6,dmg:40,dur:150,price:220}},
+  weapon(id){const sp=combat.SPECIAL[String(id||'')];if(sp)return{id,...sp};const m=String(id||'').match(/^weapon-(knife|sword|staff)-(bronze|iron|starmetal)$/);if(!m)return null;const W=combat.WEAPONS[m[1]],M=combat.MATERIALS[m[2]];
     return{id,kind:m[1],material:m[2],name:`${M.name} ${W.name}`,reach:W.reach,rate:W.rate,dmg:Math.round(W.dmg*M.mult),dur:M.dur,price:Math.round(combat.PRICE[m[1]]*M.price)}},
   allWeapons:()=>Object.keys(combat.WEAPONS).flatMap(k=>Object.keys(combat.MATERIALS).map(m=>`weapon-${k}-${m}`)),
   /* a weapon's wear: perfect, damaged, broken (broken weapons don't hit) */

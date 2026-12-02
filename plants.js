@@ -318,6 +318,7 @@ const PART={fruit:/^(tomato|pepper|eggplant|corn|bean|pea|squash|cucumber|strawb
 const COOK=/^(potato|eggplant|bean|squash_winter|rhubarb|asparagus|lavender|sunflower)/,NOTFOOD=/^(zinnia|marigold)/;
 function harvest(p,o){o=o||{};if(!p)return null;const id=p.id,part=PART.fruit.test(id)?'fruit':PART.root.test(id)?'root':PART.flower.test(id)?'flower':'leaf';
   if(/^(pothos|snake_plant|monstera|peace_lily|spider_plant)/.test(id))return null; /* houseplants: nothing to eat */
+  if(NOTFOOD.test(id))return null; /* zinnias and marigolds are greenhouse decor only (2 Dec 2026): nothing to pick */
   const potato=id==='potato',hill=Math.max(0,Math.min(3,o.hill||0));const food=!NOTFOOD.test(id),ing=food&&COOK.test(id);return{part,item:potato?'potato':'produce-'+id,name:p.common_name,food,ingredient:ing,cook:ing,count:potato?3+2*hill:1+(o.seed||0)%3,tuber:potato}}
 const ART=[[isTomato,(...a)=>drawTomato(...a)],[p=>/^pepper|^eggplant/.test(p.id),drawPepper],[p=>/^(basil|mint|thyme)/.test(p.id),drawMintFamily],[p=>/^(parsley|cilantro|dill)/.test(p.id),drawCarrotFamily],[p=>/^chives/.test(p.id),drawChives],[p=>p.id==='potato',drawPotato]];
 

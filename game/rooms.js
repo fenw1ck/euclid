@@ -291,7 +291,7 @@ function foodItem(id){id=String(id||"");const sk=id.match(/^potato-(red|purple|b
 function itemW(it,RT,n){if(it.find||it.id==="bust"||!tierOK(it,n))return 0; /* the speed boots are one-time finds (BOOTFIND), never random */const w=(ITEMROOMS[it.id]||{})[RT];if(it.id==="crown-elements"&&RT!=="greenhouse")return .3;return w!=null?w:((KINDROOMS[it.kind]||{})[RT]??1)}
 /* the pool (2 Dec 2026): every item, plus the rows of items.csv with room weights that are not in ITEMS (cooked food,
    weapons): cooked food is found in kitchens. Raw produce only grows on greenhouse plants. */
-function itemPool(){const ids=new Set(ITEMS.map(i=>i.id)),out=[...ITEMS];for(const id in ITEMCSV)if(!ids.has(id)&&ITEMROOMS[id]&&!/^(produce|potato-(red|purple|brown))/.test(id)){const it=itemById(id);if(it)out.push(it)}return out}
+function itemPool(){const ids=new Set(ITEMS.map(i=>i.id)),out=[...ITEMS];for(const id in ITEMCSV)if(!ids.has(id)&&(ITEMROOMS[id]||ITEMCSV[id].only)&&!/^(produce|potato-(red|purple|brown))/.test(id)){const it=itemById(id);if(it)out.push(it)}return out}
 function pickItem(R,RT,n){const pool=itemPool().map(it=>[it,itemW(it,RT,n)]).filter(x=>x[1]>0),tot=pool.reduce((a,x)=>a+x[1],0);let u=R()*tot;for(const[it,w]of pool){u-=w;if(u<=0)return it.id}return pool[0][0].id}
 /* items with fixed rooms ("only 48"): one in each of those rooms */
 const fixedIn=n=>itemPool().filter(it=>it.only&&it.only.includes(n)).map(it=>it.id);

@@ -6,7 +6,7 @@
    only applies them to this game's rooms. Saved: S.time, S.hp, S.cool, S.wood, S.kindling, S.wield, S.mob, S.path,
    S.fruit, S.chop. ---------- */
 const EN=window.ENGINE;
-S.cool=S.cool||{};S.mob=S.mob||{};S.path=S.path||{};S.fruit=S.fruit||{};S.chop=S.chop||{};if(S.hp==null)S.hp=EN.health.MAX;S.inv=(S.inv||[]).filter(id=>id!=="cauldron"); /* the cauldron is part of the campfire now */if(S.time==null)S.time=EN.clock.START;
+S.cool=S.cool||{};S.mob=S.mob||{};S.path=S.path||{};S.fruit=S.fruit||{};S.chop=S.chop||{};if(S.hp==null)S.hp=EN.health.MAX;S.inv=(S.inv||[]).filter(id=>id!=="cauldron"&&!/^produce-(zinnia|marigold)/.test(id)).map(id=>id==="sword-bronze"?"weapon-gnomon-bronze":id==="sword-star"?"weapon-sky-starmetal":id); /* 2 Dec 2026: the ornamental swords became real blades; flowers are decor only */ /* the cauldron is part of the campfire now */if(S.time==null)S.time=EN.clock.START;
 if(S.gv!==2){S.grow={};S.gv=2} /* growing plants used to wait for the next lock; now they wait for the clock */
 const PZ=()=>CAM.z+1.25; /* where you stand: a little ahead of the camera */
 /* --- time and health --- */
