@@ -77,7 +77,7 @@ if(s===4||s===12){noiseHit(t,.16,.16,"bandpass",1800,out,.8);tone(190,t,.03,"tri
 function setVol(){if(ac)musicBus.gain.setTargetAtTime(S.muted?0:S.vol*.55,ac.currentTime,.05);muteB.style.opacity=S.muted?.45:1}
 
 /* sound effects */
-function sfxChime(hi){if(!ac)return;const t=ac.currentTime+.01,b=hi?79:72;[0,4,7,12].forEach((x,i)=>tone(mtof(b+x),t+i*.07,.05,"sine",.11,sfxBus,{a:.004,r:.9}))}
+function sfxChime(hi){if(typeof buzz==="function")buzz(hi);if(!ac)return;const t=ac.currentTime+.01,b=hi?79:72;[0,4,7,12].forEach((x,i)=>tone(mtof(b+x),t+i*.07,.05,"sine",.11,sfxBus,{a:.004,r:.9}))}
 function sfxTick(){if(!ac)return;tone(mtof(91+Math.floor(Math.random()*5)),ac.currentTime,.01,"sine",.025,sfxBus,{a:.002,r:.2})}
 function sfxRattle(){if(!ac)return;const t=ac.currentTime+.01;[0,.09,.21].forEach((d,i)=>{noiseHit(t+d,.08,.35,"bandpass",3200-i*400,sfxBus,5);tone(700-i*90,t+d,.02,"square",.03,sfxBus,{a:.001,r:.06})})}
 /* tumbling locks, the bolt, then creaking hinges and the door coming to rest */

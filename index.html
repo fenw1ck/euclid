@@ -18,7 +18,7 @@ h1{font-size:25px;margin:6px 0}
 .warn{background:var(--warn)}
 #stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #stage svg{border:0;border-radius:0}
-svg{width:100%;height:auto;display:block;touch-action:none;background:var(--card);border:1px solid var(--line);border-radius:14px;user-select:none;overflow:hidden}
+html{overscroll-behavior-x:none}svg{width:100%;height:auto;display:block;touch-action:none;-webkit-touch-callout:none;background:var(--card);border:1px solid var(--line);border-radius:14px;user-select:none;overflow:hidden}
 #tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border-top:1px solid var(--line)}
 #tools button{font:600 13px system-ui,sans-serif;padding:6px 10px;border-radius:9px;border-width:1.5px;min-width:34px}
 #tools .sp{flex:1 1 0;min-width:0}
@@ -66,7 +66,7 @@ li.st::before{content:none!important}
 li.st.on .cb{color:#1a9850}
 .why{color:var(--mute);font-size:13px;margin:2px 0 4px 1.6em}
 </style>
-<link rel="stylesheet" href="figure.css?v=20261201j">
+<link rel="stylesheet" href="figure.css?v=20261201k">
 </head>
 <body class="efig">
 <main>
@@ -86,9 +86,9 @@ li.st.on .cb{color:#1a9850}
 </div>
 </main>
 <script>/* thumbs.js (215 KB) is only needed for the Home page list, so it loads after the page and redraws Home when it arrives */
-addEventListener("DOMContentLoaded",()=>{const t=document.createElement("script");t.src="thumbs.js?v=20261201j";t.onload=()=>{if(typeof FIG!=="undefined"&&FIG.route==="home")FIG.go("home")};document.head.appendChild(t)})</script>
-<script src="proofs.js?v=20261201j"></script>
-<script src="figure.js?v=20261201j"></script>
+addEventListener("DOMContentLoaded",()=>{const t=document.createElement("script");t.src="thumbs.js?v=20261201k";t.onload=()=>{if(typeof FIG!=="undefined"&&FIG.route==="home")FIG.go("home")};document.head.appendChild(t)})</script>
+<script src="proofs.js?v=20261201k"></script>
+<script src="figure.js?v=20261201k"></script>
 <script>
 /* the Home site: one figure engine (figure.js) running on this page. Its names are put on window too, because
    tools/make-thumbs.py, tools/make-win-messages.py and the tests call go(), solveAll(), W, P ... by name. */

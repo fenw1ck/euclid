@@ -2,7 +2,7 @@
    EuclidFigure(root,opt) runs one figure inside root, which must hold the elements index.html has (svg#s, #msg, #prg ...);
    EuclidFigure.mount(box,opt) builds a bare plate (just the figure) for the game. Everything lives inside the function,
    so none of its names clash with the game's own. opt: lock (a proposition to show, plate mode), theme ("light"),
-   onEvent (told the plate's words and the win), noBoot (do not open a page).
+   onEvent (told the plate's words, each finished step and the win), noBoot (do not open a page).
    proofs.js must be loaded first. Its step checks call four small helpers by name, so they are made global here when
    the page does not already have them. */
 (function(){"use strict";
@@ -169,7 +169,7 @@ function resolve(){let ch=true;while(ch){ch=false;for(const op of OPS){if(op.t==
 if(W.done.has(op.i)||!auto(op)||!ready(op))continue;const list=tgt(op);if(!list)continue;let all=true;for(const[n,X,cs]of list){if(W.pts[n])continue;if(cs.every(c=>covAt(c,angOf(W.pts[c.c],X)))){W.pts[n]=X;if(op.t==="aext")W.dsegs.add(sk(op.tt,n));else W.flash=n;ch=true;hideC(op)}else all=false}
 if(all){W.done.add(op.i);ch=true}}}}
 function hideC(op){for(const k of[op.c1,op.c2,op.c]){if(k&&OPS.some(x=>x.t==="circ"&&x.vanish&&x.c+">"+x.p===k)){const c=circ(k);if(c)c.hide=true}}}
-function finish(op){if(op.t!=="stretch")W.sti=null;if(op.midEnd&&!["eqtri","drop","carry","angcopy"].includes(op.t))setTimeout(()=>fxP(op.midEnd),0);W.done.add(op.i);if(op.t==="line"){W.segs.add(sk(op.a,op.b))}if(op.g&&(op.t==="line"||op.t==="place"))W.chosen=op.g;
+function finish(op){toGame({step:1});if(op.t!=="stretch")W.sti=null;if(op.midEnd&&!["eqtri","drop","carry","angcopy"].includes(op.t))setTimeout(()=>fxP(op.midEnd),0);W.done.add(op.i);if(op.t==="line"){W.segs.add(sk(op.a,op.b))}if(op.g&&(op.t==="line"||op.t==="place"))W.chosen=op.g;
 if(op.t==="ext"){if(op.n){const a=W.pts[op.o],b=W.pts[op.tt],L=dist(a,b),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],sm=op.same&&W.pts[op.same[0]]&&W.pts[op.same[1]]?dist(W.pts[op.same[0]],W.pts[op.same[1]]):0,len=sm||Math.max(50,Math.min(op.len||120,260));W.pts[op.n]=[b[0]+u[0]*len,b[1]+u[1]*len];W.dsegs.add(sk(op.tt,op.n));if(sm)W.eq.push({s:[sk(op.same[0],op.same[1]),sk(op.tt,op.n)],a:[]})}else W.rays.push([op.o,op.tt])}
 if(op.t==="rot"){W.rotDone=true;if(op.a!==op.c&&op.d!==op.c){W.fade=true;W.fadeTri=[op.c,op.a,op.d]}if(op.n){const c=W.pts[op.c],b=W.pts[op.b],r=dist(c,b),e=W.pts[op.e],L=dist(c,e);W.pts[op.n]=[c[0]+(e[0]-c[0])/L*r,c[1]+(e[1]-c[1])/L*r];W.pinkSegs.add(sk(op.c,op.n))}else W.pinkSegs.add(sk(op.d,op.e));for(const k of op.pk||[])W.pinkSegs.add(k)}
 if(op.t==="wrong"){W.moved=true;wrongInit(op)}
