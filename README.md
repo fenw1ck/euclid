@@ -20,9 +20,14 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 5. **Prompts follow the prompt rules** (NOTES.md, "Prompts"): one move, verb first, at most 14 words, pointing at what glows. Run `python3 tools/check-prompts.py` after changing any words or moves.
 6. **Colour only marks equal things**, in one colour-blind-safe order (`PAL`). Anything shaded but not equal is grey.
 7. **Change the build stamp whenever any `.js` file changes** (`BUILD` in `game/base.js`, and the `?v=` on every script tag in `game.html` and `index.html`), so phones never mix old cached files with new ones.
-8. **Keep phones fast.** Test on a phone-sized screen. Only the room you are in and the rooms next to it are kept in memory; the screen is redrawn only when something moves.
-9. **Art in `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
-10. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
+8. **Keep phones fast.** Test on a phone-sized screen. A phone that struggles gets Simple mode (no glow), by itself if need be; every proof must still be playable without glow.
+9. **Memory follows the place you are in** (`game/draw.js`):
+   - Only what is on screen is built.
+   - The places next to where you are are made ready while the phone is idle; everything else is let go.
+   - A lock counts as a place. Next to a room are the rooms you can walk into now and the locks of its amber doors (plate drawn ahead, proof engine loaded). A covered door, whose lock is not yet available, uses no memory, nor does the room behind it.
+   - While a lock is open, the only places kept are the lock, the room beyond it and the room you came from (finishing a lock brings you back there).
+10. **Art in `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
+11. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
 
 ### Files
 
@@ -40,9 +45,11 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Road Map
 
 ### Mobile (top priority)
-- [ ] Play a few locks on an iPhone with the speed meter on (Settings → Phone) and report the three numbers: frames a second, slowest frame, touch delay. Front-door locks (1, 4) and a Home-proof lock (e.g. 1.3) separately.
-- [ ] If it is still slow: record a Safari Timeline on the real iPhone (iPhone plugged into a Mac, Safari → Develop → the iPhone → Timelines) while dragging on a lock, and fix what it shows.
-- [ ] Automatic quality: when the speed meter sees slow frames, drop the canvas resolution (2× → 1.5× → 1×) and the extra glow, without being asked.
+- [ ] On the iPhone: walk a few rooms (swipe to look, tap to walk) and play locks 1.1–1.6 with the speed meter on (Settings → Phone, now at the top on a phone). Report the three numbers for a front-door lock (1 or 4), a proof lock (e.g. 1.5) and a room, with Simple mode off and on.
+- [ ] Walking on a phone without tapping the floor: a hold-to-walk or thumb-stick control at the bottom of the screen, now that a swipe turns the view.
+- [ ] Decide: should finishing a lock take you into the room beyond it, rather than back to the room you came from? (The memory rules work either way.)
+- [ ] If it is still slow, with no Mac: report the speed meter numbers; or inspect the iPhone's Safari from Windows or Linux (ios-webkit-debug-proxy, or the paid inspect.dev) and record a timeline while dragging on a lock.
+- [ ] Automatic quality, second step: when frames are still slow in Simple mode, drop the canvas resolution (2× → 1.5× → 1×).
 - [ ] Front-door locks (1 and 4) on their own small canvas over the plate, so a move repaints only the plate, never the whole screen.
 - [ ] Draw a drag's moving parts (the line under the finger, the ghost triangle) on their own layer, so a drag no longer rebuilds the whole figure each frame.
 - [ ] Bigger, friendlier touch targets on phones: a finger needs about 44 points (Apple's guideline); grab radius scaled to the screen, and a gentle snap when a drag ends near its target.
@@ -70,6 +77,10 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **1 Dec: memory rules** (README rule 9, `game/draw.js`). Rooms behind covered doors are no longer kept or made ready; the lock of each amber door is made ready instead (its plate drawn ahead, the proof engine loaded), so tapping it opens quickly. While a lock is open only the lock, the room beyond and the room you came from are kept; the lock's full-screen wood and plate are let go when you leave it, and the front doors' wall when you leave the doors.
+- **1 Dec: swipe to look around on a phone.** In a room, a swipe turns the view (all the way round, a wall at a time) and tilts it; a tap still walks or opens. A one-time note says so.
+- **1 Dec: Simple mode (no glow)** in Settings → Phone: no glow, gold shine, finger trail or fireworks, and the hints stand still. Switched on by itself, once, if the phone is clearly struggling (most frames slower than 1/20 s for three seconds); not on an ordinary phone. Every proof stays playable.
+- **1 Dec: Settings on a phone** open with the Phone section (Simple mode, speed meter, how to look around); the keyboard and mouse sections are left out on a touch screen.
 - **1 Dec: the rules for prompts** (NOTES.md, "Prompts"): one move, verb first; say where it ends; point at what glows; at most 14 words for a phone; plain words; corrections say what to do. `tools/check-prompts.py` checks all 248 prompts over every proof and writes `prompts.csv`; the 12 that broke a rule were fixed (mostly a 21-word "swing round its circle" line), and it caught 1.45 showing an engine name ("_9").
 - **1 Dec: compressed versions of Props 42 and 44.** 42: halve the base, copy the angle, carry two lines across. 44: as in full, with each parallel carried across. 44 and 45 replay them instead of a tap, with the same finished figures (checked point by point, also with Slower). 1.44 hands-on 59% → 76%, 1.45 18% → 70%, the book 74% → 76%.
 - **1 Dec: iPhone lag, second round.** Measured with Safari's engine (WebKitGTK) slowed down, where a 0.6 s drag on a proof plate took 5.4 s to answer. Pulsing rings, blinking lines and arrows moved to their own pre-made layers that the graphics chip animates, so the figure is no longer repainted 60 times a second just to make the hints glow; hints pause while a finger is down; the figure is only rebuilt when it changes; the plate's place on screen is measured once per touch. Front-door locks repaint only the plate and draw the gold shine and finger trail in 6 strokes instead of up to 720; still locks redraw 30 times a second. Songs are rendered a bar at a time when the phone is idle (no more freeze at each change of song), and nothing is played or rendered while the music is off. The lock timer is a page element under the buttons (it used to cover them). The canvas is sized to the visible window, which fixes the squashed plate on iPhone. New: the speed meter (Settings → Phone, or `game.html?perf=1`).

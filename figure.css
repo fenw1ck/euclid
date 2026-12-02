@@ -59,3 +59,7 @@
 .efig .hpu i{position:absolute;aspect-ratio:1;border-radius:50%;border:2.5px solid var(--pc,var(--c2));box-sizing:border-box;transform:translate(-50%,-50%) scale(.333);animation:hpu 1.1s infinite linear;will-change:transform,opacity}
 @keyframes hpu{from{transform:translate(-50%,-50%) scale(.333);opacity:1}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 .efig .held .hint,.efig .held .hpu i{animation-play-state:paused!important}
+/* Simple mode (the game's Settings → Phone): hints stand still at a clear size, no blinking, no fireworks */
+.efig.lite svg.hint,.efig.lite .hpu i{animation:none!important}
+.efig.lite .hpu i{transform:translate(-50%,-50%) scale(.55);opacity:.95}
+.efig.lite .fx i{display:none}

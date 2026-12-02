@@ -393,3 +393,9 @@ Built (24 Nov 2026): greenhouse rooms and gardens.
 - **Gardens.** Each greenhouse has its own walled garden, generated once from the greenhouse's key (`garden.js`, shared with the art-assets repo). Sizes run from 8 to 50 cells wide and 16 to 50 tall. The theme is herb, vegetable, fruit, flower or mixed. The layout has a path ring, a spine path, cross paths every 7–8 rows, beds planted at each plant's real spread, trellises for climbers, lanterns where paths cross, benches, tools, and a fountain on a paved square. Drag to look around; scroll or pinch to zoom.
 - **Locks in the garden.** One to three pedestals hold locks you can open now, picked from the ready locks nearest the greenhouse. Solving one returns you to the garden.
 - **Treasure.** Every garden hides one chest (coins from `coinRoll`) or one item. It can be taken once and is remembered in the save.
+
+## 8. Phones (1 Dec 2026)
+- **Touch in rooms:** a finger that moves is looking around (sideways turns, all the way round a wall at a time, through `lookFeed`; up and down tilts), a finger that lifts where it landed is a tap (walk there, or open what is there). Taps in rooms act when the finger lifts (`TL`, `canvasDown` in `game/ui.js`).
+- **Simple mode** (`S.lite`, Settings → Phone): no glow (`glow()` draws nothing), no gold shine or finger trail on locks 1 and 4, still hints and no fireworks on a proof plate (class `lite`). `slowWatch` turns it on once by itself when most frames take longer than 1/20 s for three seconds while something moves (`S.liteAuto`).
+- **Speed meter** (`PERF`, Settings → Phone or `?perf=1`): frames a second, slowest frame, longest touch delay over two seconds.
+- **Memory rules:** README rule 9, code in `game/draw.js` (`nextTo`, `rKeep`, `rPrefetch`); a lock's plate is one picture per lock (`PLATEC`, `plateImg`).

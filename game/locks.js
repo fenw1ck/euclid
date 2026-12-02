@@ -60,10 +60,10 @@ const covered=(cov,d)=>cov[d]>0||cov[(d+359)%360]>0||cov[(d+1)%360]>0;
 /* the gold shine on a freshly cut circle and the finger's trail, drawn in a few strokes: pieces are grouped by
    brightness into six steps instead of one stroke per degree or per finger move (a phone draws each stroke separately) */
 const SHINE_STEPS=6;
-function shineArc(cx,cy,r,cov,T,LIFE,gw,col="255,200,95"){const D2R=Math.PI/180,bk=Array.from({length:SHINE_STEPS},()=>[]);
+function shineArc(cx,cy,r,cov,T,LIFE,gw,col="255,200,95"){if(S.lite)return;const D2R=Math.PI/180,bk=Array.from({length:SHINE_STEPS},()=>[]);
  for(let i=0;i<360;i++){const age=T-cov[i];if(cov[i]>1&&age<LIFE){const j=Math.min(SHINE_STEPS-1,Math.floor((1-age/LIFE)*SHINE_STEPS));const L=bk[j];if(L.length&&L[L.length-1][1]===i)L[L.length-1][1]=i+1;else L.push([i,i+1])}}
  bk.forEach((L,j)=>{if(!L.length)return;const a=(j+.5)/SHINE_STEPS;ctx.strokeStyle=`rgba(${col},${a*.9})`;ctx.lineWidth=gw*(1+a*2.2);ctx.beginPath();for(const[s0,e0]of L){ctx.moveTo(cx+r*Math.cos(s0*D2R),cy+r*Math.sin(s0*D2R));ctx.arc(cx,cy,r,s0*D2R,(e0+.2)*D2R)}ctx.stroke()})}
-function drawTrail(tr,P,T,gw){const bk=Array.from({length:SHINE_STEPS},()=>[]);for(let i=1;i<tr.length;i++){if(tr[i].brk)continue;const a=1-(T-tr[i].t)/750;bk[Math.max(0,Math.min(SHINE_STEPS-1,Math.floor(a*SHINE_STEPS)))].push([P(tr[i-1].p),P(tr[i].p)])}
+function drawTrail(tr,P,T,gw){if(S.lite)return;const bk=Array.from({length:SHINE_STEPS},()=>[]);for(let i=1;i<tr.length;i++){if(tr[i].brk)continue;const a=1-(T-tr[i].t)/750;bk[Math.max(0,Math.min(SHINE_STEPS-1,Math.floor(a*SHINE_STEPS)))].push([P(tr[i-1].p),P(tr[i].p)])}
  bk.forEach((L,j)=>{if(!L.length)return;const a=(j+.5)/SHINE_STEPS;ctx.strokeStyle=`rgba(255,205,110,${a*.95})`;ctx.lineWidth=1+a*gw*2.4;ctx.beginPath();for(const[p0,p1]of L){ctx.moveTo(...p0);ctx.lineTo(...p1)}ctx.stroke()})}
 function drawL1(cx,cy,R,lk,live){const T=now(),P=q=>[cx+q[0]*R,cy+q[1]*R],A=P(L1.A),B=P(L1.B),C=P(L1.C),r=L1.r*R,gw=Math.max(1.6,R*.02),D2R=Math.PI/180;
 groove(()=>{ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B)},gw);
@@ -104,8 +104,13 @@ const nm=NAMES[id]||"";ctx.font=`600 ${big}px Georgia,serif`;const w=ctx.measure
    LOCKBG and copied each frame. When the plate holds a Home proof (EMB), even the copy is skipped: the canvas keeps its
    last picture and only the timer strip is repainted, which leaves the phone free to answer touches on the plate. */
 let LOCKBG=null;
-function lockBg(){const k=W+"|"+H+"|"+DPR+"|"+lockId;if(LOCKBG&&LOCKBG.k===k)return LOCKBG;const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);
-try{const{P,cx,cy}=lockGeo();ctx.drawImage(woodCanvas(),0,0,W,H);glow(cx,cy,P*1.6,.18,[255,170,60]);drawPlate(cx,cy,P);plateLabel(lockId,cx,cy,P)}finally{ctx=keep}return LOCKBG={k,c,shown:false}}
+/* a lock's bronze plate with its lettering, as one picture (PLATEC): made ahead, while you stand in front of an amber
+   door, so opening the lock is quick. Kept by the memory rules (game/draw.js) like the other pictures. */
+const PLATEC={};
+function plateImg(id){const{P}=lockGeo(),k=id+"|"+Math.round(P)+"|"+DPR;rTouch("PLATEC",k);if(PLATEC[k])return PLATEC[k];const e=Math.ceil(P*1.15),c=document.createElement("canvas");c.width=c.height=Math.ceil(2*e*DPR);
+ const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);try{drawPlate(e,e,P);plateLabel(id,e,e,P)}finally{ctx=keep}c._e=e;return PLATEC[k]=c}
+function lockBg(){const k=W+"|"+H+"|"+DPR+"|"+lockId+"|"+(S.lite?1:0);if(LOCKBG&&LOCKBG.k===k)return LOCKBG;const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const keep=ctx;ctx=c.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);
+try{const{P,cx,cy}=lockGeo(),pl=plateImg(lockId);ctx.drawImage(woodCanvas(),0,0,W,H);glow(cx,cy,P*1.6,.18,[255,170,60]);ctx.drawImage(pl,cx-pl._e,cy-pl._e,2*pl._e,2*pl._e)}finally{ctx=keep}return LOCKBG={k,c,shown:false}}
 /* blit part of the backdrop back onto the screen (x,y,w,h in screen pixels) */
 function lockBlit(b,x,y,w,h){const k=DPR,X=Math.max(0,Math.floor(x*k)),Y=Math.max(0,Math.floor(y*k)),X2=Math.min(b.c.width,Math.ceil((x+w)*k)),Y2=Math.min(b.c.height,Math.ceil((y+h)*k));if(X2<=X||Y2<=Y)return;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(b.c,X,Y,X2-X,Y2-Y,X,Y,X2-X,Y2-Y);ctx.restore()}
@@ -229,7 +234,7 @@ function needFig(){if(window.EuclidFigure)return Promise.resolve();if(FIGP)retur
  FIGP=Promise.all([add("link",{rel:"stylesheet",href:`figure.css?v=${BUILD}`}),add("script",{src:`figure.js?v=${BUILD}`})]).catch(e=>{FIGP=null;throw e});return FIGP}
 function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),w=P*1.5,h=w*420/640,k=`${cx-w/2},${cy-h/2},${w},${h}`;if(EMB.k===k)return;EMB.k=k;Object.assign(EMB.box.style,{left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"})}
 function showEmbed(id){hideEmbed();const box=document.createElement("div");box.className="plate fixed";document.body.appendChild(box);EMB={id,box,fig:null};placeEmbed();capE.textContent="";capE.style.display="none";
- needFig().then(()=>{if(EMB&&EMB.box===box)EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m)})},()=>toast("The lock could not load. Check your connection and try again."))}
+ needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m)});box.classList.toggle("lite",!!S.lite)}},()=>toast("The lock could not load. Check your connection and try again."))}
 function hideEmbed(){if(EMB){if(EMB.fig)EMB.fig.destroy();EMB.box.remove()}EMB=null;capE.style.display="none"}
 function plateEvent(id,m){if(!EMB||EMB.id!==id)return;
 if(m.won){if(EMB.won)return;EMB.won=1;if(!solved(id)){S.solved.push(id);save()}sfxChime(true);setTimeout(()=>{sfxUnlock();fadeTo(lockFrom,900)},1400);return}
