@@ -93,9 +93,14 @@ function armTrap(n){walkDay();if(!S.arm[n]||noTraps(n))return null;const L=LEDGE
 const ghostOn=()=>!!S.ghost&&EN.clock.now(S)<S.ghost;
 const stripBetween=(a,b)=>{const t=armTrap(hallId);return!!t&&Math.min(a,b)<t.z0&&Math.max(a,b)>t.z1};
 let STRIP={in:false},PEND=null,DOORZ={};
+/* trap items (2 Dec 2026). A Painted Amphora set down in a room takes the room's flames: the first fire scorches it and
+   it stays where it stands for good (a weapon or the ax breaks it); it goes on taking the flames. */
+function amphoraBlocks(n){const L=S.drops[n]||[],a=L.find(d=>d.id==="amphora"||d.id==="amphora-burnt");if(!a)return false;if(a.id==="amphora"){a.id="amphora-burnt";save();toast("The flames break on the amphora. Scorched, it stays where it stands.")}else toast("The scorched amphora takes the flames.");sfxClang();return true}
+const platesOff=n=>(S.platesOff||{})[n]===today();
 function stripTick(){if(PEND&&!CAM.target){const f=PEND;PEND=null;f();return}const t=armTrap(hallId);if(!t)return;const pz=PZ();if(pz<t.z0||pz>t.z1){STRIP.in=false;return}if(STRIP.in)return;STRIP.in=true;
  if(ghostOn()||PLY.base>.05)return;               /* a ghost, or up on the ledge beside it */
  if(t.kind==="floor"&&PLY.y>.05)return;           /* jumped the spikes */
+ if(t.kind!=="floor"&&amphoraBlocks(hallId))return;
  FX.push({kind:t.kind==="floor"?"spikes":"flame",x:CAM.x,z:pz,t0:now()});
  if(!shieldBlock())hurt(EN.traps.BACKTRACK_DMG,t.kind==="floor"?"spikes from the floor":"flames from the walls",t.kind==="floor"?null:"fire")}
 function shieldBlock(){S.shieldHits=S.shieldHits||{};const worn=S.worn&&S.worn.shield==="shield-bronze",i=worn?-2:S.inv.indexOf("shield-bronze");
@@ -114,12 +119,12 @@ function pathOf(n){if(noTraps(n))return null;if(n in PATHS){const g=PATHS[n];if(
  const g=EN.traps.pathGraph(n*13+7,3,4,7+Math.floor(R()*3)),zs=[1.6,1.6+(G.RL-4.4)/3,1.6+2*(G.RL-4.4)/3,G.RL-2.8];
  g.pos=g.nodes.map(nd=>[(nd.c-1)*(G.RW-.9),zs[nd.r]]);g.kind=EN.traps.kindFor(n);g.vf=fkey(Fc);PATHS[pk]=g;return pathOf(n)}
 function trapTick(){stripTick();const pz=PZ(),px=CAM.x,air=PLY.y>.05;
- for(const p of platesOf(hallId))if(!air&&Math.hypot(p.x-px,p.z-pz)<.4&&now()-p.t>EN.traps.PLATE_RESET_SEC*1000){p.t=now();FX.push({kind:"spikes",x:p.x,z:p.z,t0:now()});hurt(EN.traps.PLATE_DMG,"a pressure plate: spikes!")}
+ if(!platesOff(hallId))for(const p of platesOf(hallId))if(!air&&Math.hypot(p.x-px,p.z-pz)<.4&&now()-p.t>EN.traps.PLATE_RESET_SEC*1000){p.t=now();FX.push({kind:"spikes",x:p.x,z:p.z,t0:now()});hurt(EN.traps.PLATE_DMG,"a pressure plate: spikes!")}
  const g=pathOf(hallId);if(!g||air)return;const st=S.path[hallId]=S.path[hallId]||{walked:[],at:null,done:false};if(st.done)return;
  const j=g.pos.findIndex((q,i)=>g.used.has(i)&&Math.hypot(q[0]-px,q[1]-pz)<.38);if(j<0||j===st.at)return;
  if(st.at==null){st.at=j;save();if(!st.hint){st.hint=1;toast("The floor is a puzzle: walk every line once. Never go back over one.")}return}
  const r=EN.traps.step(g,st.walked,st.at,j);if(!r.edge){st.at=j;return}
- if(r.backtrack){const k=g.kind;FX.push({kind:k,x:px,z:pz,t0:now(),bad:[st.at,j]});hurt(EN.traps.BACKTRACK_DMG,`you went back over a line: ${EN.traps.KIND_LABEL[k]}`,k==="flame"?"fire":k==="fog"?"poison":null)}
+ if(r.backtrack){const k=g.kind;if(k==="flame"&&amphoraBlocks(hallId)){st.at=j;save();return}FX.push({kind:k,x:px,z:pz,t0:now(),bad:[st.at,j]});hurt(EN.traps.BACKTRACK_DMG,`you went back over a line: ${EN.traps.KIND_LABEL[k]}`,k==="flame"?"fire":k==="fog"?"poison":null)}
  else if(r.done){st.done=true;const c=8+Math.floor(hallId/3);S.coins=(S.coins||0)+c;sfxChime(true);toast(`Every line once: the trap disarms. A hidden drawer gives ${c} coins.`)}else sfxChime(false);
  st.at=j;save()}
 function drawTraps(addR,P,f,CZ,t){const FY=1.1;
