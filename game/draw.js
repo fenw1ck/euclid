@@ -5,7 +5,7 @@
 /* a glow is one soft dot per colour, drawn once and kept; each glow is that dot, stretched and faded */
 const GLOWS={};
 function glowDot(c){const k=c.map(v=>Math.round(v)).join(",");let g=GLOWS[k];if(!g){g=document.createElement("canvas");g.width=g.height=128;const x=g.getContext("2d"),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${k},1)`);gr.addColorStop(1,`rgba(${k},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);GLOWS[k]=g}return g}
-function glow(x,y,r,a,c=[255,205,110]){if(a<=0||r<=0)return;const ga=ctx.globalAlpha;ctx.globalAlpha=ga*Math.min(1,a);ctx.drawImage(glowDot(c),x-r,y-r,2*r,2*r);ctx.globalAlpha=ga}
+function glow(x,y,r,a,c=[255,205,110]){if(a<=0||r<=0||S.lite)return; /* Simple mode: no glow at all */const ga=ctx.globalAlpha;ctx.globalAlpha=ga*Math.min(1,a);ctx.drawImage(glowDot(c),x-r,y-r,2*r,2*r);ctx.globalAlpha=ga}
 function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)}
 function poly(pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}
 /* a groove cut into bronze: a dark cut, a lit lower wall, a darker floor */
@@ -15,21 +15,41 @@ ctx.translate(-w*.56,-w*.56);path();ctx.strokeStyle="rgba(38,18,4,.78)";ctx.line
 ctx.translate(w*.28,w*.28);path();ctx.strokeStyle="rgba(78,42,12,.95)";ctx.lineWidth=w*.55;ctx.stroke();ctx.restore()}
 function pulse(x,y,base,t,c="255,176,60"){const f=(t*1.1)%1;ctx.strokeStyle=`rgba(${c},${1-f})`;ctx.lineWidth=3;circ(x,y,base+base*1.6*f);ctx.stroke()}
 
-/* ---------- only the room you are in, and the rooms next to it, are kept in memory ----------
-   The pictures the game makes as it goes (paintings, blueprints, floors, shelves, plant and item sprites, vines, a room's
-   fixtures) are caches: each can be made again from the room's number. Every time one is used it is tagged with the place
-   it was used in. On entering a new place, anything not used in that room or a room next to it is let go, and the rooms
-   next door are made ready while the phone is idle. Game state (items taken, traps, views) is never dropped. */
+/* ---------- memory: what is kept, and what is made ready (rules, 1 Dec 2026) ----------
+   1. Only what is on screen is built. Pictures the game makes as it goes (paintings, blueprints, floors, shelves, plant
+      and item sprites, vines, a room's fixtures, lock plates) are caches, each tagged with the place it was used in.
+   2. On entering a place, everything not used in it or in a place next to it is let go, and the places next to it are
+      made ready while the phone is idle.
+   3. A lock counts as a place: the way into a room behind an amber door goes through its lock.
+   4. Next to a room are: rooms you can walk into now (a corridor, or a room whose lock is solved); and the lock of
+      each amber door (its plate is drawn ahead, and the proof engine loaded, in case you tap it). A covered door (its
+      lock not yet available) uses no memory at all, and nor does the room behind it.
+   5. Next to an open lock are: the room beyond it (made ready) and the room you came from (finishing a lock brings
+      you back there, facing the open door). Nothing else is kept while a lock is open.
+   6. Full-screen backdrops (the lock's wood and plate, the front doors' wall) are let go when you leave them. */
 const RUSE=new Map();let RPLACE=null,RLAST=null;
-const placeTag=()=>RPLACE!=null?RPLACE:(scene==="hall"||scene==="green"||scene==="lock")?hallId:scene;
+const isRoom=()=>scene==="hall"||scene==="green";
+const placeTag=()=>RPLACE!=null?RPLACE:isRoom()?hallId:scene==="lock"?"lock:"+lockId:scene;
 function rTouch(name,key){const k=name+"\u0000"+key;let t=RUSE.get(k);if(!t)RUSE.set(k,t=new Set());t.add(placeTag())}
-function rKeep(){const n=hallId,keep=new Set([n,...(WNB[n]||[])]);if(!(scene==="hall"||scene==="green"||scene==="lock"))keep.add(scene);if(scene==="doors")[1,4].forEach(x=>keep.add(x));return keep}
-function rEvict(){const keep=rKeep(),C={ART,BPC,TIMG,FIXT,FLOORTEX,SHELF,PSPR};let n=0;
+/* the places next to room n, as rule 4 says: rooms to walk into, and the locks of amber doors */
+function nextTo(n){const out=[];for(const m of WNB[n]||[]){if(!m||!WR(m))continue;const st=doorState(m);if(st==="open")out.push(m);else if(st==="amber"&&hasLock(m))out.push("lock:"+m)}return out}
+function rKeep(){const keep=new Set();
+ if(isRoom()){keep.add(hallId);nextTo(hallId).forEach(x=>keep.add(x))}
+ else if(scene==="lock"){keep.add("lock:"+lockId);keep.add(lockId);if(lockFrom==="hall"||lockFrom==="green")keep.add(hallId);else keep.add(lockFrom)}
+ else{keep.add(scene);if(scene==="doors")for(const d of[1,4])keep.add(solved(d)?d:"lock:"+d)}
+ return keep}
+function rEvict(){const keep=rKeep(),C={ART,BPC,TIMG,FIXT,FLOORTEX,SHELF,PSPR,PLATEC};let n=0;
  for(const[k,tags]of RUSE){for(const t of[...tags])if(!keep.has(t))tags.delete(t);if(tags.size)continue;RUSE.delete(k);const i=k.indexOf("\u0000"),name=k.slice(0,i),key=k.slice(i+1);
-  if(name==="VC")VC.delete(key);else if(C[name]&&key in C[name]){delete C[name][key];if(name==="ART")delete PAINTS[key];n++}}return n}
-function rPrefetch(){const n=hallId,nb=(WNB[n]||[]).filter(m=>m&&WR(m)),idle=window.requestIdleCallback||(f=>setTimeout(f,200));
- nb.forEach(m=>idle(()=>{if(hallId!==n)return;RPLACE=m;try{fixturesOf(m);if(hasLock(m))artCanvas(m)}catch(e){}finally{RPLACE=null}}))}
-function roomWatch(){const p=placeTag()+"|"+hallId;if(p===RLAST)return;RLAST=p;rEvict();if(scene==="hall")rPrefetch()}
+  if(name==="VC")VC.delete(key);else if(C[name]&&key in C[name]){delete C[name][key];if(name==="ART")delete PAINTS[key];n++}}
+ if(scene!=="lock"){LOCKBG=null;woodC=null}if(scene!=="doors")wallC=null;return n}
+/* make one place ready when the phone is idle: a room's fixtures and far-wall figure, or a lock's plate and engine */
+const idleDo=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,200));
+function readyPlace(x,stillHere){idleDo(()=>{if(!stillHere())return;RPLACE=x;try{if(typeof x==="number"){fixturesOf(x);if(hasLock(x))artCanvas(x)}else{const id=+x.slice(5);plateImg(id);if(homeLock(id))needFig().catch(()=>{})}}catch(e){}finally{RPLACE=null}})}
+function rPrefetch(){const here=placeTag(),still=()=>placeTag()===here;
+ if(isRoom())nextTo(hallId).forEach(x=>readyPlace(x,still));
+ else if(scene==="lock")readyPlace(lockId,still);
+ else if(scene==="doors")for(const d of[1,4])readyPlace(solved(d)?d:"lock:"+d,still)}
+function roomWatch(){const p=placeTag()+"|"+hallId;if(p===RLAST)return;RLAST=p;rEvict();rPrefetch()}
 /* ---------- scenes ---------- */
 let scene="title",sceneT0=now(),fade=null,lastT=now(),lastTick=now();
 /* ---------- redraw only when it matters ----------
@@ -61,7 +81,16 @@ function perfTick(T){if(!PERF.on)return;if(PERF.lastF)PERF.ft.push([T,T-PERF.las
  const cut=T-2000;while(PERF.ft.length&&PERF.ft[0][0]<cut)PERF.ft.shift();while(PERF.tf.length&&PERF.tf[0][0]<cut)PERF.tf.shift();
  if(T-PERF.shown<500)return;PERF.shown=T;const n=PERF.ft.length,worst=Math.max(0,...PERF.ft.map(x=>x[1])),tch=PERF.tf.length?Math.max(...PERF.tf.map(x=>x[1])):null;
  PERF.el.textContent=`${Math.round(n/2)} fps · slowest ${Math.round(worst)} ms · touch ${tch==null?"–":Math.round(tch)+" ms"}`;PERF.el.style.color=worst>100||tch>150?"#ff8a7a":worst>40||tch>60?"#ffd27a":"#a8f0b0"}
-function frame(){const T=now(),t=(T-sceneT0)/1000,tick=Math.min(.1,(T-lastTick)/1000);lastTick=T;perfTick(T);
+/* ---------- Simple mode (Settings → Phone): no glow ----------
+   No glow anywhere, no gold shine or finger trail on the front-door locks, still (not pulsing) hints and no fireworks on
+   a proof plate. Everything still works: the hints are still there, they just do not move. If the phone is clearly
+   struggling (most frames slower than 1/20 s for three seconds, however few while something moves), it is switched on once by
+   itself, with a note saying where to switch it back. */
+const SLOW={n:0,bad:0,t0:0,last:0};
+function setLite(on){S.lite=!!on;save();LOCKBG=null;HBG=null;if(EMB&&EMB.box)EMB.box.classList.toggle("lite",S.lite);const sv=document.getElementById("svf");if(sv)sv.classList.toggle("lite",S.lite)}
+function slowWatch(T,active){const dt=T-SLOW.last;SLOW.last=T;if(S.lite||S.liteAuto||!active||dt>500||!(scene==="lock"||scene==="hall"||scene==="doors"))return;if(!SLOW.t0)SLOW.t0=T;SLOW.n++;if(dt>50)SLOW.bad++;
+ if(T-SLOW.t0>3000){if(SLOW.n>=6&&SLOW.bad/SLOW.n>.5){S.liteAuto=1;setLite(true);toast("Glow is off so the game runs smoothly on this phone. Settings → Phone turns it back on.")}SLOW.n=SLOW.bad=0;SLOW.t0=T}}
+function frame(){const T=now(),t=(T-sceneT0)/1000,tick=Math.min(.1,(T-lastTick)/1000);lastTick=T;perfTick(T);slowWatch(T,moving(T));
 if(!moving(T)&&T-lastT<IDLE_MS[scene]){sysTick(tick);if(!fade)roomWatch();requestAnimationFrame(frame);return}
 ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
 if(scene==="title")drawTitle(t);else if(scene==="intro")drawIntro(t);else if(scene==="doors")drawDoors(t);else if(scene==="lock")drawLock(t);else if(scene==="hall")drawHall(t);else if(scene==="map")drawMap(t);else if(scene==="green")drawGreen(t);
