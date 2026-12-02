@@ -249,3 +249,8 @@ correction,They would be equal only if the red slice closed. Swing its far edge 
 correction,"Touch one end of it to an end of the matching line, then swing it on.",16,,
 correction,"Watch what the hand does, then try it yourself.",9,,
 correction,What if D really fit?,5,,
+correction (template),Drag ${d.op.n} all the way back.,6,,
+correction (template),Drop it on the corner ${d.k.b[0]}.,6,,
+correction (template),Drop it on the corner ${op.to[0]}.,6,,
+correction (template),Drop the angle on ${d.op.to}.,5,,
+correction (template),Step by step: Proposition ${n.prop}.,5,,

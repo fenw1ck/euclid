@@ -4,7 +4,9 @@ Run from the repository folder:  python3 tools/check-prompts.py
 Needs Python Playwright and Chrome or Chromium (set CHROME=/path/to/chrome if Playwright's own browser is missing).
 
 It solves all 48 propositions (every case) in fast mode and collects each progress line the learner would see
-("Next: ..."), then reads every correction line (say("...")) from figure.js. Each line is checked against the rules
+("Next: ..."), then reads every correction line (say("...")) from figure.js. Corrections built from a template
+(say(`... ${d.op.c} ...`)) are checked too: their words like the others, and, in every proposition, each point the
+template would name, which must have a letter on the figure (an engine helper point has none). Each line is checked against the rules
 that can be checked by a machine; the others are for a person reading the list. It writes prompts.csv (every
 progress line, the proposition it appears in, and any rule it breaks) and prints a summary.
 """
@@ -23,6 +25,24 @@ COLLECT = """async ([id,c])=>{CASE[id]=c;load(id);const seen=new Set(),out=[];
   const grab=()=>{const t=document.getElementById('prg').textContent;if(t.startsWith('Next: ')&&!seen.has(t)){seen.add(t);out.push(t.slice(6))}};
   const mo=new MutationObserver(grab);mo.observe(document.getElementById('prg'),{childList:true,characterData:true,subtree:true});grab();
   await solveAll();for(let k=0;k<300&&!W.won;k++)await new Promise(r=>setTimeout(r,20));mo.disconnect();return{n:(P.cases||[0]).length,lines:out}}"""
+
+
+# Each correction template in figure.js: the move type whose op fills it in, and how to get the points it names from
+# that op (JS, given o). A template not listed here stops the script, so a new one can't go unchecked.
+TEMPLATES = {
+    "Step by step: Proposition ${n.prop}.": None,  # a number, no point
+    "Keep going: now it swings round ${nx.c}.": ("rot", "[o.c]"),
+    "Drop the line from ${d.op.c} straight down, through ${d.op.a}${d.op.b} and past it.": ("drop", "[o.c,o.a,o.b]"),
+    "Drop the angle on ${d.op.to}.": ("angcopy", "[o.to]"),
+    "Drag ${d.op.n} all the way back.": ("home", "[o.n]"),
+    "Drop it on the corner ${d.k.b[0]}.": ("stretch", "o.pairs.flat().map(w=>w[0])"),
+    "Drop it on the corner ${op.to[0]}.": ("gemin", "[o.to[0]]"),
+    "Drag the triangle so ${d.op.tri[0]} lands on ${d.op.to[0]}.": ("lay", "[o.tri[0],o.to[0]]"),
+}
+# the points a template would name, in every proposition: those with no letter on the figure
+NAMES = """async ([id,c,tps])=>{CASE[id]=c;load(id);await solveAll();for(let k=0;k<300&&!W.won;k++)await new Promise(r=>setTimeout(r,20));
+  const out=[];for(const [tp,t,js] of tps){const f=new Function('o','return '+js);for(const o of OPS)if(o.t===t){let ns=[];try{ns=f(o)}catch(e){}
+  for(const n of ns)if(n&&(unlab(n)||/^_/.test(n)))out.push([tp,n])}}return out}"""
 
 
 def check_next(t):
@@ -46,6 +66,7 @@ def check_next(t):
 
 def check_say(t):
     bad = []
+    t = re.sub(r"\$\{[^}]*\}", "X", t)  # a template's ${...} counts as one word
     if t[0] != t[0].upper():
         bad.append("starts with a small letter")
     if not t.rstrip().endswith((".", "!", "?")):
@@ -63,12 +84,21 @@ async def main():
         pg = await b.new_page(viewport={"width": 800, "height": 900})
         await pg.add_init_script("window.FASTMODE=1;localStorage.clear()")
         await pg.goto((ROOT / "index.html").as_uri())
+        src = (ROOT / "figure.js").read_text()
+        temps = sorted(set(re.findall(r'say\(`([^`]{2,})`\)', src)))
+        unknown = [x for x in temps if x not in TEMPLATES]
+        if unknown:
+            raise SystemExit("add these correction templates to TEMPLATES: " + " | ".join(unknown))
+        tps = [[k, v[0], v[1]] for k, v in TEMPLATES.items() if v]
+        nameless = {}
         seen = {}
         for i in range(1, 49):
             c, n = 0, 1
             while c < n:
                 r = await pg.evaluate(COLLECT, [i, c])
                 n = r["n"]
+                for tp, nm in await pg.evaluate(NAMES, [i, c, tps]):
+                    nameless.setdefault(tp, []).append(f"1.{i}" + (f" case {c + 1}" if n > 1 else "") + f": {nm}")
                 for t in r["lines"]:
                     seen.setdefault(t, []).append(f"1.{i}" + (f" case {c + 1}" if n > 1 else ""))
                 c += 1
@@ -82,6 +112,14 @@ async def main():
         bad = check_say(t)
         problems += bool(bad)
         rows.append(["correction", t, len(t.split()), "", "; ".join(bad)])
+    for t in temps:
+        bad = check_say(t)
+        # a template whose call first asks unlab(...) and says a plain line instead is safe
+        guarded = all("unlab" in src[max(0, m.start() - 90):m.start()] for m in re.finditer(re.escape("`" + t + "`"), src))
+        if nameless.get(t) and not guarded:
+            bad.append("names a point with no letter (" + ", ".join(dict.fromkeys(nameless[t])) + ")")
+        problems += bool(bad)
+        rows.append(["correction (template)", t, len(t.split()), "", "; ".join(bad)])
     with open(ROOT / "prompts.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Kind", "Prompt", "Words", "Where", "Breaks"])
