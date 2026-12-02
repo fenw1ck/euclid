@@ -49,9 +49,14 @@ let MUSICPARENT=document.getElementById("gmus");document.getElementById("gmus").
 function musicHome(){const m=document.getElementById("music");if(MUSICPARENT&&m.parentNode!==MUSICPARENT){MUSICPARENT.appendChild(m)}}
 /* one Settings for the whole game (1 Dec 2026), opened by ⚙ in every scene (the Bag no longer has a Settings tab):
    Sound, Controls, Speed, Site, in that order, the same on a phone and a computer except the controls shown. */
-/* battery saver (1 Dec 2026): music off (nothing is played or rendered while it is off) and still scenes redrawn a third as
-   often (IDLE_MS in game/draw.js) */
-function setSaver(on){S.saver=!!on;if(on){if(!S.muted){S.muted=true;S.saverMuted=1}}else if(S.saverMuted){S.muted=false;S.saverMuted=0}save();audioInit();setVol();if(!musicOff())playTrack(S.track)}
+/* battery saver (1 Dec 2026): still scenes redrawn a third as often (IDLE_MS in game/draw.js), no live echo (the songs'
+   echo is baked into their rendering, game/audio.js), and songs play only from their rendering. Music stays on. */
+function setSaver(on){S.saver=!!on;const was=S.saverMuted;if(was){S.muted=false;S.saverMuted=0}save();audioInit();setVol();verbSync();if(was&&!musicOff())playTrack(S.track)}
+/* install as an app (1 Dec 2026): sw.js keeps an offline copy; Android Chrome offers an install prompt, which Settings →
+   Site turns into a button; on an iPhone, Settings → Site says how (Share → Add to Home Screen) */
+let INSTALLP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALLP=e;if(MENU==="settings")renderSettings()});
+const installed=()=>matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+if("serviceWorker"in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 function renderSettings(){musicHome();const box=document.getElementById("settings");box.style.display="block";const sens=S.lookSens||1;
  const touch=matchMedia("(pointer:coarse)").matches;
  box.innerHTML=`<div class="bh"><b>Settings</b><span></span><button class="btn" id="stx" aria-label="Close the settings">✕</button></div>
@@ -66,15 +71,16 @@ function renderSettings(){musicHome();const box=document.getElementById("setting
  <p class="bn">L, or hold the right mouse button, to look around; click to act on what is under the pointer.</p>`}
  <h3>Speed</h3><div class="row"><label><input type="checkbox" id="stlite" ${S.lite?"checked":""}> Simple mode: no glow</label></div><p class="bn">Smoother on older or slower devices. Everything still works: the hints are still there, they just stand still.${S.liteAuto&&S.lite?" (It was switched on by itself because the game was running slowly.)":""}</p>
  <div class="row"><label>Sharpness <select id="stres"><option value="2"${RESCAP>=2?" selected":""}>Sharpest</option><option value="1.5"${RESCAP===1.5?" selected":""}>Medium</option><option value="1"${RESCAP<=1?" selected":""}>Low</option></select></label></div><p class="bn">Fewer pixels to paint on a slow device; the proof's lines stay sharp.${S.resAuto&&RESCAP<2?" (Lowered by itself because the game was running slowly.)":""}</p>
- <div class="row"><label><input type="checkbox" id="stsaver" ${S.saver?"checked":""}> Battery saver</label></div><p class="bn">Music off, and scenes that are standing still are redrawn a third as often. Turning it off brings the music back if it was playing.</p>
+ <div class="row"><label><input type="checkbox" id="stsaver" ${S.saver?"checked":""}> Battery saver</label></div><p class="bn">Scenes that are standing still are redrawn a third as often, and sounds skip the live echo (the music keeps its echo, built into each song). Music stays on; turn it off under Sound to save more.</p>
  <div class="row"><label><input type="checkbox" id="stperf" ${PERF.on?"checked":""}> Show the speed meter</label></div><p class="bn">Frames a second, the slowest frame and the longest touch delay, at the top of the screen. If the game feels slow, these numbers say where.</p>
- <h3>Site</h3><div class="row"><a class="btn" href="index.html">‹ Back to Elemental Geometry</a></div><p class="bn">The proofs on their own, with the relationship map. Your game is saved.</p>`;
+ <h3>Site</h3><div class="row"><a class="btn" href="index.html">‹ Back to Elemental Geometry</a></div><p class="bn">The proofs on their own, with the relationship map. Your game is saved.</p>
+ ${installed()?`<p class="bn">Installed as an app: it opens full screen and works with no connection.</p>`:`<div class="row">${INSTALLP?`<button class="btn" id="stinst">Install as an app</button>`:""}</div><p class="bn">${INSTALLP?"Adds the game to your home screen: full screen, quick to start, and it works with no connection.":/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"Install as an app: in Safari tap the Share button (the square with an arrow), then <b>Add to Home Screen</b>. It opens full screen, starts at once, works with no connection, and the edge swipe no longer leaves the game.":"Install as an app: in your browser's menu choose <b>Install app</b> or <b>Add to Home screen</b>. It opens full screen, starts at once and works with no connection."}</p>`}`;
  const $s=id=>document.getElementById(id)||{};
  $s("stx").onclick=menuClose;$s("stsch").onclick=()=>{setMode("scholar");renderSettings()};$s("stdc").onclick=()=>{setMode("crawler");renderSettings()};
  box.querySelectorAll("[data-rb]").forEach(b=>b.onclick=()=>{REBIND=REBIND===b.dataset.rb?null:b.dataset.rb;renderSettings()});
  $s("stlite").onchange=e=>{setLite(e.target.checked)};$s("stres").onchange=e=>{setRes(+e.target.value,false);renderSettings()};$s("sttilt").onchange=e=>{S.tilt=e.target.checked;save();if(S.tilt)tiltAsk();else tiltStop()};
  $s("stkr").onclick=()=>{for(const a in KEYDEF)EN.keys.MAP[a]=KEYDEF[a].slice();delete S.keymap;save();REBIND=null;renderSettings()};
- $s("stsaver").onchange=e=>{setSaver(e.target.checked);renderSettings()};$s("stperf").onchange=e=>{S.perf=e.target.checked;save();perfShow(S.perf)};$s("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};$s("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
+ $s("stsaver").onchange=e=>{setSaver(e.target.checked);renderSettings()};$s("stinst").onclick=()=>{const p=INSTALLP;if(!p)return;INSTALLP=null;p.prompt();p.userChoice.finally(()=>{if(MENU==="settings")renderSettings()})};$s("stperf").onchange=e=>{S.perf=e.target.checked;save();perfShow(S.perf)};$s("stsens").oninput=e=>{S.lookSens=+e.target.value;save()};$s("stinv").onchange=e=>{S.invertY=e.target.checked;save()};
  const m=document.getElementById("music");m.style.display="flex";document.getElementById("stmus").appendChild(m)}
 /* a key pressed while Settings waits for one: bind it (and take it off any other action) */
 addEventListener("keydown",e=>{if(!REBIND||MENU!=="settings")return;e.preventDefault();e.stopImmediatePropagation();const k=e.key.toLowerCase();if(k==="escape"){REBIND=null;renderSettings();return}

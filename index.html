@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Euclid’s Elements, Book I</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f1e8;--card:#fffdf7;--ink:#24282b;--mute:#6d7176;--line:#d8d2c3;--c1:#0072B2;--c2:#D55E00;--g:#009E73;--ok:#2f6d4f;--warn:#fff3cd;--pink:#d6417f;--onpink:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14171a;--card:#1e2226;--ink:#ece8df;--mute:#9a9ea1;--line:#363b40;--c1:#56B4E9;--c2:#E69F00;--g:#2ee6a8;--ok:#6fc29a;--warn:#4a4020;--pink:#ee86b2;--onpink:#1e2226}}
@@ -66,7 +68,7 @@ li.st::before{content:none!important}
 li.st.on .cb{color:#1a9850}
 .why{color:var(--mute);font-size:13px;margin:2px 0 4px 1.6em}
 </style>
-<link rel="stylesheet" href="figure.css?v=20261201k">
+<link rel="stylesheet" href="figure.css?v=20261201l">
 </head>
 <body class="efig">
 <main>
@@ -86,14 +88,15 @@ li.st.on .cb{color:#1a9850}
 </div>
 </main>
 <script>/* thumbs.js (215 KB) is only needed for the Home page list, so it loads after the page and redraws Home when it arrives */
-addEventListener("DOMContentLoaded",()=>{const t=document.createElement("script");t.src="thumbs.js?v=20261201k";t.onload=()=>{if(typeof FIG!=="undefined"&&FIG.route==="home")FIG.go("home")};document.head.appendChild(t)})</script>
-<script src="proofs.js?v=20261201k"></script>
-<script src="figure.js?v=20261201k"></script>
+addEventListener("DOMContentLoaded",()=>{const t=document.createElement("script");t.src="thumbs.js?v=20261201l";t.onload=()=>{if(typeof FIG!=="undefined"&&FIG.route==="home")FIG.go("home")};document.head.appendChild(t)})</script>
+<script src="proofs.js?v=20261201l"></script>
+<script src="figure.js?v=20261201l"></script>
 <script>
 /* the Home site: one figure engine (figure.js) running on this page. Its names are put on window too, because
    tools/make-thumbs.py, tools/make-win-messages.py and the tests call go(), solveAll(), W, P ... by name. */
 const FIG=EuclidFigure(document.body,{noBoot:typeof NOBOOT!=="undefined"});
 for(const[k,d]of Object.entries(Object.getOwnPropertyDescriptors(FIG)))Object.defineProperty(window,k,d.get?{get:d.get,set:d.set,configurable:true}:{value:d.value,writable:true,configurable:true});
 </script>
+<script>/* the offline copy (sw.js), shared with the game */if("serviceWorker"in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Elemental Geometry: The Game</title>
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#05060c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Euclid">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
 html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;color:#f3e6c4;font-family:Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none}
 #c{display:block;width:100vw;height:100vh;touch-action:none}canvas{display:block}
@@ -14,7 +22,7 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #perf{position:fixed;left:50%;top:calc(var(--hudb,54px) + 32px);transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 8px;font:12px/1.4 ui-monospace,Menlo,monospace;pointer-events:none;display:none;white-space:nowrap}
 /* ⚙ panel (1 Dec 2026): Site, Menu, Speed, Simple and Music live behind the gear, so the top row holds only what a scene needs */
 #gearb{font-size:17px;padding:5px 10px}#gearb.on{background:rgba(227,176,75,.85);color:#1d140a}
-#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:5;max-width:calc(100vw - 20px)}body.shudon #hud{max-width:calc(100vw - 130px)}@media (max-width:520px){#hud{gap:4px}#hud .btn{padding:6px 7px;font-size:13px}}#hud .tog.on{background:rgba(227,176,75,.85);color:#1d140a}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px;z-index:5;max-width:calc(100vw - 20px)}body.shudon #hud{max-width:calc(100vw - 130px)}@media (max-width:520px){#hud{gap:4px}#hud .btn{padding:6px 7px;font-size:13px}}#hud .tog.on{background:rgba(227,176,75,.85);color:#1d140a}
 .btn{background:rgba(20,16,10,.55);border:1px solid rgba(230,190,110,.45);color:#f3e6c4;border-radius:10px;padding:7px 11px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;line-height:1.2}
 #music{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:6px;background:rgba(20,16,10,.62);border:1px solid rgba(230,190,110,.4);border-radius:12px;padding:5px 7px;font:13px system-ui,sans-serif}
 #music .btn{padding:5px 8px}
@@ -23,7 +31,7 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #music input{width:90px;accent-color:#e3b04b}
 #toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:rgba(15,12,8,.82);border:1px solid rgba(230,190,110,.5);padding:8px 14px;border-radius:10px;font:15px Georgia,serif;opacity:0;transition:opacity .4s;pointer-events:none;z-index:6;max-width:80vw;text-align:center}
 #plaque{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;width:min(420px,86vw);background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:12px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;text-align:center}#plaque h2{margin:0;font:600 22px Georgia,serif;color:#f3e2b4}#plaque .d{font:13px system-ui,sans-serif;color:#c9b48a;margin:2px 0 10px}#plaque q{display:block;font:italic 16px/1.4 Georgia,serif;color:#f3e6c4}#plaque .src{font:12px system-ui,sans-serif;color:#b9a47c;margin:4px 0 10px}#plaque .a{font:15px/1.4 Georgia,serif;color:#e8d9b4}#plaque .x{font:12px system-ui,sans-serif;color:#9d8a66;margin-top:10px}
-#bagb{position:fixed;left:64px;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;min-height:52px;padding:0 14px;border-radius:12px;font-weight:600}#bagn{display:inline-block;min-width:1.2em;margin-left:6px;color:#ffd27a}
+#bagb{position:fixed;left:calc(54px + max(10px,env(safe-area-inset-left)));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;min-height:52px;padding:0 14px;border-radius:12px;font-weight:600}#bagn{display:inline-block;min-width:1.2em;margin-left:6px;color:#ffd27a}
 #bag{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(560px,94vw);max-height:90vh;overflow:auto;background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;color:#f3e6c4;font:15px/1.45 Georgia,serif}
 #bag .bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#bag .bh b{font-size:20px}#bag .bh span{flex:1;color:#d9c49a}
 #bag .bgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}@media(max-width:520px){#bag .bgrid{grid-template-columns:repeat(4,1fr)}}
@@ -38,9 +46,9 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #cook .bh,#keys .bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#cook .bh b,#keys .bh b{font-size:20px}#cook .bh span{flex:1;color:#d9c49a}#cook canvas{width:100%;height:auto;display:block}#cook .bn{color:#cdb88e}
 #cook .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}#cook .crec{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:10px;border:1px solid #6a5434;background:radial-gradient(#2a1f14,#17110b);color:#f3e6c4;font:14px Georgia;cursor:pointer}#cook .crec.sel{border-color:#ffd27a;box-shadow:0 0 0 2px #ffd27a inset}#cook .crec canvas{width:72px;height:72px}#cook .crec small{color:#cdb88e}#cook .bbtn{display:flex;gap:8px;margin-top:10px}
 #keys table{width:100%;border-collapse:collapse}#keys td{padding:4px 6px;border-top:1px solid #4a3a24}kbd{display:inline-block;min-width:1.4em;padding:0 6px;border:1px solid #8a7a5a;border-bottom-width:2px;border-radius:5px;background:#2a1f14;font:600 12px system-ui;text-align:center;color:#f3e6c4}
-#shud{position:fixed;right:10px;top:8px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#f3e6c4;font:13px Georgia,serif;text-shadow:0 1px 2px #000;pointer-events:none}#shud .hpw{position:relative;width:150px;height:12px;border-radius:6px;background:rgba(0,0,0,.55);border:1px solid #c9a55a;overflow:hidden}#shud .hpw i{position:absolute;left:0;top:0;bottom:0;background:#5ab04a}#shud .hpw b{position:absolute;right:4px;top:-2px;font:10px system-ui}#shud #hfuel,#shud #hwep{font-size:12px;color:#d9c49a}#hkeys{pointer-events:auto;position:absolute;right:158px;top:0;width:24px;height:24px;border-radius:12px;border:1px solid #c9a55a;background:rgba(0,0,0,.5);color:#f3e6c4;cursor:pointer}
+#shud{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#f3e6c4;font:13px Georgia,serif;text-shadow:0 1px 2px #000;pointer-events:none}#shud .hpw{position:relative;width:150px;height:12px;border-radius:6px;background:rgba(0,0,0,.55);border:1px solid #c9a55a;overflow:hidden}#shud .hpw i{position:absolute;left:0;top:0;bottom:0;background:#5ab04a}#shud .hpw b{position:absolute;right:4px;top:-2px;font:10px system-ui}#shud #hfuel,#shud #hwep{font-size:12px;color:#d9c49a}#hkeys{pointer-events:auto;position:absolute;right:158px;top:0;width:24px;height:24px;border-radius:12px;border:1px solid #c9a55a;background:rgba(0,0,0,.5);color:#f3e6c4;cursor:pointer}
 #bag .bdet{margin-top:10px;min-height:60px}#bag .bdet h3{margin:0 0 2px;font-size:18px}#bag .bn{color:#cdb88e;margin:0 0 4px;font-size:14px}#bag .bbtn{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-#toolb{position:fixed;left:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;padding:3px;border-radius:12px}#toolb canvas{width:44px;height:44px;display:block}
+#toolb{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;padding:3px;border-radius:12px}#toolb canvas{width:44px;height:44px;display:block}
 #cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:max-content;max-width:88vw;font:15px/1.35 Georgia,serif;text-align:center;color:#f3e6c4;background:rgba(15,12,8,.72);border:1px solid rgba(230,190,110,.35);border-radius:10px;padding:6px 12px;z-index:5;display:none;pointer-events:none}
 #menu{position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:6;gap:12px;flex-wrap:wrap;justify-content:center;max-width:94vw}.btn.big{font-size:17px;padding:11px 18px}#menu .mode{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:180px}#menu .mode small{font:12px system-ui;color:#d9c49a;font-weight:400}
 #tabs{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;gap:4px;background:rgba(20,16,10,.85);border:1px solid rgba(230,190,110,.5);border-radius:12px;padding:4px;max-width:96vw;overflow-x:auto}#tabs .btn{white-space:nowrap}#tabs .btn.on{background:#c9a55a;color:#1a120a}
@@ -51,6 +59,16 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #solved .play{display:flex;flex-direction:column;gap:8px}#solved #svf{width:100%;aspect-ratio:640/420;border-radius:10px;background:#efe0bb;overflow:hidden}#solved .bbtn{display:flex;gap:8px;flex-wrap:wrap}
 #settings h3{margin:12px 0 6px;font-size:17px;color:#f3e2b4}#settings table{width:100%;border-collapse:collapse}#settings td{padding:4px 6px;border-top:1px solid #4a3a24}#settings .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#settings .btn.on{background:#c9a55a;color:#1a120a}#settings label{display:flex;gap:6px;align-items:center}#settings input[type=range]{accent-color:#e3b04b}#settings .musicslot #music{position:static;display:flex!important}#settings .musicslot #music{flex-wrap:wrap}
 @media (max-width:520px){#music select{max-width:92px}#music input{width:60px}}
+/* a phone on its side (1 Dec 2026): the buttons stand in a column on the left, the lock timer, speed meter and the
+   plate's words sit in the free space on the right, and the plate keeps the whole height */
+@media (orientation:landscape) and (max-height:500px){
+#hud{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;left:max(10px,env(safe-area-inset-left));max-width:none!important}
+#ltimer,#perf{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;width:calc((100vw - 100vh) / 2 - 24px);max-width:260px}
+#ltimer{top:calc(max(10px,env(safe-area-inset-top)) + 26px)}#perf{top:calc(max(10px,env(safe-area-inset-top)) + 52px);white-space:normal}
+#cap{left:auto;right:max(10px,env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);max-width:calc((100vw - 100vh) / 2 - 24px);width:auto}
+#toast{max-width:calc(100vw - 100vh);bottom:14px}
+#bagb,#toolb{bottom:max(8px,env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -67,32 +85,32 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261201k"></script>
-<script src="thumbs.js?v=20261201k"></script>
-<script src="plants.js?v=20261201k"></script>
-<script src="world.js?v=20261201k"></script>
-<script src="core.js?v=20261201k"></script>
-<script src="tools.js?v=20261201k"></script>
-<script src="vines.js?v=20261201k"></script>
-<script src="garden.js?v=20261201k"></script>
-<script src="furniture.js?v=20261201k"></script>
-<script src="floors.js?v=20261201k"></script>
-<script src="bedroom.js?v=20261201k"></script>
-<script src="containers.js?v=20261201k"></script>
-<script src="items.js?v=20261201k"></script>
-<script src="creatures.js?v=20261201k"></script>
-<script src="kitchen.js?v=20261201k"></script>
-<script src="traps.js?v=20261201k"></script>
-<script src="engine.js?v=20261201k"></script>
-<script src="game/base.js?v=20261201k"></script>
-<script src="game/audio.js?v=20261201k"></script>
-<script src="game/draw.js?v=20261201k"></script>
-<script src="game/intro.js?v=20261201k"></script>
-<script src="game/locks.js?v=20261201k"></script>
-<script src="game/halls.js?v=20261201k"></script>
-<script src="game/map.js?v=20261201k"></script>
-<script src="game/rooms.js?v=20261201k"></script>
-<script src="game/systems.js?v=20261201k"></script>
-<script src="game/ui.js?v=20261201k"></script>
+<script src="proofs.js?v=20261201l"></script>
+<script src="thumbs.js?v=20261201l"></script>
+<script src="plants.js?v=20261201l"></script>
+<script src="world.js?v=20261201l"></script>
+<script src="core.js?v=20261201l"></script>
+<script src="tools.js?v=20261201l"></script>
+<script src="vines.js?v=20261201l"></script>
+<script src="garden.js?v=20261201l"></script>
+<script src="furniture.js?v=20261201l"></script>
+<script src="floors.js?v=20261201l"></script>
+<script src="bedroom.js?v=20261201l"></script>
+<script src="containers.js?v=20261201l"></script>
+<script src="items.js?v=20261201l"></script>
+<script src="creatures.js?v=20261201l"></script>
+<script src="kitchen.js?v=20261201l"></script>
+<script src="traps.js?v=20261201l"></script>
+<script src="engine.js?v=20261201l"></script>
+<script src="game/base.js?v=20261201l"></script>
+<script src="game/audio.js?v=20261201l"></script>
+<script src="game/draw.js?v=20261201l"></script>
+<script src="game/intro.js?v=20261201l"></script>
+<script src="game/locks.js?v=20261201l"></script>
+<script src="game/halls.js?v=20261201l"></script>
+<script src="game/map.js?v=20261201l"></script>
+<script src="game/rooms.js?v=20261201l"></script>
+<script src="game/systems.js?v=20261201l"></script>
+<script src="game/ui.js?v=20261201l"></script>
 </body>
 </html>

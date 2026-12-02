@@ -2,15 +2,21 @@
    Part of game.html, split into files (1 Dec 2026). The files share one global scope and load in order. */
 "use strict";
 /* ---------- audio ---------- */
-let ac=null,master,musicBus,sfxBus,NB;
+let ac=null,master,musicBus,musicBuf,sfxBus,NB,VERB=null;
 function audioInit(){if(ac){if(ac.state==="suspended")ac.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();
 master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
-const verb=ac.createConvolver();verb.buffer=impulse(2.6);const vg=ac.createGain();vg.gain.value=.3;verb.connect(vg);vg.connect(master);
-musicBus=ac.createGain();musicBus.gain.value=S.muted?0:S.vol*.55;musicBus.connect(master);const ms=ac.createGain();ms.gain.value=.45;musicBus.connect(ms);ms.connect(verb);
-sfxBus=ac.createGain();sfxBus.gain.value=.9;sfxBus.connect(master);const ss=ac.createGain();ss.gain.value=.6;sfxBus.connect(ss);ss.connect(verb);
+const verb=ac.createConvolver();verb.buffer=impulse(2.6);const vg=ac.createGain();vg.gain.value=.3;verb.connect(vg);
+musicBus=ac.createGain();musicBus.gain.value=S.muted?0:S.vol*.55;musicBus.connect(master);const ms=ac.createGain();ms.gain.value=.45;musicBus.connect(ms);
+/* a rendered song already has its echo in it (renderSong), so it plays through musicBuf, which skips the live echo */
+musicBuf=ac.createGain();musicBuf.gain.value=S.muted?0:S.vol*.55;musicBuf.connect(master);
+sfxBus=ac.createGain();sfxBus.gain.value=.9;sfxBus.connect(master);const ss=ac.createGain();ss.gain.value=.6;sfxBus.connect(ss);VERB={verb,vg,ms,ss,on:false};verbSync();
 NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 setInterval(sched,30);playTrack(S.track)}
-function impulse(sec){const n=Math.floor(ac.sampleRate*sec),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}return b}
+/* the live echo (a convolver, the costliest node in the game) is only wired in when it is needed: not in Battery saver,
+   where sounds play dry and the music's echo is the one baked into its rendering */
+function verbSync(){if(!VERB)return;const on=!S.saver;if(on===VERB.on)return;VERB.on=on;const{verb,vg,ms,ss}=VERB;
+ if(on){vg.connect(master);ms.connect(verb);ss.connect(verb)}else{try{vg.disconnect()}catch(e){}try{ms.disconnect()}catch(e){}try{ss.disconnect()}catch(e){}}}
+function impulse(sec,cx=ac){const n=Math.floor(cx.sampleRate*sec),b=cx.createBuffer(2,n,cx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}return b}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function tone(f,t,dur,type,gain,dest,o={}){const a=o.a??.01,r=o.r??.15,sus=Math.max(a,dur),osc=ac.createOscillator(),g=ac.createGain();osc.type=type;osc.frequency.setValueAtTime(f,t);if(o.slide)osc.frequency.exponentialRampToValueAtTime(o.slide,t+sus);
 g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+a);g.gain.setValueAtTime(gain,t+sus);g.gain.exponentialRampToValueAtTime(.0001,t+sus+r);
@@ -49,8 +55,10 @@ const SEQ={T:null,step:0,next:0,loops:0};
    The next song is rendered while this one plays. Only the current and next songs are kept (mono, about 7 MB each). */
 const SBUF={};
 function renderSong(T){if(SBUF[T.name])return Promise.resolve(SBUF[T.name]);const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC||!ac)return Promise.resolve(null);
- const spb=60/T.bpm/4,L=T.len*spb,tail=1.2,sr=ac.sampleRate,off=new OAC(1,Math.ceil((L+tail)*sr),sr),live=ac,liveNB=NB;
+ const spb=60/T.bpm/4,L=T.len*spb,tail=2.7,sr=ac.sampleRate,off=new OAC(1,Math.ceil((L+tail)*sr),sr),live=ac,liveNB=NB;
  const offNB=off.createBuffer(1,liveNB.length,sr);offNB.getChannelData(0).set(liveNB.getChannelData(0));const out=off.createGain();out.connect(off.destination);
+ /* the echo is baked in (1 Dec 2026): the same send, room and level as the live one, rendered once with the song */
+ {const s=off.createGain();s.gain.value=.45;const v=off.createConvolver();v.buffer=impulse(2.6,off);const g=off.createGain();g.gain.value=.3;out.connect(s);s.connect(v);v.connect(g);g.connect(off.destination)}
  /* the notes are set up a bar at a time when the phone is idle, not all at once: a whole song is thousands of notes,
     and making them in one go froze the game for a moment at every change of song */
  const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(f,40);
@@ -65,7 +73,8 @@ const musicOff=()=>S.muted||!(S.vol>0);
 function sched(){if(!SEQ.T||!ac)return;if(musicOff()){if(SEQ.src){try{SEQ.src.stop()}catch(e){}SEQ.src=null;SEQ.step=0;SEQ.loops=0}SEQ.next=ac.currentTime+.05;return}const T=SEQ.T,spb=60/T.bpm/4,L=T.len*spb;
 if(SEQ.src){if(ac.currentTime>=SEQ.end-.1){SEQ.src=null;playTrack(S.track+1)}return} /* the buffer is playing: wait for the song to end */
 if(SEQ.next<ac.currentTime-.25)SEQ.next=ac.currentTime+.05;
-while(SEQ.next<ac.currentTime+.15){if(SEQ.step===0&&SBUF[T.name]instanceof AudioBuffer){const src=ac.createBufferSource();src.buffer=SBUF[T.name];src.loop=true;src.connect(musicBus);src.start(SEQ.next);SEQ.end=SEQ.next+(2-SEQ.loops)*L;src.stop(SEQ.end+.05);SEQ.src=src;return}
+if(S.saver&&SEQ.step===0&&!(SBUF[T.name]instanceof AudioBuffer)){SEQ.next=ac.currentTime+.05;return} /* Battery saver: no note-by-note playing; wait for the rendered song */
+while(SEQ.next<ac.currentTime+.15){if(SEQ.step===0&&SBUF[T.name]instanceof AudioBuffer){const src=ac.createBufferSource();src.buffer=SBUF[T.name];src.loop=true;src.connect(musicBuf);src.start(SEQ.next);SEQ.end=SEQ.next+(2-SEQ.loops)*L;src.stop(SEQ.end+.05);SEQ.src=src;return}
 playStep(T,SEQ.step,SEQ.next,spb);SEQ.next+=spb;SEQ.step++;if(SEQ.step>=T.len){SEQ.step=0;if(++SEQ.loops>=2){playTrack(S.track+1);return}}}}
 function playStep(T,st,t,spb,to){const bar=st>>4,s=st&15,ch=T.chords[bar],N=T.N,out=to||musicBus;
 if(s===0)for(const x of[0,2,4])tone(mtof(N(ch+x)+(T.root<55?12:0)),t,spb*15,"sawtooth",.016,out,{a:.25,r:.5,cut:900});
@@ -74,7 +83,7 @@ if(T.arp&&s%2===0){const k=[0,2,4,7][(s>>1)%4];tone(mtof(N(ch+k)+12-(T.root>=57?
 for(const[m,d]of T.mel[st])tone(mtof(m),t,spb*d*.9,T.lead,T.lead==="square"?.02:T.lead==="sawtooth"?.016:.05,out,{a:.012,r:.12,cut:T.lead==="triangle"?0:1500});
 {const dr=Math.max(1,T.drums);if(s===0||s===8||(dr>1&&(s===10||s===14)&&bar%2)||(dr===1&&s===11&&bar%4===3))kick(t,out);if(s%2===0)noiseHit(t,.045,s%4===2?.07:.035,"highpass",7000,out);
 if(s===4||s===12){noiseHit(t,.16,.16,"bandpass",1800,out,.8);tone(190,t,.03,"triangle",.12,out,{a:.001,r:.08,slide:120})}if(dr>1&&s===15&&bar%4===3)noiseHit(t,.1,.09,"bandpass",2400,out,.9);if(s===0&&bar%8===0)noiseHit(t,.9,.05,"highpass",5000,out)}}
-function setVol(){if(ac)musicBus.gain.setTargetAtTime(S.muted?0:S.vol*.55,ac.currentTime,.05);muteB.style.opacity=S.muted?.45:1}
+function setVol(){if(ac){const v=S.muted?0:S.vol*.55;musicBus.gain.setTargetAtTime(v,ac.currentTime,.05);musicBuf.gain.setTargetAtTime(v,ac.currentTime,.05)}muteB.style.opacity=S.muted?.45:1}
 
 /* sound effects */
 function sfxChime(hi){if(typeof buzz==="function")buzz(hi);if(!ac)return;const t=ac.currentTime+.01,b=hi?79:72;[0,4,7,12].forEach((x,i)=>tone(mtof(b+x),t+i*.07,.05,"sine",.11,sfxBus,{a:.004,r:.9}))}
