@@ -49,7 +49,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 
 ### Proof engine
-- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batches 1 and 2 (1.1–1.24) done (NOTES.md); next 1.25–1.36, 1.37–1.48. 1.15's B (made after E) waits for a decision.
+- [ ] Check all 48 finished figures against Fitzpatrick, and check the relationship map. Batches 1, 2 and 3 (1.1–1.36) done (NOTES.md); next 1.37–1.48. 1.15's B (made after E) waits for a decision.
 
 ### Game
 - [ ] Test every lock on a real iPhone and a real Android phone after the December performance work.
@@ -59,6 +59,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- **2 Dec: Fitzpatrick check, batch 3 (1.25–1.36).** Table in NOTES.md. Fixed: 1.29's pretend meeting point K is now J (alphabet rule). To decide: 1.26 shows only Euclid's first case; 1.30 keeps Euclid's G, K, H order rather than G, H, J.
 - **2 Dec: 1.44 rebuilt.** BEFG (equal to C, angle D) is on the figure from the start, so angle D is no longer carried through Proposition 42 here (the 1.44 note about its midpoint and the line drawn twice falls away; 1.45 still builds it). You carry AB on to E, swivel a line from A parallel to BG, carry FG on to H, join HB, pull FE and HB on to K, swivel a line from K parallel to EA (both parallels get arrow marks), carry HA on to L and GB on to M, slide LB onto BF (complements, Proposition 43), slide BF onto triangle C, and drag angle ABM onto GBE. Ends "We can build a parallelogram from nothing but an area and an angle on any line." 92% hands-on.
 - **2 Dec: 1.43 swivels.** The two parallels through K are no longer taps: you turn a line from K (new move `swiv`). The two angles the diagonal makes with the side at C (or A) are coloured; the two angles your line makes with the diagonal at K stay red and grey until they match those colours, then you let go and the line is marked parallel. 82% hands-on.
 - **2 Dec: 1.42 clearer.** Angle D is copied to E hands-on (the short form of Proposition 23) before anything goes to A, then AE is joined. You extend the new arm from E to F on the top line, then drag angle CEF over to C (turned round): its arm gives CG parallel to EF, instead of a parallel worked through A. EF ∥ CG and FG ∥ EC get parallel marks; laid angles clear as you go. The finished figure keeps angle D drawn as an angle. 94% hands-on.
