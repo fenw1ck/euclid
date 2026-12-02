@@ -47,4 +47,4 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.45,A parallelogram equal to any straight-sided figure,Any straight-sided figure can become a parallelogram!,19,8,1,7,70%,Prop 42; 7 watched frames,carry drop eqtri ext lay line pgram
 1.46,A square on a line,A square on any line!,11,2,1,1,85%,Prop 31; 1 watched frame,angcopy carry eqtri gemin hollow line par rot
 1.47,The Pythagorean theorem,The square on the long side equals the other two squares!,16,6,3,3,73%,Prop 11; Prop 46 ×2; 3 watched frames,angcopy eqtri line morph perp rot spin sq
-1.48,Converse of the Pythagorean theorem,Squares that add up mean a right angle!,7,2,0,2,78%,2 watched frames,carry eqtri flip line rot
+1.48,Converse of the Pythagorean theorem,Squares that add up mean a right angle!,9,1,0,1,90%,1 watched frame,carry eqtri flip line morph rot
