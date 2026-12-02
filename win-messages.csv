@@ -36,7 +36,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.34,Opposite sides and angles of a parallelogram,"Opposite sides and angles match, and the diagonal halves it!",4,1,0,1,80%,1 watched frame,gemin line spin
 1.35,"Same base, same parallels: equal parallelograms","Same base, same parallels, same area!",8,1,0,1,89%,1 watched frame,gemin lay line piece
 1.36,"Equal bases, same parallels","Equal bases, same height, same area!",4,1,0,1,80%,1 watched frame,line morph
-1.37,Triangles on the same base between parallels,Slide the top along a parallel: the area stays the same!,5,2,1,1,71%,Prop 31; 1 watched frame,angcopy line morph par spin
+1.37,Triangles on the same base between parallels,Slide the top along a parallel: the area stays the same!,10,1,0,1,91%,1 watched frame,angcopy gemin lay line piece spin
 1.38,Triangles on equal bases between parallels,"Equal bases, same height: equal triangles!",5,2,1,1,71%,Prop 31; 1 watched frame,angcopy line morph par spin
 1.39,Equal triangles on one base lie between parallels,Equal triangles on one base lie between parallels!,8,1,0,1,89%,1 watched frame,angcopy home line morph piece wrong
 1.40,Equal triangles on equal bases lie between parallels,Equal triangles on equal bases lie between parallels!,8,1,0,1,89%,1 watched frame,angcopy home line morph piece wrong
