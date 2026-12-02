@@ -127,7 +127,7 @@ let AXCUR={};function axCursor(x,y){let on=false;if(S.ax&&!SW){if(scene==="doors
   cv.style.cursor=on?AXCUR[S.ax]:(scene==="doors"&&(axSpotHit(x,y)||swordSpotHit(x,y))?"pointer":"")}
 
 const KEYS=new Set();
-addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
 addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
 
 
@@ -438,6 +438,7 @@ function useItem(i){const id=S.inv[i],it=itemById(id);
  if(id==="straightedge"||id==="compass"||id==="astrolabe"){if(scene!=="hall"){toast("Use it in a room.");return}
   if(id==="astrolabe"&&S.astro&&S.astro.back!=null){const b=S.astro.back;S.astro.back=null;if((S.astrolabeLeft||0)<=0)S.inv.splice(i,1);save();bagIcon();bagClose();travelTo(b);toast("The astrolabe turns back: you are where you started.");return}
   TRAVEL={id,from:hallId};bagClose();menuOpen("map");toast(id==="straightedge"?"Tap a room up to three rooms away.":"Tap any room you can reach.");return}
+ if(id==="necklace-gold"){if(scene!=="hall"){toast("Use it in a room.");return}if(noTraps(hallId)){toast("This room has no traps to switch off.");return}S.trapsOff[hallId]=1;S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast("The torc's spirals turn, and every trap in this room goes still, for good. The torc is spent.");return}
  if(id==="chalice"){S.discount=Math.min(.3,Math.round(((S.discount||0)+.1)*10)/10);S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast(`You drink from the Silver Chalice. Every statue shop now asks ${Math.round(S.discount*100)}% less, for good.`);return}
  if(id==="lyre"){if(scene!=="hall"){toast("Play it near a creature.");return}const m=mobOf(hallId);if(!m||m.hp<=0||(m.friendly&&!m.struck)){toast("There is no angry creature here to soothe.");return}
   const C=EN.combat.CREATURES[m.kind];m.friendly=true;m.struck=0;S.lyre=(S.lyre||3)-1;if(S.lyre<=0){S.inv.splice(i,1);S.lyre=0;toast(`You play, and the ${C.name.toLowerCase()} grows calm. The lyre's last string snaps.`)}else toast(`You play, and the ${C.name.toLowerCase()} grows calm. The lyre has ${S.lyre} song${S.lyre===1?"":"s"} left.`);save();bagIcon();bagClose();sfxChime(true);return}
