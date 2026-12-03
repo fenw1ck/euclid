@@ -156,14 +156,18 @@ function drawFX(P,f,CZ,t){const T=now();for(let i=FX.length-1;i>=0;i--){const e=
    soothes the creature in the room to calm; it has three songs, then it is used up. */
 const capeHidden=()=>!!(S.worn&&S.worn.cape==="cape-indigo");
 function respawnIn(n){if(S.mob&&S.mob[n])delete S.mob[n]}
-function mobOf(n){if(scholar()||n===48)return null;if(S.mob[n]){const m=fitView(n,S.mob[n]),G=roomGeo(n);m.x=clamp(m.x,-(G.RW-.5),G.RW-.5);m.z=clamp(m.z,.8,Math.max(.8,G.RL-1));return m}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),sp=EN.combat.spawn(lvl(n),RT,7+n);if(!sp)return null;const R=rng(n*41+3);
- S.mob[n]={kind:sp.kind,friendly:sp.friendly||capeHidden(),hp:sp.hp,x:(R()-.5)*G.RW,z:Math.min(G.RL-1.8,3.5+R()*Math.max(1,G.RL-6)),t:0,face:-1,vf:fkey(Fc)};return fitView(n,S.mob[n])}
+/* a room's creatures (house v3): a list, laid out down the room; mobOf(n) is the living one nearest you */
+function mobsOf(n){if(scholar()||n===48)return[];let L=S.mob[n];if(L&&!Array.isArray(L))L=S.mob[n]=[L];const G=roomGeo(n);
+ if(!L){const RT=roomType(n),Fc=canonF(n),Gc=roomGeo(n,Fc),R=rng(n*41+3),grp=EN.combat.group(lvl(n),RT,7+n,EN.health.MAX);
+  L=S.mob[n]=grp.map((c,i)=>Object.assign(c,{friendly:c.friendly||capeHidden(),x:(R()-.5)*Gc.RW,z:Math.min(Gc.RL-1.8,3.2+(i+R()*.8)*Math.max(.8,(Gc.RL-5)/Math.max(1,grp.length))),t:0,face:-1,vf:fkey(Fc)}))}
+ return L.map(c=>{const m=fitView(n,c);m.x=clamp(m.x,-(G.RW-.5),G.RW-.5);m.z=clamp(m.z,.8,Math.max(.8,G.RL-1));return m})}
+function mobOf(n){const L=mobsOf(n).filter(m=>m.hp>0);if(!L.length)return mobsOf(n)[0]||null;const pz=n===hallId?PZ():0,px=n===hallId?CAM.x:0;return L.reduce((a,m)=>Math.hypot(m.x-px,m.z-pz)<Math.hypot(a.x-px,a.z-pz)?m:a)}
 let SWING=null;
 function attack(target){const m=mobOf(hallId);const w=S.wield&&EN.combat.weapon(S.wield.id),broken=S.wield&&S.wield.left<=0,W0=w&&!broken?w:EN.combat.FIST;
  if(SWING&&now()-SWING.t0<W0.rate*1000)return;SWING={t0:now(),id:w&&!broken?S.wield.id:null};if(broken)toast("Your weapon is broken: fists only. Sell it or buy another at the statue.");
  if(!m||m.hp<=0){return}const d=Math.hypot(m.x-CAM.x,m.z-PZ());if(d>W0.reach+.35){if(target)toast("Too far: walk closer.");return}
  m.hp-=W0.dmg;m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
- if(m.hp<=0){S.slain=S.slain||{};S.slain[m.kind]=(S.slain[m.kind]||0)+1;const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round(C.hp*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);mobDrop(m)}
+ if(m.hp<=0){S.slain=S.slain||{};S.slain[m.kind]=(S.slain[m.kind]||0)+1;const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round((m.hpMax||C.hp)*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);mobDrop(m)}
  save();hudUpdate()}
 /* what a creature drops (2 Dec 2026): mostly healing (a potion or food of the room's strength) or a weapon of the room's
    metal; now and then anything a room could hold */
@@ -171,13 +175,15 @@ function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Mat
  let id=null;if(R<.45)id=pick(["health-minor","health-greater","health-supreme","potato-baked","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(ok))||"health-minor";
  else if(R<.8)id=pick(EN.combat.allWeapons().filter(ok))||null;else if(R<.9)id=pickItem(Math.random,roomType(hallId),n);
  if(id&&addInv(id))setTimeout(()=>toast(`It dropped: ${itemById(id).name}.`),1200)}
-function mobTick(dt){const m=mobOf(hallId);if(!m||m.hp<=0)return;const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
+function mobTick(dt){for(const m of mobsOf(hallId))mobTick1(m,dt)}
+function mobTick1(m,dt){if(!m||m.hp<=0)return;const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
  if(m.friendly||(capeHidden()&&!m.struck))return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d;m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
- if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}hurt(C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}
-function drawMob(addR,P,f,CZ,t){const m=mobOf(hallId);if(!m)return;const r=m.z-CZ,fw=fwd3(m.x,r);if(fw<.6)return;addR(m.z,()=>{const st=EN.combat.state(m),C=EN.combat.CREATURES[m.kind],b=P(m.x,1.1,r),h=(m.kind==="hydra"?1.7:m.kind==="minotaur"?2.1:1.5)*f/fw;
+ if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}hurt(m.dmg||C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}
+function drawMob(addR,P,f,CZ,t){for(const m of mobsOf(hallId))drawMob1(m,addR,P,f,CZ,t)}
+function drawMob1(m,addR,P,f,CZ,t){if(!m)return;const r=m.z-CZ,fw=fwd3(m.x,r);if(fw<.6)return;addR(m.z,()=>{const st=EN.combat.state(m),C=EN.combat.CREATURES[m.kind],b=P(m.x,1.1,r),h=(m.kind==="hydra"?1.7:m.kind==="minotaur"?2.1:1.5)*f/fw;
  const hov=C.flies&&st!=="dead"?.25*f/fw*(1+.2*Math.sin(t*4)):0;ctx.save();if(m.hitT&&now()-m.hitT<200)ctx.filter="brightness(1.8)";CREATURES.draw(ctx,m.kind,b[0],b[1]-hov,h,st,{seed:hallId,mirror:m.face>0});ctx.restore();
- if(st!=="dead"&&!m.friendly){const w=.6*f/fw,hp=m.hp/C.hp,ty=b[1]-hov-h*1.12;ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(b[0]-w/2,ty,w,5);ctx.fillStyle="#e0402a";ctx.fillRect(b[0]-w/2,ty,w*hp,5)}
- hallHits.push({kind:"mob",poly:[[b[0]-h*.4,b[1]-h],[b[0]+h*.4,b[1]-h],[b[0]+h*.4,b[1]],[b[0]-h*.4,b[1]]]})})}
+ if(st!=="dead"&&!m.friendly){const w=.6*f/fw,hp=m.hp/(m.hpMax||C.hp),ty=b[1]-hov-h*1.12;ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(b[0]-w/2,ty,w,5);ctx.fillStyle="#e0402a";ctx.fillRect(b[0]-w/2,ty,w*hp,5)}
+ hallHits.push({kind:"mob",m,poly:[[b[0]-h*.4,b[1]-h],[b[0]+h*.4,b[1]-h],[b[0]+h*.4,b[1]],[b[0]-h*.4,b[1]]]})})}
 function drawSwingFP(){if(!SWING)return;const u=(now()-SWING.t0)/350;if(u>1){SWING=null;return}const s=Math.min(W,H)*.45,a=-1.2+u*1.6;ctx.save();ctx.translate(W*.72,H+s*.1);ctx.rotate(a);
  if(SWING.id)ITEMART.draw(ctx,SWING.id,0,0,s,{state:EN.combat.wear(S.wield?S.wield.left:1,(itemById(S.wield&&S.wield.id)||{dur:1}).dur)});else{ctx.fillStyle="#d8b090";ctx.beginPath();ctx.ellipse(0,-s*.4,s*.12,s*.16,0,0,7);ctx.fill()}ctx.restore()}
 function wieldItem(i){const id=S.inv[i],m=String(id).match(/^(weapon-[a-z]+-[a-z]+)(?:@(\d+))?$/);if(!m)return;const w=EN.combat.weapon(m[1]);S.inv.splice(i,1);if(S.wield)S.inv.push(weaponId(S.wield));S.wield={id:m[1],left:m[2]!=null?+m[2]:w.dur};save();BAGSEL=-1;renderBag();bagIcon();hudUpdate();toast(`${w.name} in hand: F (or tap a creature) to strike.`)}
@@ -224,7 +230,7 @@ function drawMinimap(){const RT=roomType(hallId),RW=CURG.RW,RL=CURG.RL,s=Math.mi
  for(const p of platesOf(hallId)){ctx.fillStyle="rgba(150,140,120,.7)";ctx.fillRect(X(p.x)-2,Y(p.z)-2,4,4)}{const tp=armTrap(hallId);if(tp){ctx.fillStyle="rgba(224,32,27,.75)";ctx.fillRect(x0,Y(tp.z1),w,Math.max(2,(tp.z1-tp.z0)*s))}}
  for(const it of roomFloorItems(hallId))if(!it.hidden){ctx.fillStyle="#ffd27a";ctx.fillRect(X(it.x)-1.5,Y(it.z)-1.5,3,3)}
  if(RT==="greenhouse"){ctx.fillStyle="#ff9040";ctx.beginPath();ctx.arc(X(0),Y(3.4),3,0,7);ctx.fill()}if(RT==="kitchen"){ctx.fillStyle="#ff9040";ctx.fillRect(X(0)-6,Y(RL-.3),12,4)}
- const m=mobOf(hallId);if(m&&m.hp>0){ctx.fillStyle=m.friendly?"#7ad07a":"#e0402a";ctx.beginPath();ctx.arc(X(m.x),Y(m.z),3.5,0,7);ctx.fill()}
+ for(const m of mobsOf(hallId))if(m.hp>0){ctx.fillStyle=m.friendly?"#7ad07a":"#e0402a";ctx.beginPath();ctx.arc(X(m.x),Y(m.z),3.5,0,7);ctx.fill()}
  const px=X(CAM.x),pzz=Y(PZ());ctx.fillStyle="rgba(120,200,255,.25)";ctx.beginPath();ctx.moveTo(px,pzz);ctx.lineTo(px-14,pzz-26);ctx.lineTo(px+14,pzz-26);ctx.fill();ctx.fillStyle="#7ac8ff";ctx.beginPath();ctx.arc(px,pzz,3.5,0,7);ctx.fill();ctx.restore()}
 /* --- lock timers --- */
 let LT=null;

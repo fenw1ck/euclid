@@ -92,7 +92,20 @@ const combat={
   /* which creature (if any) lives in hall n: deeper halls hold stronger ones */
   spawn(n,roomType,seed){const R=rng(n*131+seed);if(n<3||roomType==='kitchen'||R()>combat.SPAWN_CHANCE)return null;const ok=Object.keys(combat.CREATURES).filter(k=>n>=combat.CREATURES[k].from);if(!ok.length)return null;
     const kind=ok[Math.floor(R()*ok.length)];return{kind,friendly:R()<combat.FRIENDLY_CHANCE,hp:combat.CREATURES[kind].hp}},
-  state(c){const C=combat.CREATURES[c.kind];return c.hp<=0?'dead':c.hp<C.hp*combat.WOUNDED_AT?'wounded':c.friendly?'friendly':'threatening'},
+  /* house v3 (2 Dec 2026): how many creatures a room holds, how friendly, and a first balance rule.
+     Count by the room's level: up to 8, half the rooms hold one; 9 holds one; 10-20, 1-3; 21 and on, 1-5.
+     Friendly: always up to 5; two in three to 18; one in three to 38; never from 39.
+     Balance: a creature takes HITS[kind] blows of a weapon that suits the room (REF damage, rising with the level), so
+     a fight is several blows, never one; and the room's creatures together would bring a player standing still from
+     full health to nothing in about T seconds (40 s at the front, 20 s at the end), no single bite above MAXHIT of it. */
+  BAL:{REF:[8,18],HITS:{harpy:4,basilisk:5,manticore:6,minotaur:7,hydra:8},T:[40,20],MAXHIT:1/6},
+  group(n,roomType,seed,maxHp){const R=rng(n*131+seed),B=combat.BAL,k=n<=8?(R()<.5?1:0):n===9?1:n<=20?1+Math.floor(R()*3):1+Math.floor(R()*5);if(!k)return[];
+    const fr=n<=5?1:n<=18?2/3:n<=38?1/3:0,ok=Object.keys(combat.CREATURES).filter(c=>n>=Math.min(combat.CREATURES[c].from,1)&&(n>=combat.CREATURES[c].from||c==='harpy')),
+      ref=B.REF[0]+(B.REF[1]-B.REF[0])*Math.min(1,n/48),T=B.T[0]+(B.T[1]-B.T[0])*Math.min(1,n/48),out=[];
+    for(let i=0;i<k;i++){const kind=ok[Math.floor(R()*ok.length)],hp=Math.round(ref*B.HITS[kind]*(k>1?.85:1));out.push({kind,friendly:R()<fr,hp,hpMax:hp})}
+    const dps=out.reduce((s,c)=>s+combat.CREATURES[c.kind].dmg/combat.CREATURES[c.kind].rate,0),f=(maxHp/T)/dps;
+    for(const c of out){const C=combat.CREATURES[c.kind];c.dmg=Math.max(1,Math.min(Math.round(maxHp*B.MAXHIT),Math.round(C.dmg*f)))}return out},
+  state(c){const C=combat.CREATURES[c.kind];return c.hp<=0?'dead':c.hp<(c.hpMax||C.hp)*combat.WOUNDED_AT?'wounded':c.friendly?'friendly':'threatening'},
   LOOT:{coinsMin:3,coinsPerHp:.12}};
 
 /* ---------- fuel: firewood and kindling ---------- */
