@@ -4,14 +4,14 @@
    earned. Counters: S.wins.{kn,peg,han} (wins), S.knWon/S.pegWon/S.hanWon[room] (places won), S.cookN and
    S.recipes[id] (dishes cooked well), S.dodged (trap strips passed unhurt), S.slain[kind], S.hanBest5, S.stargazer. */
 const achCount=(o)=>Object.keys(o||{}).length;
-const ACHPLACES={kn:()=>Object.keys(WORLD.rooms).map(Number).filter(n=>!noTrapsBase(n)).length,
+const ACHPLACES={kn:()=>Object.keys(WORLD.rooms).map(Number).filter(n=>!statueDoor(n)&&!noTrapsBase(n)).length, /* alcoves are never entered */
  han:()=>Object.keys(WORLD.rooms).map(Number).filter(n=>roomType(n)==="kitchen").length,
  peg:()=>Object.keys(WORLD.rooms).map(Number).filter(n=>roomType(n)==="greenhouse").length};
 const solvedN=()=>(S.solved||[]).filter(n=>n>=1&&n<=48).length;
 const ACH=[
  ...[[1,"The First Proposition"],[5,"Five Propositions"],[10,"Ten Propositions"],[15,"Fifteen Propositions"],[20,"Twenty Propositions"],[25,"Twenty-five Propositions"],[30,"Thirty Propositions"],[35,"Thirty-five Propositions"],[40,"Forty Propositions"],[48,"All of Book I"]]
    .map(([k,name])=>({id:"solved"+k,name,desc:k===1?"Solve a proposition.":k===48?"Solve all 48 propositions.":`Solve ${k} propositions.`,n:solvedN,of:k})),
- {id:"statues",name:"The Sixteen Minds",desc:"Rebuild all sixteen statues.",n:()=>STATUE_ROOMS.filter(statueDone).length,of:16},
+ {id:"statues",name:"The Sixteen Minds",desc:"Rebuild all sixteen statues: the fifteen behind the prime locks, and Euclid.",n:()=>STATUE_ROOMS.filter(statueDone).length+(statueDone(1)?1:0),of:16},
  {id:"euclid",name:"Discovered Euclid",desc:"Rebuild the hidden statue.",secret:1,n:()=>statueDone(1)?1:0,of:1},
  ...[["harpy","Harpy"],["basilisk","Basilisk"],["minotaur","Minotaur"],["manticore","Manticore"],["hydra","Hydra"]].map(([k,nm])=>({id:"slay-"+k,name:nm+" Slayer",desc:`Defeat a ${nm.toLowerCase()}.`,n:()=>(S.slain||{})[k]||0,of:1})),
  ...[["kn","Knight's Tour","tour","trap panel"],["peg","Peg Solitaire","gem puzzle","shop"],["han","Tower of Hanoi","stack of dishes","kitchen"]].flatMap(([k,nm,one,place])=>[

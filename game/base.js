@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261204c";
+const BUILD="20261204e";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -40,7 +40,6 @@ const hostsOf=n=>(WR(n)&&WR(n).hosts)||[],hostOf=n=>(WR(n)&&WR(n).host!=null)?WR
 const lvl=n=>n<100?n:(WR(n)&&WR(n).lvl)||1;
 /* the rooms you can walk to now: in through a solved front door (1 or 4), then through connecting rooms and solved lock rooms */
 function reachable(){const seen=new Set([1].filter(n=>solved(n))),q=[...seen];while(q.length){const n=q.pop();for(const m of WNB[n]||[])if(m&&!seen.has(m)&&(isConn(m)||solved(m))){seen.add(m);q.push(m)}}return seen}
-const rngW=rng;
 /* house v3 (2 Dec 2026): a prime lock opens no room, only an alcove for its statue; rooms are shown by the order you
    reach them (WR(n).no), not by the lock that opens them */
 const statueDoor=n=>!!(WR(n)&&WR(n).statue),roomNo=n=>(WR(n)&&WR(n).no)||n;

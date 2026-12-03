@@ -4,6 +4,8 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 ## Overview
 
+**Status: Ready for Testing** (2 Dec 2026). Every lock, the house, the minigames, the statues, achievements and the ending are in; the Road Map is clear. Report what you find in play and it goes on the Road Map.
+
 ### Goals
 
 - **Learn geometry by building it.** Each of the 48 propositions in Book I of Euclid's *Elements* is an interactive figure. The learner makes the construction with their own hands (drag, swing, sweep, pull, slide, turn) and then watches the proof play out.
@@ -29,6 +31,10 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 10. **Art in `core.js`, `tools.js`, `vines.js`, `furniture.js`, `floors.js`, `bedroom.js`, `plants.js`, `items.js`, `engine.js` is copied from Art-Assets** (github.com/fenw1ck/Art-Assets). Change it there and copy it back.
 11. **The details live in the notes.** `NOTES.md` is how the proof engine and the figures are built; `GAME_DESIGN.md` is how the game is built. Read the matching one before changing either.
 
+### Wishlist
+Projects that are not a priority for Euclid but are wanted.
+- Follow-up games in this style for other foundations (trigonometry, calculus, discrete mathematics, ...): each an accurate relationship map, built for intuitive understanding of the logic. Their maps could later replace the unknown clusters in the observatory sky.
+
 ### Files
 
 | File | What it is |
@@ -52,12 +58,11 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
-### Future games
-- [ ] Follow-up games in this style for other foundations (trigonometry, calculus, discrete mathematics, ...): each an accurate relationship map, built for intuitive understanding of the logic. Their maps could later replace the unknown clusters in the observatory sky.
 
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026: Final check before testing. Removed unused code (the old bag drag, the old full shop list, a spare alias); every file the game loads is in the offline copy and none is left unused. Bugs fixed: The Sixteen Minds counts Euclid (it could never be earned); Knight's Tour everywhere no longer counts the statue alcoves (31 rooms); in Scholar a solved prime lock on the map takes you to face its statue, not into the alcove; travel never lands in an alcove. Re-run: all 48 solve, every lock on the simulated iPhone, the house, creatures, achievements, saved games, the observatory and Euclid, fainting, the Tower of Hanoi, the bookshelves and the update check, with no page errors. Project declared Ready for Testing.
 - [x] 2 Dec 2026: 1.45 reworked from the user's second pass. Step 1 is only joining B to D. Then the parallelogram equal to triangle ABD is built once, below BD where the answer stands: cut BD in half at G, drag angle E onto BD at G, carry AG on through G to J (as far below as A is above), carry GB across to J for the parallel, pull the arm to meet it at M, carry GM to B and join: GBNM. Triangle DBC's parallelogram is then applied along BN (Proposition 44), the two hollows show the straight lines, and the slides show GUTM equals ABCD. No parallelogram is built twice or dragged out of the figure; every point is lettered as it appears, in order. Checked: all 48 solve, prompts pass, thumbnail remade.
 - [x] 2 Dec 2026: Fainting no longer sends you outside: you come round in the room you fainted in, by the door you came in by, with half your health (and a tenth of your coins gone, as before). The room's creatures have drawn back to its far end and leave you be for a few seconds; they only chase again if you go near.
 - [x] 2 Dec 2026: Every lock tested on a simulated iPhone (tools/test-phone.py, Chrome's iPhone 14 emulation: screen, pixel ratio, iOS Safari user agent, touch only; WebKit itself can't be installed here): 48 of 48, plates open in about 0.45 s, slowest frame 50 ms. The script now follows house v3 (opens each lock from the room that holds it) and takes any device ("Pixel 7" for Android). Fixes: on phones the HUD buttons wrap before the health bar; touch-and-hold then slide no longer starts Safari's drag, lookup or zoom on the game screen.
