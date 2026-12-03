@@ -48,7 +48,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Road Map
 
 ### Human Needed
-- [ ] 1.45: second pass on the reworked proposition (PR #105).
 
 ### Proof engine
 
@@ -59,6 +58,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026: 1.45 reworked from the user's second pass. Step 1 is only joining B to D. Then the parallelogram equal to triangle ABD is built once, below BD where the answer stands: cut BD in half at G, drag angle E onto BD at G, carry AG on through G to J (as far below as A is above), carry GB across to J for the parallel, pull the arm to meet it at M, carry GM to B and join: GBNM. Triangle DBC's parallelogram is then applied along BN (Proposition 44), the two hollows show the straight lines, and the slides show GUTM equals ABCD. No parallelogram is built twice or dragged out of the figure; every point is lettered as it appears, in order. Checked: all 48 solve, prompts pass, thumbnail remade.
 - [x] 2 Dec 2026: Fainting no longer sends you outside: you come round in the room you fainted in, by the door you came in by, with half your health (and a tenth of your coins gone, as before). The room's creatures have drawn back to its far end and leave you be for a few seconds; they only chase again if you go near.
 - [x] 2 Dec 2026: Every lock tested on a simulated iPhone (tools/test-phone.py, Chrome's iPhone 14 emulation: screen, pixel ratio, iOS Safari user agent, touch only; WebKit itself can't be installed here): 48 of 48, plates open in about 0.45 s, slowest frame 50 ms. The script now follows house v3 (opens each lock from the room that holds it) and takes any device ("Pixel 7" for Android). Fixes: on phones the HUD buttons wrap before the health bar; touch-and-hold then slide no longer starts Safari's drag, lookup or zoom on the game screen.
 - [x] 2 Dec 2026: Saved games: five slots, each its own playthrough (Settings → Saved games, or Saved games on the title screen); switching saves the current one and reloads into the other. Settings → Testing → Watch the ending opens the observatory and its telescope from anywhere, changing nothing. After 1.48 is solved the house is at peace: no traps anywhere, and the map is open (tap any opened room to go straight there, or a statue to stand before it).
