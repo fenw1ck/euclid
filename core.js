@@ -1,12 +1,12 @@
 /* Shared drawing helpers for every art file in art-assets (github.com/fenw1ck/art-assets).
    Load it first. It only adds window.ART_CORE and changes nothing else on the page.
-   plants.js and garden.js still carry their own copies of these helpers. They will move onto this file one at a time,
+   plants.js still carries their own copies of these helpers. They will move onto this file one at a time,
    and tools/contact-sheet.py checks each move for a pixel-identical result.
 
    ART_CORE.hex(h) / rgb(r,g,b) / mix(a,b,t) / lighten(c,t) / darken(c,t)   colour, as "#rrggbb"
    ART_CORE.ramp(base, n, {shift, sat})   a colour ramp, dark to light, with hue shifting (shadows toward blue, highlights toward yellow)
    ART_CORE.rngLCG(seed)                  the random numbers plants.js uses (keeps every existing plant the same)
-   ART_CORE.rngMulberry(seed)             the random numbers garden.js uses (keeps every existing garden the same)
+   ART_CORE.rngMulberry(seed)             the random numbers the Art-Assets gardens use
    ART_CORE.noise(x,y,seed) / fbm(x,y,seed,octaves) / warp(x,y,seed,amount)   smooth noise, layered noise and domain-warped noise, 0..1
    ART_CORE.voronoi(x,y,cell,seed)        nearest and second-nearest distances and the cell id: stones, breccia, cracks (edge = d2-d1 small)
    ART_CORE.shadow(ctx,x,y,w)             the soft ground shadow every object sits on

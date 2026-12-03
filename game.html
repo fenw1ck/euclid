@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #music select{max-width:160px;background:transparent;color:#f3e6c4;border:none;font:inherit;cursor:pointer}
 #music select option{color:#111}
 #music input{width:90px;accent-color:#e3b04b}
-#toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:rgba(15,12,8,.82);border:1px solid rgba(230,190,110,.5);padding:8px 14px;border-radius:10px;font:15px Georgia,serif;opacity:0;transition:opacity .4s;pointer-events:none;z-index:6;max-width:80vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:rgba(15,12,8,.82);border:1px solid rgba(230,190,110,.5);padding:8px 14px;border-radius:10px;font:15px Georgia,serif;opacity:0;transition:opacity .4s;pointer-events:none;z-index:7;max-width:80vw;text-align:center}
 #plaque{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;width:min(420px,86vw);background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:12px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;text-align:center}#plaque h2{margin:0;font:600 22px Georgia,serif;color:#f3e2b4}#plaque .d{font:13px system-ui,sans-serif;color:#c9b48a;margin:2px 0 10px}#plaque q{display:block;font:italic 16px/1.4 Georgia,serif;color:#f3e6c4}#plaque .src{font:12px system-ui,sans-serif;color:#b9a47c;margin:4px 0 10px}#plaque .a{font:15px/1.4 Georgia,serif;color:#e8d9b4}#plaque .x{font:12px system-ui,sans-serif;color:#9d8a66;margin-top:10px}
 #bagb{position:fixed;left:calc(54px + max(10px,env(safe-area-inset-left)));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;min-height:52px;padding:0 14px;border-radius:12px;font-weight:600}#bagn{display:inline-block;min-width:1.2em;margin-left:6px;color:#ffd27a}
 #bag{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(560px,94vw);max-height:90vh;overflow:auto;background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;color:#f3e6c4;font:15px/1.45 Georgia,serif}
@@ -51,7 +51,8 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 #toolb{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;padding:3px;border-radius:12px}#toolb canvas{width:44px;height:44px;display:block}
 #cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:max-content;max-width:88vw;font:15px/1.35 Georgia,serif;text-align:center;color:#f3e6c4;background:rgba(15,12,8,.72);border:1px solid rgba(230,190,110,.35);border-radius:10px;padding:6px 12px;z-index:5;display:none;pointer-events:none}
 #menu{position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:6;gap:12px;flex-wrap:wrap;justify-content:center;max-width:94vw}.btn.big{font-size:17px;padding:11px 18px}#menu .mode{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:180px}#menu .mode small{font:12px system-ui;color:#d9c49a;font-weight:400}
-#tabs{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;gap:4px;background:rgba(20,16,10,.85);border:1px solid rgba(230,190,110,.5);border-radius:12px;padding:4px;max-width:96vw;overflow-x:auto}#tabs .btn{white-space:nowrap}#tabs .btn.on{background:#c9a55a;color:#1a120a}
+#tabs{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;gap:4px;background:rgba(20,16,10,.85);border:1px solid rgba(230,190,110,.5);border-radius:12px;padding:4px;max-width:96vw;overflow-x:auto}#tabs .btn{white-space:nowrap}@media (max-width:520px){#hud{max-width:calc(100vw - 118px)}#shud .hpw{width:96px}} /* phones: the buttons wrap before the health bar */
+canvas,#c{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none} /* iOS: no drag preview or lookup on touch-and-hold */@media (max-width:640px){#tabs{flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw;overflow:visible}#tabs .btn{padding:6px 9px;font-size:14px}#bag,#solved{top:calc(50% + 62px)!important;max-height:calc(90vh - 130px)!important}}#tabs .btn.on{background:#c9a55a;color:#1a120a}
 #bag,#solved{top:calc(50% + 24px)!important;max-height:calc(90vh - 56px)!important}#settings{max-height:calc(100% - 24px)!important;z-index:12!important}
 #solved,#settings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(760px,94vw);overflow:auto;background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;color:#f3e6c4;font:15px/1.45 Georgia,serif}
 #solved .bh,#settings .bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#solved .bh b,#settings .bh b{font-size:20px}#solved .bh span{flex:1;color:#d9c49a}#settings .bh span{flex:1}
@@ -73,43 +74,50 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><button class="btn" id="gearb" title="Settings: sound, controls, speed, site" aria-label="Settings" aria-expanded="false" aria-controls="settings">⚙</button><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button></div>
+<div id="hud"><button class="btn" id="gearb" title="Settings: sound, controls, speed, site" aria-label="Settings" aria-expanded="false" aria-controls="settings">⚙</button><button class="btn" id="back" style="display:none" title="Step back">‹ Back</button><button class="btn" id="turnb" style="display:none" title="Turn round (T)">⟲ Turn round</button><button class="btn" id="relock" style="display:none" title="Play this hall's lock again">↺ Lock</button><button class="btn" id="hanb" style="display:none" title="Move the stack of dishes to free the blue china">Stacked dishes</button><button class="btn" id="panelb" style="display:none" title="Solve the trap panel to switch this room's traps off">Trap panel</button><button class="btn" id="help" style="display:none" title="Show me the next move">?</button></div>
 <div id="gmus" hidden></div>
-<div id="menu" style="display:none"><button class="btn big" id="cont">Continue</button><button class="btn big mode" id="newsch">New game: Scholar<small>just the locks, and the rooms between them</small></button><button class="btn big mode" id="newdc">New game: Dungeon Crawler<small>vines, traps, creatures, cooking and the Euler walk</small></button></div>
+<div id="menu" style="display:none"><button class="btn big" id="cont">Continue</button><button class="btn big mode" id="newsch">New game: Scholar<small>just the locks, and the rooms between them</small></button><button class="btn big mode" id="newdc">New game: Dungeon Crawler<small>vines, traps, creatures, cooking and the Euler walk</small></button><button class="btn" id="slotb" style="margin-top:6px">Saved games</button></div>
 <div id="music" style="display:none"><button class="btn" id="mute" title="Music on or off" aria-label="Music on or off">♪</button><select id="track" aria-label="Song"></select><button class="btn" id="nexttr" title="Next song" aria-label="Next song">⏭</button><input id="vol" type="range" min="0" max="1" step="0.01" aria-label="Music volume"></div>
 <button class="btn" id="toolb" style="display:none" aria-label="Your ax"><canvas width="88" height="88"></canvas></button>
 <div id="toast"></div>
 <div id="plaque"></div>
 <button class="btn" id="bagb" style="display:none" aria-label="Bag">Bag<span id="bagn"></span></button><div id="bag" role="dialog" aria-label="Bag"></div><div id="cook" class="dlg" role="dialog" aria-label="Cooking"></div><div id="keys" class="dlg" role="dialog" aria-label="Keys"></div>
 <div id="shud" style="display:none"><div id="hclock" hidden></div><div class="hpw"><i id="hhp"></i><b id="hhpt"></b></div><div id="hfuel" hidden></div><div id="hwep" hidden></div><button id="hkeys" aria-label="Keys" hidden>?</button></div>
-<div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
+<div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="clothes" role="tab">Clothes</button><button class="btn" data-t="stars" role="tab" style="display:none">Constellation</button><button class="btn" data-t="maths" role="tab">Mathematics</button><button class="btn" data-t="ach" role="tab">Achievements</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261202h"></script>
-<script src="plants.js?v=20261202h"></script>
-<script src="world.js?v=20261202h"></script>
-<script src="core.js?v=20261202h"></script>
-<script src="tools.js?v=20261202h"></script>
-<script src="vines.js?v=20261202h"></script>
-<script src="garden.js?v=20261202h"></script>
-<script src="furniture.js?v=20261202h"></script>
-<script src="floors.js?v=20261202h"></script>
-<script src="bedroom.js?v=20261202h"></script>
-<script src="containers.js?v=20261202h"></script>
-<script src="items.js?v=20261202h"></script>
-<script src="creatures.js?v=20261202h"></script>
-<script src="kitchen.js?v=20261202h"></script>
-<script src="traps.js?v=20261202h"></script>
-<script src="engine.js?v=20261202h"></script>
-<script src="game/base.js?v=20261202h"></script>
-<script src="game/audio.js?v=20261202h"></script>
-<script src="game/draw.js?v=20261202h"></script>
-<script src="game/intro.js?v=20261202h"></script>
-<script src="game/locks.js?v=20261202h"></script>
-<script src="game/halls.js?v=20261202h"></script>
-<script src="game/map.js?v=20261202h"></script>
-<script src="game/rooms.js?v=20261202h"></script>
-<script src="game/systems.js?v=20261202h"></script>
-<script src="game/ui.js?v=20261202h"></script>
+<script src="proofs.js?v=20261204e"></script>
+<script src="plants.js?v=20261204e"></script>
+<script src="world.js?v=20261204e"></script>
+<script src="core.js?v=20261204e"></script>
+<script src="tools.js?v=20261204e"></script>
+<script src="vines.js?v=20261204e"></script>
+<script src="furniture.js?v=20261204e"></script>
+<script src="floors.js?v=20261204e"></script>
+<script src="bedroom.js?v=20261204e"></script>
+<script src="containers.js?v=20261204e"></script>
+<script src="items.js?v=20261204e"></script>
+<script src="creatures.js?v=20261204e"></script>
+<script src="kitchen.js?v=20261204e"></script>
+<script src="traps.js?v=20261204e"></script>
+<script src="engine.js?v=20261204e"></script>
+<script src="statues.js?v=20261204e"></script>
+<script src="game/base.js?v=20261204e"></script>
+<script src="game/audio.js?v=20261204e"></script>
+<script src="game/draw.js?v=20261204e"></script>
+<script src="game/intro.js?v=20261204e"></script>
+<script src="game/locks.js?v=20261204e"></script>
+<script src="game/halls.js?v=20261204e"></script>
+<script src="game/map.js?v=20261204e"></script>
+<script src="game/rooms.js?v=20261204e"></script>
+<script src="game/systems.js?v=20261204e"></script>
+<script src="game/pegs.js?v=20261204e"></script>
+<script src="game/knight.js?v=20261204e"></script>
+<script src="game/hanoi.js?v=20261204e"></script>
+<script src="game/maths.js?v=20261204e"></script>
+<script src="euclid-deps.js?v=20261204e"></script>
+<script src="game/observatory.js?v=20261204e"></script>
+<script src="game/achieve.js?v=20261204e"></script>
+<script src="game/ui.js?v=20261204e"></script>
 </body>
 </html>

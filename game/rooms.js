@@ -83,6 +83,14 @@ function leafSprite(kind,col){const k=kind+"|"+col;if(LEAFSPR[k])return LEAFSPR[
 function chopTap(id,x,y,map,blocked){if(!S.ax){AXNEED=now();vShake[id]=now();sfxRustle();toast(scene==="doors"?"Vines cover the lock. Find an ax.":"Vines cover the lock. The ax is by the front doors.");return}
   SW={id,x,y,map,blocked,t0:now(),hit:true,up:0,side:x>W*.5?1:-1,scene0:scene};strike()} /* every tap is a blow at once; a tap during a swing starts a new one */
 let SWQ=null;
+/* the Laurel Wreath (2 Dec 2026): worn, it withers the vines of a door you may open as you walk up to it, without the ax;
+   after five doors it crumbles */
+let LAUREL_T=0;
+function laurelTick(){if(!(S.worn&&S.worn.hat==="crown-laurel")||scene!=="hall"||!window.VINES)return;const T=now();if(T-LAUREL_T<350)return;
+ /* the vined locks of this room that you may open: wither one step at a time, with falling leaves when the door is in view */
+ for(const id of hostsOf(hallId)){if(!vined(id)||doorState(id)!=="amber")continue;LAUREL_T=T;const h=hallHits.find(q=>q.kind==="door"&&q.id===id&&q.map),ax0=S.ax;
+  if(h){const c=h.map(.5,.5);if(!S.ax)S.ax=1;SW={id,x:c[0],y:c[1],map:h.map,blocked:false,t0:T,hit:true,up:0,side:1,scene0:scene};strike();SW=null;S.ax=ax0}else{S.vd[id]=Math.min(1,vineDmg(id)+1/6);sfxRustle();save()}
+  if(vineDmg(id)>=.999){S.laurelN=(S.laurelN||0)+1;if(S.laurelN>=5){delete S.worn.hat;S.laurelN=0;toast("The Laurel Wreath has given all its green: it crumbles.")}else toast(`The wreath's leaves stir, and the vines on lock ${id} fall away (${5-S.laurelN} door${5-S.laurelN===1?"":"s"} left).`);save()}return}}
 function strike(){const s=SW,id=s.id;vShake[id]=now();
   if(s.blocked){sfxClang();for(let i=0;i<9;i++)VP.push({spark:1,x:s.x,y:s.y,vx:(Math.random()-.5)*420,vy:-Math.random()*320,t0:now(),life:.45});setTimeout(()=>{sfxRattle();toast("Not yet: its lock is covered.")},160);return}
   const n=axStrikes(id),d0=vineDmg(id),d1=d0+1/n>.995?1:d0+1/n;S.vd[id]=d1;S.kindling=(S.kindling||0)+EN.fuel.KINDLING_PER_STRIKE;save();sfxChop(d1>=1);
@@ -118,58 +126,8 @@ let AXCUR={};function axCursor(x,y){let on=false;if(S.ax&&!SW){if(scene==="doors
   if(on&&!AXCUR[S.ax]){const c=document.createElement("canvas");c.width=c.height=40;TOOLS.drawAx(c.getContext("2d"),S.ax-1,24,38,38,-.7,{mirror:true});AXCUR[S.ax]=`url(${c.toDataURL()}) 6 10, pointer`}
   cv.style.cursor=on?AXCUR[S.ax]:(scene==="doors"&&(axSpotHit(x,y)||swordSpotHit(x,y))?"pointer":"")}
 
-/* ---------- greenhouses you walk through ----------
-   A glass door between two halls opens into a greenhouse: a walled garden from garden.js (Art-Assets), its own size
-   and layout for each pair of halls (8×16 up to 50×50 cells), with beds of plants and wild floors (irregular flagstone
-   or dirt paths, grass creeping in). Walk with WASD, the arrow keys, a controller (left stick or d-pad) or by tapping
-   where to go. Beds and the fountain block the way. The gate at the bottom leads back; the glass door at the top
-   leads on into the other hall. */
-let GHS=null;const KEYS=new Set();
-/* a junction greenhouse's garden: both gates lead back into the greenhouse */
-function enterGarden(n){const g=gardenOf(n);if(!g||!window.GARDEN)return;const P=GARDEN.plan(g.seed,{w:g.w,h:g.h}),gx=P.gate.x;
-  GHS={from:n,to:n,P,img:null,x:gx,y:P.h-1.4,dir:-Math.PI/2,walk:0,target:null,armed:false,top:{x:gx,y:.5}};fadeTo("green",800);return}
-function enterGreen(from,to){if(!window.GARDEN){enterHall(to);return}const a=Math.min(from,to),b=Math.max(from,to),P=GARDEN.plan(a*1000+b),gx=P.gate.x;
-  GHS={from,to,P,img:null,x:gx,y:P.h-1.4,dir:-Math.PI/2,walk:0,target:null,armed:false,top:{x:gx,y:.5}};fadeTo("green",800);
-  if(!S.walkHint){S.walkHint=1;save();setTimeout(()=>toast("Walk with WASD, the arrow keys, a controller, or tap where to go."),900)}}
-function greenFree(x,y){const P=GHS.P,R=.28;if(x<R||y<R||x>P.w-R||y>P.h-R)return false;
-  for(const[dx,dy]of[[-R,-R],[R,-R],[-R,R],[R,R]]){const cx=Math.floor(x+dx),cy=Math.floor(y+dy);if(cx<0||cy<0||cx>=P.w||cy>=P.h||P.cell[cy*P.w+cx]===2)return false}
-  if(P.fountain&&Math.hypot(x-P.fountain.x-.5,y-P.fountain.y-.5)<1.45)return false;return true}
-function greenInput(){let ix=0,iy=0;if(held("left"))ix--;if(held("right"))ix++;if(held("up"))iy--;if(held("down"))iy++;
-  const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.22){ix+=ax;iy+=ay}const b=i=>g.buttons[i]&&g.buttons[i].pressed;if(b(14))ix--;if(b(15))ix++;if(b(12))iy--;if(b(13))iy++}
-  if(ix||iy)GHS.target=null;else if(GHS.target){const dx=GHS.target[0]-GHS.x,dy=GHS.target[1]-GHS.y,d=Math.hypot(dx,dy);if(d<.12)GHS.target=null;else{ix=dx/d;iy=dy/d}}
-  const m=Math.hypot(ix,iy);return m>1?[ix/m,iy/m]:[ix,iy]}
-function drawGreen(t){const G=GHS;if(!G){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return}const P=G.P,dt=Math.min(.05,(now()-lastT)/1000);
-  if(!G.img)G.img=GARDEN.render(P,32,{wild:true});
-  /* move: one axis at a time, so you slide along beds instead of sticking */
-  const[ix,iy]=greenInput(),sp=3.4*bootSpeed()*dt;if(ix||iy){G.dir=Math.atan2(iy,ix);G.walk+=dt*9;const nx=G.x+ix*sp,ny=G.y+iy*sp;let moved=false;if(greenFree(nx,G.y)){G.x=nx;moved=true}if(greenFree(G.x,ny)){G.y=ny;moved=true}if(!moved)G.target=null}
-  if(G.y<P.h-2)G.armed=true;
-  if(!fade&&G.armed&&G.y>P.h-.62&&Math.abs(G.x-P.gate.x)<1.3){hallId=G.from;fadeTo("hall",700);return}
-  if(!fade&&G.y<.62&&Math.abs(G.x-G.top.x)<1.3){const to=G.to;GHS=null;enterHall(to);return}
-  /* camera follows, kept inside the glasshouse */
-  const s=clamp(Math.min(W,H)/10,30,70),vw=W/s,vh=H/s,cx=P.w<vw-2?P.w/2:clamp(G.x,vw/2-1,P.w-vw/2+1),cy=P.h<vh-2?P.h/2:clamp(G.y,vh/2-1,P.h-vh/2+1),ox=W/2-cx*s,oy=H/2-cy*s,X=x=>ox+x*s,Y=y=>oy+y*s;
-  ctx.fillStyle="#1a2420";ctx.fillRect(0,0,W,H);
-  /* the glass walls: a frame of panes round the garden */
-  const fw=.7;ctx.fillStyle="rgba(150,210,190,.25)";ctx.fillRect(X(-fw),Y(-fw),(P.w+2*fw)*s,(P.h+2*fw)*s);ctx.strokeStyle="rgba(230,250,240,.55)";ctx.lineWidth=Math.max(1,s*.05);
-  for(let i=0;i<=P.w;i+=2){ctx.beginPath();ctx.moveTo(X(i),Y(-fw));ctx.lineTo(X(i),Y(0));ctx.moveTo(X(i),Y(P.h));ctx.lineTo(X(i),Y(P.h+fw));ctx.stroke()}
-  for(let j=0;j<=P.h;j+=2){ctx.beginPath();ctx.moveTo(X(-fw),Y(j));ctx.lineTo(X(0),Y(j));ctx.moveTo(X(P.w),Y(j));ctx.lineTo(X(P.w+fw),Y(j));ctx.stroke()}
-  ctx.strokeStyle="#3d4a44";ctx.lineWidth=Math.max(2,s*.12);ctx.strokeRect(X(-fw),Y(-fw),(P.w+2*fw)*s,(P.h+2*fw)*s);ctx.strokeRect(X(0),Y(0),P.w*s,P.h*s);
-  ctx.drawImage(G.img,X(0),Y(0),P.w*s,P.h*s);
-  if(P.fountain)GARDEN.fountain(ctx,X(P.fountain.x+.5),Y(P.fountain.y+.5),s,t);
-  for(const q of P.props)if(q.t==="lantern")GARDEN.lantern(ctx,X(q.x),Y(q.y),s,t);
-  /* the way back (gate, bottom) and the glass door on (top), with the hall numbers */
-  GARDEN.gate(ctx,X(P.gate.x),Y(P.h+fw*.35),s);ctx.fillStyle="rgba(190,240,215,.55)";ctx.fillRect(X(G.top.x-.8),Y(-fw),1.6*s,fw*s);ctx.strokeStyle="#e8fff2";ctx.lineWidth=2;ctx.strokeRect(X(G.top.x-.8),Y(-fw),1.6*s,fw*s);
-  ctx.font=`600 ${Math.round(s*.36)}px Georgia,serif`;ctx.textAlign="center";ctx.fillStyle="#f3e6c4";ctx.fillText("1."+G.to,X(G.top.x),Y(-fw-.15));ctx.fillText("1."+G.from,X(P.gate.x),Y(P.h+fw+.55));
-  pulse(X(G.top.x),Y(.2),s*.35,t,"180,255,210");
-  if(G.target){ctx.strokeStyle="rgba(255,240,200,.6)";ctx.lineWidth=2;circ(X(G.target[0]),Y(G.target[1]),s*.25);ctx.stroke()}
-  /* you, seen from above: a cloak, a hood, a step in your stride */
-  const px=X(G.x),py=Y(G.y),bob=Math.sin(G.walk)*.04*s,r=s*.3;ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(px+2,py+r*.5,r*1.05,r*.5,0,0,7);ctx.fill();
-  ctx.save();ctx.translate(px,py-bob);ctx.rotate(G.dir+Math.PI/2);ctx.fillStyle="#2e3f73";ctx.beginPath();ctx.ellipse(0,r*.15,r,r*.8,0,0,7);ctx.fill();ctx.strokeStyle="#1c2748";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle="#d9b38c";ctx.beginPath();ctx.arc(0,-r*.35,r*.45,0,7);ctx.fill();ctx.fillStyle="#3a2a1c";ctx.beginPath();ctx.arc(0,-r*.2,r*.45,0,Math.PI);ctx.fill();ctx.restore();
-  /* light through the glass roof */
-  const lg=ctx.createRadialGradient(W*.3,H*.2,0,W*.5,H*.5,Math.max(W,H)*.8);lg.addColorStop(0,"rgba(255,250,220,.12)");lg.addColorStop(1,"rgba(0,20,10,.35)");ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
-function greenTap(x,y){const G=GHS;if(!G)return;const s=clamp(Math.min(W,H)/10,30,70),P=G.P,vw=W/s,vh=H/s,cx=P.w<vw-2?P.w/2:clamp(G.x,vw/2-1,P.w-vw/2+1),cy=P.h<vh-2?P.h/2:clamp(G.y,vh/2-1,P.h-vh/2+1);
-  G.target=[clamp(cx+(x-W/2)/s,.3,P.w-.3),clamp(cy+(y-H/2)/s,0,P.h)]}
-addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if((scene==="green"||scene==="hall")&&!MENU&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
+const KEYS=new Set();
+addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"))return;const k=e.key.toLowerCase();if(scene==="hall"&&!MENU&&!SHOP&&!(typeof PEG!=="undefined"&&PEG)&&!(typeof KN!=="undefined"&&KN)&&!(typeof HAN!=="undefined"&&HAN)&&!(typeof OBS!=="undefined"&&OBS)&&["up","down","left","right"].includes(EN.keys.action(k))){KEYS.add(k);e.preventDefault()}});
 addEventListener("keyup",e=>KEYS.delete(e.key.toLowerCase()));addEventListener("blur",()=>KEYS.clear());
 
 
@@ -189,13 +147,14 @@ const ROOMLOOK={greenhouse:{wl:[150,190,170],wr:[140,182,162],ce:[178,208,212],f
   library:{wl:[92,60,38],wr:[86,56,36],ce:[66,44,30],fa:[118,38,40],fb:[110,34,38],far:[92,60,38],rug:[46,52,96],win:false}};
 function roomType(n){const r=WR(n);return r&&ROOMTYPES.includes(r.kind)?r.kind:"corridor"} /* fixed by the building plan (world.js) */
 /* a junction greenhouse's garden: its seed and its size, fixed in the plan */
-const gardenOf=n=>WR(n)&&WR(n).garden;
 let CAM={x:0,z:0,target:null};
 /* looking around (25 Nov 2026, ENGINE.look): L toggles look mode (pointer lock: move the mouse to turn, forward to look up,
    a click acts on what is under the crosshair, Esc stops); holding the right mouse button looks too; so does a pad's right
    stick. The room renderer moves its vanishing point (shearing), clamped by the engine to angles that still look right. */
 const VIEW={yaw:0,pitch:0,ty:0,tp:0};let VIEWT=0,LOOKHINT=false;
-function hallCentre(){const f=Math.min(W,H)*.62,sh=EN.look.shear({yaw:0,pitch:VIEW.pitch},f);return[W/2,H*.47+sh[1],f]}
+/* pinch to zoom in rooms (2 Dec 2026): two fingers together widen the view (HZOOM below 1), so a door close by takes less of the screen; apart, back towards normal. The mouse wheel does the same. */
+let HZOOM=1,PINCH=null,PINCHT=0;
+function hallCentre(){const f=Math.min(W,H)*.62*HZOOM,sh=EN.look.shear({yaw:0,pitch:VIEW.pitch},f);return[W/2,H*.47+sh[1],f]}
 function lookStep(){const t=now(),dt=Math.min(.05,(t-(VIEWT||t))/1000);VIEWT=t;const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const rx=g.axes[2]||0,ry=g.axes[3]||0;if(Math.hypot(rx,ry)>.2&&typeof lookFeed==="function")lookFeed(rx*EN.look.STICK*dt/EN.look.SENS,ry*EN.look.STICK*dt/EN.look.SENS)}EN.look.step(VIEW,dt)}
 const looking=()=>document.pointerLockElement===cv;
 /* (27 Nov 2026) look all the way round: hold the right mouse button (or L) and keep moving the mouse. The view pans up to 45°
@@ -227,11 +186,11 @@ function roomSurfaces(RT,pr,col,quad,f,Zr,t){const FY=1.1,CY=-1.75,ZN=.4,RW=CURG
   else if(RT==="library"){ /* a dado rail all round */
     ctx.strokeStyle="rgba(200,160,90,.45)";ctx.lineWidth=1.5;ctx.beginPath();for(const sd of[-1,1])line3([sd*RW,.2,a],[sd*RW,.2,b]);for(const z of[a,b])line3([-RW,.2,z],[RW,.2,z]);ctx.stroke()}}
 /* furniture and plants that differ by room */
-const SHELF={},shelfImg=seed=>{rTouch("SHELF",seed);return SHELF[seed]||(SHELF[seed]=FURNITURE.bookshelf(220,380,seed))};
+const SHELF={},shelfImg=seed=>{const un=!scholar()&&!(S.shelvesRead||{})[seed],k=seed+(un?"u":"");rTouch("SHELF",k);return SHELF[k]||(SHELF[k]=FURNITURE.bookshelf(220,380,seed,un))};
 function shelfOnWall(pr,col,s,za,zb,seed){const HW=1.49,ya=-1.0,yb=1.1,img=shelfImg(seed),iw=img.width,ih=img.height,at=(u,v)=>pr(s*HW,ya+v*(yb-ya),s<0?za+u*(zb-za):zb-u*(zb-za)),N=8;
   for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
     ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
-  const zc=(za+zb)/2;ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(zc-1)*.15)*1.15,0,.8)})`;poly([at(0,0),at(1,0),at(1,1),at(0,1)]);ctx.fill()}
+  const zc=(za+zb)/2;ctx.fillStyle=`rgba(0,0,0,${clamp(1-Math.exp(-(zc-1)*.15)*1.15,0,.8)})`;poly([at(0,0),at(1,0),at(1,1),at(0,1)]);ctx.fill();if(!scholar())hallHits.push({kind:"shelf",seed,poly:[at(0,0),at(1,0),at(1,1),at(0,1)]})}
 
 
 /* ---------- room sizes, indoor floors and bedrooms ----------
@@ -316,7 +275,8 @@ const KINDROOMS={scroll:{library:3,corridor:1,bedroom:1,greenhouse:0},necklace:{
 const ITEMROOMS={"necklace-fire-powerful":{corridor:.15,library:.15,bedroom:.3,greenhouse:.1,kitchen:.1},"necklace-poison-powerful":{corridor:.15,library:.15,bedroom:.3,greenhouse:.1,kitchen:.1},"necklace-heal-reckless":{corridor:.1,library:.1,bedroom:.2,greenhouse:.1,kitchen:.05},"potion-strongest":{greenhouse:1,corridor:.3,library:.3,bedroom:.3,kitchen:0},"potion-weak":{kitchen:0},"potion-strong":{kitchen:0},"health-minor":{corridor:1.5,library:1,bedroom:1.5,greenhouse:1,kitchen:1.5},"health-greater":{corridor:.7,library:.6,bedroom:.8,greenhouse:.5,kitchen:.8},"health-supreme":{corridor:.2,library:.2,bedroom:.25,greenhouse:.15,kitchen:.25},"backpack-rucksack":{corridor:0,library:0,bedroom:0,greenhouse:0,kitchen:0},"backpack-expedition":{corridor:0,library:0,bedroom:0,greenhouse:0,kitchen:0},map:{library:3,corridor:1,bedroom:0,greenhouse:0},astrolabe:{library:3},compass:{library:3},straightedge:{library:3},hourglass:{library:2,bedroom:2},lamp:{library:2,bedroom:2},amphora:{greenhouse:2,corridor:2},tile:{greenhouse:2},"crown-elements":{corridor:0,library:0,bedroom:0,greenhouse:0}};
 /* the ax upgrades can also be found (tiered: iron 20–40, starmetal 30–48); picking one up swaps it for your ax */
 Object.assign(ITEMROOMS,{"iron-ax":{corridor:.5,library:.3,bedroom:.3,greenhouse:.5,kitchen:.2},"starmetal-ax":{corridor:.35,library:.2,bedroom:.2,greenhouse:.35,kitchen:.1}});
-const itemById=id=>id==="chest"?{id:"chest",kind:"container",name:"Chest",price:12,desc:"Empty now. Carry it and set it down in any room."}:ITEMS.find(x=>x.id===id)||foodItem(id);
+const itemById0=id=>id==="amphora-burnt"?Object.assign({},ITEMS.find(x=>x.id==="amphora"),{id,name:"Scorched Amphora",price:0,desc:"Blackened where the fire caught it. It stays here and takes the flames; a weapon or the ax would break it."}):/^bust-\d+$/.test(id)?Object.assign({},ITEMS.find(x=>x.id==="bust"),{id,count:+id.slice(5),name:`Statue Fragments (${id.slice(5)})`}):id==="chest"?{id:"chest",kind:"container",name:"Chest",price:12,desc:"Empty now. Carry it and set it down in any room."}:ITEMS.find(x=>x.id===id)||foodItem(id);
+const itemById=id=>{const it=itemById0(id),k=String(id||"").replace(/@\d+$/,""),o=ITEMCSV[k];return it&&o?Object.assign({},it,o):it};
 /* food from the greenhouse (25 Nov 2026): harvested, not found. A raw potato must be cooked (in the Bag, in any room:
    over its lamps or torches) before it can be eaten; other produce is eaten as it is. Art: items.js potato / produce. */
 function foodItem(id){id=String(id||"");const sk=id.match(/^potato-(red|purple|brown)$/),H0=EN&&EN.cook;
@@ -330,8 +290,13 @@ function foodItem(id){id=String(id||"");const sk=id.match(/^potato-(red|purple|b
  const wm=id.match(/^(weapon-[a-z]+-[a-z]+)(?:@(\d+))?$/),w=wm&&EN.combat.weapon(wm[1]);if(w){const left=wm[2]!=null?+wm[2]:w.dur,st=EN.combat.wear(left,w.dur);return{id,kind:"weapon",name:w.name+(st==="perfect"?"":` (${st})`),price:Math.max(1,Math.round(w.price*(.3+.7*left/w.dur))),dur:w.dur,left,desc:`${w.dmg} damage, reach ${w.reach} m. ${left} of ${w.dur} uses left.`}}
  if(id==="firewood")return{id,kind:"fuel",name:"Firewood",price:EN.fuel.FIREWOOD_PRICE,desc:"A split log. A cauldron dish takes 2."};
  return null}
-function itemW(it,RT,n){if(it.find||!tierOK(it,n))return 0; /* the speed boots are one-time finds (BOOTFIND), never random */const w=(ITEMROOMS[it.id]||{})[RT];if(it.id==="crown-elements"&&RT!=="greenhouse")return .3;return w!=null?w:((KINDROOMS[it.kind]||{})[RT]??1)}
-function pickItem(R,RT,n){const pool=ITEMS.map(it=>[it,itemW(it,RT,n)]).filter(x=>x[1]>0),tot=pool.reduce((a,x)=>a+x[1],0);let u=R()*tot;for(const[it,w]of pool){u-=w;if(u<=0)return it.id}return pool[0][0].id}
+function itemW(it,RT,n){if(it.find||it.id==="bust"||!tierOK(it,n))return 0; /* the speed boots are one-time finds (BOOTFIND), never random */const w=(ITEMROOMS[it.id]||{})[RT];if(it.id==="crown-elements"&&RT!=="greenhouse")return .3;return w!=null?w:((KINDROOMS[it.kind]||{})[RT]??1)}
+/* the pool (2 Dec 2026): every item, plus the rows of items.csv with room weights that are not in ITEMS (cooked food,
+   weapons): cooked food is found in kitchens. Raw produce only grows on greenhouse plants. */
+function itemPool(){const ids=new Set(ITEMS.map(i=>i.id)),out=[...ITEMS];for(const id in ITEMCSV)if(!ids.has(id)&&(ITEMROOMS[id]||ITEMCSV[id].only)&&!/^(produce|potato-(red|purple|brown))/.test(id)){const it=itemById(id);if(it)out.push(it)}return out}
+function pickItem(R,RT,n){const pool=itemPool().map(it=>[it,itemW(it,RT,n)]).filter(x=>x[1]>0),tot=pool.reduce((a,x)=>a+x[1],0);let u=R()*tot;for(const[it,w]of pool){u-=w;if(u<=0)return it.id}return pool[0][0].id}
+/* items with fixed rooms ("only 48"): one in each of those rooms */
+const fixedIn=n=>itemPool().filter(it=>it.only&&it.only.includes(n)).map(it=>it.id);
 const RITEMS={};
 /* a kitchen is stocked with 3–5 Ingredients on its table or island (once per room, seeded): usually everything one
    recipe needs, topped up with other things that must be cooked, so there is always a dish to make at the oven. */
@@ -341,11 +306,14 @@ function kitchenStock(n,G){const R=rng(n*4721+13),k=3+Math.floor(R()*3),rec=EN.c
  for(const nd of rec.needs)if(out.length<k)out.push(pid(nd));
  const must=KSTOCK.filter(x=>window.PLANTS&&PLANTS.byId[x]&&PLANTS.harvest(PLANTS.byId[x]).ingredient);while(out.length<k)out.push(pid(must[Math.floor(R()*must.length)]));
  const C=fixturesOf(n).find(o=>o.kind==="island"||o.kind==="ktable")||{cx:0,cz:G.RL*.5,top:.86};return out.filter(id=>itemById(id)).map((id,i)=>({uid:`${n}:k${i}`,id,x:C.cx+((i%2)-.5)*.14,z:C.cz+(i-(out.length-1)/2)*.22,lift:C.top,small:1}))} /* along the counter, which runs along its side wall */
-function roomItems(n){if(scholar())return[];if(RITEMS[n]){for(const it of RITEMS[n])fitView(n,it);return RITEMS[n]}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),ik=n;const R=rng(n*7919+11),k=1+Math.floor(R()*3),L=[],ci=R()<.35?Math.floor(R()*k):-1; /* about one room in three has a chest */
+function roomItems(n){if(scholar()||n===48)return[]; /* 48 is the observatory: its one find is the crown (observatory.js) */if(RITEMS[n]){for(const it of RITEMS[n])fitView(n,it);return RITEMS[n]}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),ik=n;const R=rng(n*7919+11),k=1+Math.floor(R()*3),L=[],ci=R()<.35?Math.floor(R()*k):-1; /* about one room in three has a chest */
  /* (27 Nov 2026) nothing lies on the floor: each find sits on a table (library side tables, bedside tables, the kitchen
     table), and what has no table to go on goes into a chest; the room's ledge may take one out to sit up there (ledgeOf). */
  const FX=fixturesOf(n),spots=FX.filter(o=>o.top&&o.kind!=="island"&&o.kind!=="ktable"),picks=[];let chest=null;
  for(let i=0;i<k;i++){if(i===ci){chest={uid:`${n}:${i}`,id:"chest",holds:[pickItem(R,RT,lvl(n))]};continue}picks.push([i,pickItem(R,RT,lvl(n))])}
+ /* statue fragments (2 Dec 2026): one heap in every room, 4, 3, 3 in rooms 1–3 (ten by room 3), then 3 or 4 (about 160, ten for each of the sixteen statues) */
+ {const nf=n<=3?[4,3,3][n-1]:3+(n%3===0?1:0);picks.push([k,"bust-"+nf])}
+ fixedIn(n).forEach((id,j)=>picks.push([k+1+j,id]));
  for(const[i,id]of picks){const sp=spots.shift();if(sp){L.push({uid:`${n}:${i}`,id,x:sp.cx+(R()-.5)*.08,z:sp.cz-.03,lift:sp.top,on:sp.kind});continue}
   if(!chest)chest={uid:`${n}:${i}`,id:"chest",holds:[]};chest.holds.push(id)}
  if(chest){const at=FX.wallSpot(n,.7,R);chest.x=at[0];chest.z=at[1];L.push(chest)}
@@ -353,7 +321,7 @@ function roomItems(n){if(scholar())return[];if(RITEMS[n]){for(const it of RITEMS
  for(const it of L)it.vf=fkey(Fc);RITEMS[ik]=L;return roomItems(n)}
 S.taken=S.taken||{};S.opened=S.opened||{};S.drops=S.drops||{};
 const bagCount=()=>S.inv.filter(id=>!(S.worn&&Object.values(S.worn).includes(id))).length;
-function addInv(id){if(/^(iron|starmetal)-ax$/.test(id)&&window.TOOLS){const t=TOOLS.AXES.findIndex(a=>a.id===id)+1;
+function addInv(id){const fm=/^bust(?:-(\d+))?$/.exec(id);if(fm){const k=+(fm[1]||1);S.frags=(S.frags||0)+k;save();toast(`${k} statue fragment${k===1?"":"s"} · you carry ${S.frags}`);return true}if(/^(iron|starmetal)-ax$/.test(id)&&window.TOOLS){const t=TOOLS.AXES.findIndex(a=>a.id===id)+1;
   if(t>(S.ax||0)){S.ax=t;save();axIcon();toast(`${TOOLS.AXES[t-1].name}: vines come down in fewer blows`);return true}
   const c=Math.floor((itemById(id).price||0)/2);S.coins=(S.coins||0)+c;save();toast(`Your ax is as good already: the ${itemById(id).name} is worth ${c} coins.`);return true}
  if(bagCount()>=bagSize()){toast("Your bag is full. Drop or sell something first.");return false}S.inv.push(id);if((itemById(id)||{}).speed)S.got[id]=1;save();bagIcon();return true}
@@ -371,7 +339,7 @@ function drawRoomItems(addR,P,f,CZ,t){if(!window.ITEMART)return;const FY=1.1;
    drawItemS(ctx,it.id,p[0],p[1],h,{seed:(it.uid+'').length*7+3,state:open?"open":undefined,fill:open?0:.7});
    const tw=(.5+.5*Math.sin(t*3+it.x*5))*(it.hidden?(r<3?.6:0):1);if(!open){ctx.save();ctx.globalCompositeOperation="lighter";ctx.fillStyle=`rgba(255,240,190,${.35*tw})`;ctx.beginPath();ctx.arc(p[0]+h*.25,p[1]-h*.9,Math.max(2,h*.08),0,7);ctx.fill();ctx.restore()}
    const w=Math.max(28,h*1.1);hallHits.push({kind:"item",it,poly:[[p[0]-w/2,p[1]-h*1.1],[p[0]+w/2,p[1]-h*1.1],[p[0]+w/2,p[1]+6],[p[0]-w/2,p[1]+6]]})})}}
-function itemTap(it){if(it.ledge&&PLY.base<it.ledge-.05){toast(it.ledge>EN.moves.JUMP_H?"Out of reach, up on the ledge. Climb up (C).":"Out of reach, up on the ledge. Jump up (Space).");return}const chest=it.id==="chest",dropped=!!(S.drops[hallId]||[]).includes(it),open=chest&&(S.opened[it.uid]||it.opened);
+function itemTap(it){if(it.id==="amphora-burnt"){if(S.wield||S.ax){S.drops[hallId]=(S.drops[hallId]||[]).filter(x=>x!==it);save();sfxClang();toast("You break the scorched amphora.")}else toast("It is fixed where the fire caught it. A weapon or the ax would break it.");return}if(it.ledge&&PLY.base<it.ledge-.05){toast(it.ledge>EN.moves.JUMP_H?"Out of reach, up on the ledge. Climb up (C).":"Out of reach, up on the ledge. Jump up (Space).");return}const chest=it.id==="chest",dropped=!!(S.drops[hallId]||[]).includes(it),open=chest&&(S.opened[it.uid]||it.opened);
  if(chest&&!open&&!dropped){const c=coinRoll(Math.min(48,Math.max(1,lvl(hallId)))),picks=it.holds&&it.holds.length?it.holds:[pickItem(Math.random,roomType(hallId),lvl(hallId))],got=[];S.coins=(S.coins||0)+c;S.opened[it.uid]=1;
   sfxChime(true);picks.forEach((pick,j)=>{if(addInv(pick))got.push(itemById(pick).name);else(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now()+j,id:pick,x:it.x+(it.x>0?-.3:.3),z:it.z-.2*(j+1)})});save();toast(`+${c} coin${c>1?"s":""}${got.length?" · "+got.join(", "):""}`);bagIcon();return} /* a chest you carried and set down is empty */
  if(!addInv(it.id))return;if(dropped)S.drops[hallId]=S.drops[hallId].filter(x=>x!==it);else if(!it.hidden)S.taken[it.uid]=1;save();sfxChime(!!it.hidden);toast(itemById(it.id).name+(it.hidden?": hidden here all along! Wear them (Bag) to walk faster.":""))}
@@ -379,43 +347,47 @@ function itemTap(it){if(it.ledge&&PLY.base<it.ledge-.05){toast(it.ledge>EN.moves
 function bagIcon(){const b=document.getElementById("bagb");if(!b)return;const sc=scholar();b.style.display=(scene==="doors"||scene==="hall"||scene==="map"||(!sc&&scene==="lock"))?"":"none";b.firstChild.nodeValue=sc?"Map":"Bag";b.setAttribute("aria-label",sc?"Map, solved puzzles and settings":"Bag: inventory, map, solved puzzles and settings");document.getElementById("bagn").textContent=sc?"":(bagCount()||"")}
 let BAGSEL=-1;
 function bagOpen(){const box=document.getElementById("bag");box.style.display="block";renderBag()}
-function bagClose(){if(MENU==="inv"){MENU=null;syncTabs()}const tp=document.getElementById("stip");if(tp)tp.style.display="none";document.getElementById("bag").style.display="none";BAGSEL=-1;SHOP=false}
+function bagClose(){if(MENU==="inv"||MENU==="clothes"){MENU=null;syncTabs()}const tp=document.getElementById("stip");if(tp)tp.style.display="none";document.getElementById("bag").style.display="none";BAGSEL=-1;SHOP=false;shopCover(false)}
 /* the wardrobe: eight carved hollows, one per slot (the necklace hollow, under the hat, added 26 Nov 2026) (the gem-and-hollow idea from the locks). Drag clothes from the bag
    into the hollow they fit, and back out to take them off; Wear / Take off buttons do the same. Worn clothes leave the bag. */
 /* (27 Nov 2026) two more hollows either side of the necklace: the sword (the weapon in your hand, S.wield) and the shield */
 const SLOTS=[["sword","Sword"],["hat","Hat"],["shield","Shield"],["necklace","Necklace"],["cape","Cape"],["shirt","Shirt"],["gloves","Gloves"],["rings","Rings"],["pants","Trousers"],["boots","Boots"]];
-const slotOf=it=>!it?null:it.kind==="weapon"?"sword":it.kind==="shield"?"shield":it.kind==="crown"?"hat":it.kind==="necklace"?"necklace":it.id==="ring"?"rings":["boots","cape","gloves","shirt","pants"].includes(it.kind)?it.kind:null;
+const slotOf=it=>!it?null:it.kind==="weapon"?"sword":it.kind==="shield"?"shield":it.kind==="crown"?"hat":it.kind==="necklace"?"necklace":["boots","cape","gloves","shirt","pants"].includes(it.kind)?it.kind:null;
 const wornId=k=>k==="sword"?(S.wield?weaponId(S.wield):null):S.worn[k];
-function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==="sword")return wieldItem(i);S.inv.splice(i,1);if(S.worn[sl])S.inv.push(S.worn[sl]);S.worn[sl]=id;save();sfxChime(false);BAGSEL=-1;bagIcon();renderBag();
+function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==="sword")return wieldItem(i);S.inv.splice(i,1);if(S.worn[sl])S.inv.push(S.worn[sl]);S.worn[sl]=id;wornMaxSync();save();sfxChime(false);BAGSEL=-1;bagIcon();renderBag();
  const sp=itemById(id).speed;if(sp)toast(`Walking speed ×${sp}`)}
-function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(S.inv.length>=bagSize()){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];save();BAGSEL=-1;bagIcon();renderBag()}
+function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(S.inv.length>=bagSize()){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];wornMaxSync();save();BAGSEL=-1;bagIcon();renderBag()}
 let BDRAG=null;
 /* on a touch screen (1 Dec 2026) a quick swipe over the bag scrolls it, and holding an item for a moment picks it up
    (it lifts, and the bag stops scrolling while it is carried); with a mouse, dragging picks it up at once */
 const HOLD_MS=230;
-function bagDrag(box){
- if(!box._tm){box._tm=1;box.addEventListener("touchmove",e=>{if(BDRAG&&BDRAG.held)e.preventDefault()},{passive:false})}
- box.onpointerdown=e=>{const el=e.target.closest(".bslot,.whol");if(!el)return;const id=el.dataset.i!=null?S.inv[+el.dataset.i]:wornId(el.dataset.s);if(!id||!slotOf(itemById(id)))return;
-  const d=BDRAG={el,id,x:e.clientX,y:e.clientY,on:false,from:el.dataset.s||null,i:el.dataset.i!=null?+el.dataset.i:-1,touch:e.pointerType!=="mouse",held:e.pointerType==="mouse"};
-  if(d.touch)d.timer=setTimeout(()=>{if(BDRAG===d){d.held=true;el.classList.add("lift")}},HOLD_MS)};
- box.onpointermove=e=>{const d=BDRAG;if(!d)return;if(!d.held){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){clearTimeout(d.timer);BDRAG=null}return}if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.on=true;try{box.setPointerCapture(e.pointerId)}catch(_){}const g=document.createElement("canvas");g.width=g.height=96;g.className="bghost";ITEMART.draw(g.getContext("2d"),d.id,48,86,72,{fill:0});document.body.appendChild(g);d.g=g;
-   const sl=slotOf(itemById(d.id));box.querySelectorAll(".whol").forEach(h=>h.classList.toggle("fit",!d.from&&h.dataset.s===sl))}
-  if(d.on){d.g.style.left=e.clientX-36+"px";d.g.style.top=e.clientY-60+"px";e.preventDefault()}};
- box.onpointerup=box.onpointercancel=e=>{const d=BDRAG;BDRAG=null;if(d){clearTimeout(d.timer);d.el.classList.remove("lift")}if(!d||!d.on)return;d.g.remove();box.querySelectorAll(".whol.fit").forEach(h=>h.classList.remove("fit"));d.dragged=true;BDRAG_T=now();
-  const at=document.elementFromPoint(e.clientX,e.clientY),h=at&&at.closest(".whol"),sl=slotOf(itemById(d.id));
-  if(!d.from){if(!h)return;if(h.dataset.s!==sl){toast(`That fits the ${SLOTS.find(x=>x[0]===sl)[1].toLowerCase()} hollow.`);return}wear(d.i)}
-  else if(!h||h.dataset.s!==d.from)unwear(d.from)}}
-let BDRAG_T=-1e9;
 /* the statue shop: a blue statue in every greenhouse room. It sells the boots and the scrolls, buys at half price,
    and sells back (at full price) anything you sold it. */
 let SHOP=false,SHOPSEL=null;
-function shopOpen(){SHOP=true;SHOPSEL=null;const box=document.getElementById("bag");box.style.display="block";sfxChime(false);renderBag()}
+/* while the shop is open nothing behind it can be touched (2 Dec 2026): a dark cover over the whole screen, under the
+   shop, takes every tap (a tap on it closes the shop), so Back, Turn round and the doors cannot move you to another room */
+function shopCover(on){let c=document.getElementById("shopcov");if(!c){c=document.createElement("div");c.id="shopcov";c.style.cssText="position:fixed;inset:0;z-index:7;background:rgba(8,6,4,.6);display:none;touch-action:none";c.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation()});c.addEventListener("click",e=>{e.stopPropagation();bagClose()});document.body.appendChild(c)}c.style.display=on?"block":"none"}
+function shopOpen(){SHOP=true;SHOPSEL=null;const box=document.getElementById("bag");box.style.display="block";shopCover(true);sfxChime(false);renderBag()}
 const owns=id=>S.inv.includes(id)||Object.values(S.worn).includes(id);
 /* the shop keeps to the room's tier too: a statue in a room of proposition 12 sells the weak potions, one in 44 the strong */
-function shopStock(){const n=lvl(hallId);return shopAll().filter((id,i,a)=>a.indexOf(id)===i&&(S.sold.includes(id)||tierOK(itemById(id),n)))}
-function shopAll(){return["health-minor","health-greater","health-supreme","necklace-fire-weak","necklace-poison-weak","necklace-heal-gentle",...(nextPack()?[nextPack()[0]]:[]),"firewood",...EN.combat.allWeapons()].concat(ITEMS.filter(it=>(it.speed||it.kind==="scroll"||it.kind==="soil"||it.ghost||it.kind==="shield")&&!(it.speed&&owns(it.id))).map(it=>it.id).concat(S.sold.filter((x,i,a)=>a.indexOf(x)===i&&!itemById(x).speed&&itemById(x).kind!=="scroll")))}
-function shopBuy(id){const it=itemById(id),p=it.price;if((S.coins||0)<p){toast(`You need ${p-(S.coins||0)} more coin${p-(S.coins||0)===1?"":"s"}.`);return}if(it.kind==="pack"){S.coins-=p;S.pack=id;save();sfxChime(true);toast(`${it.name}: your bag now holds ${it.slots}.`);SHOPSEL=null;bagIcon();renderBag();return}if(id==="firewood"){S.coins-=p;S.wood=(S.wood||0)+1;save();sfxChime(false);toast(`Bought a log: firewood ${S.wood}.`);hudUpdate();renderBag();return}if(!addInv(id))return;S.coins-=p;const k=S.sold.indexOf(id);if(k>=0)S.sold.splice(k,1);save();sfxChime(true);toast(`Bought: ${it.name}`);SHOPSEL=null;renderBag()}
-function shopSell(i){const id=S.inv[i],it=itemById(id),p=Math.floor((it.price||0)/2);S.inv.splice(i,1);S.coins=(S.coins||0)+p;S.sold.push(id);save();bagIcon();sfxChime(false);toast(`Sold: ${it.name} · +${p} coin${p===1?"":"s"}`);SHOPSEL=null;renderBag()}
+/* the shop's choice (2 Dec 2026): ten things, fitted to the room. The health potion and the necklaces of the room's band,
+   weapons of its metal (bronze in rooms 1-30, iron 20-40, starmetal 30-48), two foods whose health grows with the room,
+   the scrolls for the locks around it, the next pack and the next boots; the rest is picked once per room from what is
+   left. Anything you sold here can still be bought back, after the ten. */
+function shopStock(){const n=lvl(hallId),R=rng(hallId*131+7+((S.shopSeed||{})[hallId]||0)*1013),ok=id=>{const it=itemById(id);return it&&tierOK(it,n)},T=n<=24?"bronze":n<=38?"iron":"starmetal";
+ const potion=["health-supreme","health-greater","health-minor"].find(ok)||"health-minor",
+  foods=["burnt","potato-baked","dish-squash-roast","dish-rhubarb-crumble","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(id=>itemById(id)),fi=Math.min(foods.length-2,Math.max(1,Math.round((n-1)/47*(foods.length-2)))),
+  must=[potion,...(nextPack()?[nextPack()[0]]:[]),...ITEMS.filter(it=>it.speed&&!owns(it.id)).sort((a,b)=>(a.find||0)-(b.find||0)).slice(0,1).map(it=>it.id)],
+  pool=[...ITEMS.filter(it=>it.kind==="necklace"&&it.tier&&ok(it.id)).map(it=>it.id),...EN.combat.allWeapons().filter(w=>w.endsWith("-"+T)),foods[fi],foods[fi+1],
+   ...ITEMS.filter(it=>it.kind==="scroll"&&Object.keys(SCROLLFOR).includes(it.id)&&[0,3,6,9].some(d=>scrollFits(it.id,Math.min(48,n+d)))).map(it=>it.id),
+   ...["potion-weak","potion-strong","potion-strongest","potion-ghost","shield-bronze","soil","firewood"].filter(ok)];
+ for(let k=pool.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
+ const out=[];for(const id of[...must,...pool])if(!out.includes(id)&&out.length<10)out.push(id);
+ for(const id of S.sold)if(!out.includes(id)&&!itemById(id).speed&&itemById(id).kind!=="scroll")out.push(id);return out}
+/* the Silver Chalice (2 Dec 2026): each one drunk takes 10% off every shop price, for good */
+const buyP=it=>it.price>0?Math.max(1,Math.round(it.price*(1-(S.discount||0)))):it.price;
+function shopBuy(id){const it=itemById(id),p=buyP(it);if((S.coins||0)<p){toast(`You need ${p-(S.coins||0)} more coin${p-(S.coins||0)===1?"":"s"}.`);return}if(it.kind==="pack"){S.coins-=p;S.pack=id;save();sfxChime(true);toast(`${it.name}: your bag now holds ${it.slots}.`);SHOPSEL=null;bagIcon();renderBag();return}if(id==="firewood"){S.coins-=p;S.wood=(S.wood||0)+1;save();sfxChime(false);toast(`Bought a log: firewood ${S.wood}.`);hudUpdate();renderBag();return}if(!addInv(id))return;S.coins-=p;const k=S.sold.indexOf(id);if(k>=0)S.sold.splice(k,1);save();sfxChime(true);toast(`Bought: ${it.name}`);SHOPSEL=null;renderBag()}
+function shopSell(i){const id=S.inv[i],it=itemById(id),p=sellOf(it);S.inv.splice(i,1);S.coins=(S.coins||0)+p;S.sold.push(id);save();bagIcon();sfxChime(false);toast(`Sold: ${it.name} · +${p} coin${p===1?"":"s"}`);SHOPSEL=null;renderBag()}
 function drawShopStatue(pr,f,col,s,z,t,xl){const x=xl!=null?xl:s*1.08,k=f/Math.max(.3,fwd3(x*CURG.RW/1.5,z));statue(pr,f,col,s,z,null,x);
  ctx.save();ctx.globalCompositeOperation="lighter";const c=pr(x,-.2,z),R=1.1*k,g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],R);g.addColorStop(0,`rgba(90,160,255,${.5+.1*Math.sin(t*2)})`);g.addColorStop(1,"rgba(90,160,255,0)");ctx.fillStyle=g;ctx.fillRect(c[0]-R,c[1]-R,2*R,2*R);
  for(let i=0;i<6;i++){const a=t*.8+i*1.05,p=pr(x+.3*Math.cos(a),-.3+.6*Math.sin(a*1.3+i),z),tw=.5+.5*Math.sin(t*4+i*2);ctx.fillStyle=`rgba(190,225,255,${.7*tw})`;ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.5,.025*k),0,7);ctx.fill()}ctx.restore();
@@ -423,15 +395,43 @@ function drawShopStatue(pr,f,col,s,z,t,xl){const x=xl!=null?xl:s*1.08,k=f/Math.m
 
 const SCROLLFOR={"scroll-circles":[1,2,3,22],"scroll-lines":[9,10,11,12],"scroll-angles":[13,26],"scroll-parallels":[27,34],"scroll-areas":[35,45],"scroll-squares":[46,48]};
 const scrollFits=(id,n)=>{const r=SCROLLFOR[id];if(!r)return false;return r.length>2?r.includes(n):n>=r[0]&&n<=r[1]};
+let TRAVEL=null;
+function roomsWithin(from,k){const d=new Map([[from,0]]),q=[from];while(q.length){const n=q.shift();if(d.get(n)>=k)continue;for(const m of WNB[n]||[])if(m&&!d.has(m)&&!statueDoor(m)){d.set(m,d.get(n)+1);q.push(m)}}return d} /* never into a statue alcove (house v3) */
+function travelTo(id){respawnIn(id);hallStack=[id];hallId=id;setView(id,null);CAM={x:0,z:0,target:null};MENU=null;syncTabs();hideDlgs();fadeTo("hall",600)}
+function travelTap(id){const T=TRAVEL;if(!T)return false;const R=reachable();if(!R.has(id)){toast("You can't reach that room yet.");return true}if(id===T.from){toast("You are there already.");return true}
+ if(T.id==="straightedge"){const d=roomsWithin(T.from,3);if(!d.has(id)){toast("The straightedge reaches only three rooms away.");return true}}
+ const i=S.inv.indexOf(T.id);if(i<0){TRAVEL=null;return true}TRAVEL=null;
+ if(T.id==="straightedge"){S.inv.splice(i,1);toast("You lay the straightedge down, and step along it.")}
+ else{const k=T.id+"Left";S[k]=(S[k]||3)-1;if(S[k]<=0){if(T.id!=="astrolabe")S.inv.splice(i,1);S[k]=0}if(T.id==="astrolabe"){S.astro={back:T.from};toast(`The astrolabe carries you. Use it again to come back.${S[k]?` ${S[k]} trip${S[k]===1?"":"s"} left.`:" It is spent after the way back."}`)}else toast(`The compass needle swings, and you are there.${S[k]?` ${S[k]} use${S[k]===1?"":"s"} left.`:" The compass is spent."}`)}
+ save();bagIcon();sfxChime(true);travelTo(id);return true}
 function useItem(i){const id=S.inv[i],it=itemById(id);
  if(it.id==="map"){if(scene!=="hall"&&scene!=="doors"){toast("Unroll it in a room.");return}REVEAL=true;bagClose();mapPrev=scene;sfxRustle();fadeTo("map",500);return}
  if(it.kind==="scroll"){if(scene!=="lock"){toast("Open one of its locks, then use it there.");return}if(!scrollFits(id,lockId)){toast("This scroll doesn't fit this lock.");return}
   S.inv.splice(i,1);save();bagClose();bagIcon();document.getElementById("help").click();toast(`${it.name}: the next step glows.`);return}
  if(it.ghost){S.inv.splice(i,1);S.ghost=EN.clock.now(S)+it.ghost;save();bagClose();bagIcon();sfxChime(true);toast("You drink the Ghost Draught. For an hour, no trap can touch you.");return}
- if(it.heal){const mx=EN.health.MAX,before=EN.health.hp(S);if(before>=mx){toast("You're already at full health. Keep it for later.");return}S.inv.splice(i,1);EN.health.heal(S,it.heal);const got=Math.round(EN.health.hp(S)-before);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(true);toast(`You drink the ${it.name.toLowerCase()}. +${got} health.`);return}
+ if(it.heal){const mx=EN.health.MAX,before=EN.health.hp(S);if(before>=mx){toast("You're already at full health. Keep it for later.");return}S.inv.splice(i,1);EN.health.heal(S,it.heal>=100?EN.health.MAX:it.heal);const got=Math.round(EN.health.hp(S)-before);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(true);toast(`You drink the ${it.name.toLowerCase()}. +${got} health.`);return}
  if(it.kind==="potion"){if(scene!=="hall"&&scene!=="doors"){toast("Take it to a door with vines, or a plant.");return}HOLD={id};bagClose();toast("Tap vines or a plant to pour it. Tap anywhere else to put it away.");return}
  if(it.kind==="soil"){if(scene!=="hall"){toast("Take it to a greenhouse with potatoes.");return}HOLD={id};bagClose();toast("Tap a growing potato to earth it up. Tap anywhere else to put the sack away.");return}
  if(it.kind==="food"){if(it.ingredient){toast("An ingredient: cook it first, in a kitchen oven or a cauldron over a greenhouse campfire.");return}S.inv.splice(i,1);EN.health.heal(S,it.hp||EN.cook.RAW_HP);save();bagIcon();BAGSEL=-1;renderBag();hudUpdate();sfxChime(false);toast(`You eat the ${it.name.toLowerCase()}. +${it.hp||EN.cook.RAW_HP} health.`);return}
+ /* Mosaic Tile: laid over the room's spikes (the doorway strip, the pressure plates, a spiked path) so you cross them
+    safely; Bronze Oil Lamp: burns away a poisoned path; Painted Amphora: set down to take the room's flames */
+ if(id==="tile"||id==="lamp"){if(scene!=="hall"){toast("Use it in a room.");return}const n=hallId,t=armTrap(n),g=pathOf(n),st=g&&(S.path[n]||{});
+  if(id==="tile"){const strip=t&&t.kind==="floor",pl=platesOf(n).length&&!platesOff(n),pa=g&&g.kind==="spikes"&&!st.done;if(!strip&&!pl&&!pa){toast("There are no spikes here to cover.");return}
+   if(strip)S.arm[n]=0;if(pl){S.platesOff=S.platesOff||{};S.platesOff[n]=today()}if(pa){S.path[n]=Object.assign(S.path[n]||{walked:[],at:null},{done:true,safe:1})}S.inv.splice(i,1);save();bagIcon();bagClose();sfxClang();toast("You lay the tiles over the spikes. You can cross them safely today.");return}
+  if(!(g&&g.kind==="fog"&&!st.done)){toast("There is no poison here to burn away.");return}S.path[n]=Object.assign(S.path[n]||{walked:[],at:null},{done:true,safe:1});S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast("The lamp flares green and burns the poison out of the room. The lamp is spent.");return}
+ /* Glass Hourglass and Signet Ring: readied from the bag, they work on the next lock you open (the bag stays shut inside a lock) */
+ /* travel (2 Dec 2026): pick a room on the map and you are there, without walking the doorways between, so no doorway
+    traps are set. Ebony Straightedge: up to three rooms away, used up. Iron Compass: any room you can reach, 3 uses.
+    Brass Astrolabe: any room and back again to where you were (Use it again to return); 3 trips. */
+ if(id==="straightedge"||id==="compass"||id==="astrolabe"){if(scene!=="hall"){toast("Use it in a room.");return}
+  if(id==="astrolabe"&&S.astro&&S.astro.back!=null){const b=S.astro.back;S.astro.back=null;if((S.astrolabeLeft||0)<=0)S.inv.splice(i,1);save();bagIcon();bagClose();travelTo(b);toast("The astrolabe turns back: you are where you started.");return}
+  TRAVEL={id,from:hallId};bagClose();menuOpen("map");toast(id==="straightedge"?"Tap a room up to three rooms away.":"Tap any room you can reach.");return}
+ if(id==="necklace-gold"){if(scene!=="hall"){toast("Use it in a room.");return}if(noTraps(hallId)){toast("This room has no traps to switch off.");return}S.trapsOff[hallId]=1;S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast("The torc's spirals turn, and every trap in this room goes still, for good. The torc is spent.");return}
+ if(id==="chalice"){S.discount=Math.min(.3,Math.round(((S.discount||0)+.1)*10)/10);S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast(`You drink from the Silver Chalice. Every statue shop now asks ${Math.round(S.discount*100)}% less, for good.`);return}
+ if(id==="lyre"){if(scene!=="hall"){toast("Play it near a creature.");return}const m=mobOf(hallId);if(!m||m.hp<=0||(m.friendly&&!m.struck)){toast("There is no angry creature here to soothe.");return}
+  const C=EN.combat.CREATURES[m.kind];m.friendly=true;m.struck=0;S.lyre=(S.lyre||3)-1;if(S.lyre<=0){S.inv.splice(i,1);S.lyre=0;toast(`You play, and the ${C.name.toLowerCase()} grows calm. The lyre's last string snaps.`)}else toast(`You play, and the ${C.name.toLowerCase()} grows calm. The lyre has ${S.lyre} song${S.lyre===1?"":"s"} left.`);save();bagIcon();bagClose();sfxChime(true);return}
+ if(id==="hourglass"||id==="ring"){S.ready=S.ready||{};if(S.ready[id]){toast(id==="ring"?"A ring is already turned: it will work the next lock you open.":"An hourglass is already turned for the next lock.");return}S.ready[id]=1;S.inv.splice(i,1);save();bagIcon();bagClose();sfxChime(true);toast(id==="ring"?"You turn the Signet Ring on your finger. The next lock you open will work itself.":"You turn the Glass Hourglass. The next lock you open gives you double the time.");return}
+ if(id==="amphora"){dropItem(i);toast("You set the amphora down. It will take this room's flames.");return}
  toast("Nothing to use it on here.")}
 /* weed killer: Pour from the bag, then tap. On a door's vines it withers a share of them at once (weak 0.4, strong 0.7,
    strongest all: the same cuts in work as the Iron and Starmetal Axes make), on a garden plant it kills it (S.dead).
@@ -474,35 +474,40 @@ const coinsTxt=n=>`${n} coin${n===1?"":"s"}`;
 const itemHp=it=>it.heal||(it.kind==="food"&&!it.ingredient?(it.hp||EN.cook.RAW_HP):0);
 function renderBag(){const box=document.getElementById("bag"),inv=S.inv;if(SHOP)return renderShop(box);
  if(scholar()){box.innerHTML=`<div class="bh"><b>Inventory</b><span></span><button class="btn" id="bagx">✕</button></div><p class="bn">Scholar mode has no items: only the locks and the rooms between them. Switch to Dungeon Crawler in Settings for the bag, tools, food and creatures.</p>`;document.getElementById("bagx").onclick=bagClose;return}
- box.innerHTML=`<div class="bh"><b>Inventory</b><span>${bagCount()} / ${bagSize()} · ${coinsTxt(S.coins||0)} · firewood ${S.wood||0}, kindling ${S.kindling||0} · ${EN.clock.isNight(S.time)?"☾":"☀"} ${EN.clock.fmt(S.time)}</span><button class="btn" id="bagx">✕</button></div><p class="bn">Tools: ${S.ax?esc(axT().name)+" (tap the ax at the bottom left for its card)":"none"}</p><p class="bn">In hand: ${S.wield?`${esc(itemById(S.wield.id).name)}, ${S.wield.left} of ${itemById(S.wield.id).dur} uses left <button class="btn" id="bunw">Put away</button>`:"nothing (fists). Wield a knife, sword or staff from the bag."}</p>
- <div class="ward">${SLOTS.map(([k,nm])=>`<button class="whol w-${k}${wornId(k)?" on":""}" data-s="${k}" aria-label="${nm}">${wornId(k)?`<canvas width="96" height="96"></canvas>`:""}<i>${nm}</i></button>`).join("")}</div>
+ /* (2 Dec 2026) the wardrobe has its own tab, Clothes; Inventory holds only what you carry. Wearing asks first, then the
+    item moves out of the bag into its hollow in Clothes. */
+ const CL=MENU==="clothes";if(CL){box.innerHTML=`<div class="bh"><b>Clothes</b><span>tap a hollow to see what is in it</span><button class="btn" id="bagx">✕</button></div><p class="bn">In hand: ${S.wield?`${esc(itemById(S.wield.id).name)}, ${S.wield.left} of ${itemById(S.wield.id).dur} uses left <button class="btn" id="bunw">Put away</button>`:"nothing (fists). Wield a knife, sword or staff from Inventory."}</p>
+ <div class="ward">${SLOTS.map(([k,nm])=>`<button class="whol w-${k}${wornId(k)?" on":""}" data-s="${k}" aria-label="${nm}">${wornId(k)?`<canvas width="96" height="96"></canvas>`:""}<i>${nm}</i></button>`).join("")}</div><div class="bdet" id="bdet"></div>`;
+  itemCanvas("#bag .whol canvas",SLOTS.map(x=>wornId(x[0])).filter(Boolean));box.querySelectorAll(".whol").forEach(b=>b.onclick=()=>{BAGSEL=b.dataset.s;renderBag()});document.getElementById("bagx").onclick=bagClose;const bun0=document.getElementById("bunw");if(bun0)bun0.onclick=unwield;
+  const d=document.getElementById("bdet");if(typeof BAGSEL!=="string"){d.innerHTML=`<p class="bn">To wear something, tap it in Inventory and choose Wear: it moves into its hollow here.</p>`;return}
+  const id=wornId(BAGSEL);if(!id){d.innerHTML=`<p class="bn">The ${SLOTS.find(x=>x[0]===BAGSEL)[1].toLowerCase()} hollow is empty. Tap something to wear in Inventory and choose Wear.</p>`;return}
+  const it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${BAGSEL==="sword"?`in hand, ${S.wield.left} of ${it.dur} uses left`:BAGSEL==="shield"?`worn, ${3-((S.shieldHits||{})[id]||0)} blows left`:"worn"}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="boff">Take off</button></div>`;document.getElementById("boff").onclick=()=>{unwear(BAGSEL);BAGSEL=-1;renderBag()};return}
+ if(typeof BAGSEL==="string")BAGSEL=-1;
+ box.innerHTML=`<div class="bh"><b>Inventory</b><span>${bagCount()} / ${bagSize()} · ${coinsTxt(S.coins||0)} · firewood ${S.wood||0}, kindling ${S.kindling||0} · statue fragments ${S.frags||0} · ${EN.clock.isNight(S.time)?"☾":"☀"} ${EN.clock.fmt(S.time)}</span><button class="btn" id="bagx">✕</button></div><p class="bn">Tools: ${S.ax?esc(axT().name)+" (tap the ax at the bottom left for its card)":"none"}</p><p class="bn">In hand: ${S.wield?`${esc(itemById(S.wield.id).name)}, ${S.wield.left} of ${itemById(S.wield.id).dur} uses left <button class="btn" id="bunw">Put away</button>`:"nothing (fists). Wield a knife, sword or staff from the bag."}</p>
  <div class="bgrid">${Array.from({length:bagSize()},(_,i)=>`<button class="bslot${i===BAGSEL?" sel":""}" data-i="${i}" ${i<inv.length?"":"disabled"}>${i<inv.length?`<canvas width="96" height="96"></canvas>`:""}</button>`).join("")}</div><div class="bdet" id="bdet"></div>`;
- itemCanvas("#bag .bslot canvas",inv);itemCanvas("#bag .whol canvas",SLOTS.map(x=>wornId(x[0])).filter(Boolean));bagDrag(box);
- box.querySelectorAll(".bslot").forEach(b=>b.onclick=()=>{if(now()-BDRAG_T<300)return;BAGSEL=+b.dataset.i;renderBag()});
- box.querySelectorAll(".whol").forEach(b=>b.onclick=()=>{if(now()-BDRAG_T<300)return;BAGSEL=b.dataset.s;renderBag()});document.getElementById("bagx").onclick=bagClose;
+ itemCanvas("#bag .bslot canvas",inv);
+ box.querySelectorAll(".bslot").forEach(b=>b.onclick=()=>{BAGSEL=+b.dataset.i;renderBag()});document.getElementById("bagx").onclick=bagClose;
  const d=document.getElementById("bdet");
- if(typeof BAGSEL==="string"){const id=wornId(BAGSEL);if(!id){d.innerHTML=`<p class="bn">The ${SLOTS.find(x=>x[0]===BAGSEL)[1].toLowerCase()} hollow is empty. Drag clothes from your bag into it.</p>`;return}
-  const it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${BAGSEL==="sword"?`in hand, ${S.wield.left} of ${it.dur} uses left`:BAGSEL==="shield"?`worn, ${3-((S.shieldHits||{})[id]||0)} blows left`:"worn"}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="boff">Take off</button></div>`;document.getElementById("boff").onclick=()=>unwear(BAGSEL);return}
- if(BAGSEL<0||BAGSEL>=inv.length){d.innerHTML=`<p class="bn">Tap an item to see it. Drag clothes into the hollows above to wear them, a weapon into the sword hollow to hold it, a shield into the shield hollow.${inv.length?"":" Items lie in every room: tap one to pick it up."}</p>`;return}
- const it=itemById(inv[BAGSEL]),sl=slotOf(it);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${esc(it.heal?"health potion":it.kind)}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}${itemHp(it)?` · +${itemHp(it)} health`:""} · sells for ${coinsTxt(Math.floor((it.price||0)/2))}</p><p>${esc(it.desc)}</p><div class="bbtn">${sl?`<button class="btn" id="bwear">Wear</button>`:""}${it.use||it.kind==="scroll"||it.kind==="potion"||it.kind==="soil"||(it.kind==="food"&&!it.ingredient)?`<button class="btn" id="buse">${it.heal?"Drink":it.kind==="potion"||it.kind==="soil"?"Pour":it.kind==="food"?"Eat":"Use"}</button>`:""}${it.kind==="weapon"?`<button class="btn" id="bwield">Wield</button>`:""}${it.kind!=="tool"?`<button class="btn" id="bdrop">${it.id==="chest"?"Place it here":"Drop"}</button>`:""}</div>`;
- const bun=document.getElementById("bunw");if(bun)bun.onclick=unwield;const bw=document.getElementById("bwear");if(bw)bw.onclick=()=>wear(BAGSEL);const bwi=document.getElementById("bwield");if(bwi)bwi.onclick=()=>wieldItem(BAGSEL);
+ if(BAGSEL<0||BAGSEL>=inv.length){d.innerHTML=`<p class="bn">Tap an item to see it. Clothes, a shield or a weapon can be worn or held: they move into their hollows in the Clothes tab.${inv.length?"":" Items lie in every room: tap one to pick it up."}</p>`;return}
+ const it=itemById(inv[BAGSEL]),sl=slotOf(it);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${esc(it.heal?"health potion":it.kind)}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}${itemHp(it)?` · +${itemHp(it)} health`:""} · sells for ${coinsTxt(sellOf(it))}</p><p>${esc(it.desc)}</p><div class="bbtn">${sl?`<button class="btn" id="bwear">Wear</button>`:""}${it.use||it.kind==="scroll"||it.kind==="potion"||it.kind==="soil"||(it.kind==="food"&&!it.ingredient)?`<button class="btn" id="buse">${it.heal?"Drink":it.kind==="potion"||it.kind==="soil"?"Pour":it.kind==="food"?"Eat":"Use"}</button>`:""}${it.kind==="weapon"?`<button class="btn" id="bwield">Wield</button>`:""}${it.kind!=="tool"?`<button class="btn" id="bdrop">${it.id==="chest"?"Place it here":"Drop"}</button>`:""}</div>`;
+ const bun=document.getElementById("bunw");if(bun)bun.onclick=unwield;const bw=document.getElementById("bwear");if(bw)bw.onclick=()=>{const i0=BAGSEL,it0=itemById(inv[i0]),s0=slotOf(it0),nm=SLOTS.find(x=>x[0]===s0)[1].toLowerCase(),was=wornId(s0);d.innerHTML=`<h3>Wear the ${esc(it0.name)}?</h3><p class="bn">It moves out of your bag into the ${nm} hollow in Clothes${was?`, and the ${esc(itemById(was).name)} comes back into your bag`:""}.</p><div class="bbtn"><button class="btn" id="bwy">Wear it</button><button class="btn" id="bwn">Not now</button></div>`;document.getElementById("bwy").onclick=()=>{wear(i0);BAGSEL=-1;toast(`Wearing the ${it0.name}: see Clothes.`);renderBag()};document.getElementById("bwn").onclick=()=>renderBag()};const bwi=document.getElementById("bwield");if(bwi)bwi.onclick=()=>wieldItem(BAGSEL);
  const u=document.getElementById("buse");if(u)u.onclick=()=>useItem(BAGSEL);const dr=document.getElementById("bdrop");if(dr)dr.onclick=()=>{dropItem(BAGSEL);BAGSEL=-1;renderBag()}}
 /* hover (or tap) an item in the shop: its name, price and what it does, in a tip by the pointer (25 Nov 2026) */
 function useLine(it){if(!it)return"";const bits=[];if(it.heal)bits.push(`Drink: +${it.heal>=100?"all":it.heal} health`);else if(it.kind==="food"&&!it.ingredient)bits.push(`Eat: +${it.hp||EN.cook.RAW_HP} health`);else if(it.ingredient)bits.push("Ingredient: cook it first");
  if(it.slots)bits.push(`Bag holds ${it.slots}`);if(it.speed)bits.push(`Walk ×${it.speed}`);if(it.cut)bits.push(`Withers ${it.cut>=1?"all":Math.round(it.cut*10)+"/10"} of a door's vines`);if(it.kind==="weapon")bits.push(it.desc);if(it.kind==="scroll")bits.push("Use inside a lock it fits: the next step glows");
  if(it.id==="map")bits.push("Use: shows creatures, chests, the nearest shop");if(it.kind==="treasure"&&!it.use)bits.push("Treasure: sell it");if(slotOf(it))bits.push(`Wear it (${slotOf(it)})`);return bits.join(" · ")||it.desc}
 function shopTip(box,list){let tip=document.getElementById("stip");if(!tip){tip=document.createElement("div");tip.id="stip";tip.style.cssText="position:fixed;z-index:60;pointer-events:none;max-width:260px;background:rgba(24,18,12,.94);color:#f3e6c4;border:1px solid #c9a55a;border-radius:8px;padding:7px 10px;font:13px/1.35 Georgia,serif;display:none";document.body.appendChild(tip)}
- box.querySelectorAll("[data-b],[data-s]").forEach(b=>{const id=b.dataset.b!=null?list.buy[+b.dataset.b]:list.sell[+b.dataset.s],it=itemById(id),price=b.dataset.b!=null?it.price:Math.floor((it.price||0)/2);b.title=`${it.name}: ${useLine(it)}`;
+ box.querySelectorAll("[data-b],[data-s]").forEach(b=>{const id=b.dataset.b!=null?list.buy[+b.dataset.b]:list.sell[+b.dataset.s],it=itemById(id),price=b.dataset.b!=null?buyP(it):sellOf(it);b.title=`${it.name}: ${useLine(it)}`;
   b.onpointerenter=e=>{tip.innerHTML=`<b>${esc(it.name)}</b> · ${coinsTxt(price)}${b.dataset.s!=null?" (sells for)":""}<br>${esc(useLine(it))}`;tip.style.display="block";b.onpointermove(e)};
   b.onpointermove=e=>{const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,e.clientX+14)+"px";tip.style.top=Math.max(8,e.clientY-r.height-12)+"px"};b.onpointerleave=()=>tip.style.display="none"})}
 function renderShop(box){const stock=shopStock(),inv=S.inv,sell=inv.map((id,i)=>[id,i]).filter(([id])=>itemById(id).kind!=="tool");
  box.innerHTML=`<div class="bh"><b>The blue statue</b><span>${coinsTxt(S.coins||0)}</span><button class="btn" id="bagx">✕</button></div>
- <p class="bn">Buy</p><div class="bgrid">${stock.map((id,i)=>`<button class="bslot${SHOPSEL&&SHOPSEL.b===i?" sel":""}" data-b="${i}"><canvas width="96" height="96"></canvas><em>${itemById(id).price}</em></button>`).join("")}</div>
- <p class="bn" style="margin-top:10px">Sell (half price)</p><div class="bgrid">${sell.length?sell.map(([id],j)=>`<button class="bslot${SHOPSEL&&SHOPSEL.s===j?" sel":""}" data-s="${j}"><canvas width="96" height="96"></canvas><em>${Math.floor((itemById(id).price||0)/2)}</em></button>`).join(""):`<span class="bn">Your bag is empty.</span>`}</div><div class="bdet" id="bdet"></div>`;
- itemCanvas("#bag [data-b] canvas",stock);itemCanvas("#bag [data-s] canvas",sell.map(x=>x[0]));shopTip(box,{buy:stock,sell:sell.map(x=>x[0])});document.getElementById("bagx").onclick=bagClose;
+ <p class="bn">Buy</p><div class="bgrid">${stock.map((id,i)=>`<button class="bslot${SHOPSEL&&SHOPSEL.b===i?" sel":""}" data-b="${i}"><canvas width="96" height="96"></canvas><em>${buyP(itemById(id))}</em></button>`).join("")}</div>
+ <p class="bn" style="margin:8px 0 0"><button class="btn" id="shopgame">Play for new stock</button> <span style="opacity:.8">Solve the statue's gem puzzle and it brings out ten new things.</span></p><p class="bn" style="margin-top:10px">Sell (half price)</p><div class="bgrid">${sell.length?sell.map(([id],j)=>`<button class="bslot${SHOPSEL&&SHOPSEL.s===j?" sel":""}" data-s="${j}"><canvas width="96" height="96"></canvas><em>${sellOf(itemById(id))}</em></button>`).join(""):`<span class="bn">Your bag is empty.</span>`}</div><div class="bdet" id="bdet"></div>`;
+ {const gb=document.getElementById("shopgame");if(gb)gb.onclick=()=>{const room=hallId,k=(S.shopSeed||{})[room]||0;pegOpen({room,seed:room*97+k+1,lv:lvl(room),title:"The statue's gem puzzle",goal:"Leave one gem and the statue brings out ten new things.",onWin:()=>{achAdd("peg",room);S.shopSeed=S.shopSeed||{};S.shopSeed[room]=k+1;save();SHOPSEL=null;toast("The statue glows: ten new things for sale.");if(SHOP)renderBag()}})}}itemCanvas("#bag [data-b] canvas",stock);itemCanvas("#bag [data-s] canvas",sell.map(x=>x[0]));shopTip(box,{buy:stock,sell:sell.map(x=>x[0])});document.getElementById("bagx").onclick=bagClose;
  box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
  box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{SHOPSEL={b:+b.dataset.b};renderBag()});box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{SHOPSEL={s:+b.dataset.s};renderBag()});
- const d=document.getElementById("bdet");if(!SHOPSEL){d.innerHTML=`<p class="bn">The statue glows blue. It always sells health potions, and the next size of backpack; also boots, scrolls, weapons and firewood. It buys anything at half price, and will sell back what you sold it.</p>`;return}
- if(SHOPSEL.b!=null){const id=stock[SHOPSEL.b],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${coinsTxt(it.price)}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}${S.sold.includes(id)?" · you sold this":""}</p><p><b>${esc(useLine(it))}</b></p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bbuy">Buy</button></div>`;document.getElementById("bbuy").onclick=()=>shopBuy(id)}
- else{const[id,i]=sell[SHOPSEL.s],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">sells for ${coinsTxt(Math.floor((it.price||0)/2))}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bsell">Sell</button></div>`;document.getElementById("bsell").onclick=()=>shopSell(i)}}
+ const d=document.getElementById("bdet");if(!SHOPSEL){d.innerHTML=`<p class="bn">The statue glows blue. It offers ten things suited to this part of the house: a health potion, the next backpack and boots, and weapons, food and charms of the room's strength. It buys anything at half price, and will sell back what you sold it.</p>`;return}
+ if(SHOPSEL.b!=null){const id=stock[SHOPSEL.b],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${coinsTxt(buyP(it))}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}${S.sold.includes(id)?" · you sold this":""}</p><p><b>${esc(useLine(it))}</b></p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bbuy">Buy</button></div>`;document.getElementById("bbuy").onclick=()=>shopBuy(id)}
+ else{const[id,i]=sell[SHOPSEL.s],it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">sells for ${coinsTxt(sellOf(it))}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="bsell">Sell</button></div>`;document.getElementById("bsell").onclick=()=>shopSell(i)}}
 

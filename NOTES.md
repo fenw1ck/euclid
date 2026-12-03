@@ -14,7 +14,7 @@ This file is the single source of truth for how the project is built. Anyone pic
 - `README.md`: overview, rules, the road map checklist and what is completed.
 - `Elements_Text_Fitzpatrick.pdf`: Richard Fitzpatrick's translation of the *Elements*, the reference for every figure.
 - `NOTES.md`: this file.
-- `core.js`, `tools.js`, `vines.js`, `garden.js`, `furniture.js`, `floors.js`, `bedroom.js`: art copied from the Art-Assets repo (github.com/fenw1ck/Art-Assets), used by `game.html` for the ax and the door vines. Change them there and copy them back; don't edit the copies here.
+- `core.js`, `tools.js`, `vines.js`, `furniture.js`, `floors.js`, `bedroom.js`: art copied from the Art-Assets repo (github.com/fenw1ck/Art-Assets), used by `game.html` for the ax and the door vines. Change them there and copy them back; don't edit the copies here.
 - `tools-index.csv`: one row per tool (move type, as named in `proofs.js`): whether it is hands-on, a tap, or a tap on a short version, and every proposition that uses it. Use it to find the set of proofs to recheck when a tool changes. Made by the same script as `win-messages.csv`.
 - `win-messages.csv`: each proposition's name and win message, its tools (the `Tools` column), and who does the work, as a to-do list for turning the engine's work into the learner's. Made by `tools/make-win-messages.py` from `proofs.js`, so edit names and win messages in `proofs.js` and re-run the script. **User steps** are hands-on moves only: drag, swing, sweep, pull, slide, turn, flip. A click is not a user step. **Engine steps** = **Taps** (one click and the engine does it: a short version such as Prop 31, choosing a point, tapping a triangle, line or angle) + **Watched frames** (proof-animation frames). **Hands-on share** is user steps over all steps; **Engine work** lists the taps and frames. A new move type must be added to the script's lists, or it stops with an error. Props 4 and 8 (triangle slides) are counted by hand in the script. This file replaces the old "Euclid Book I win messages" Sheet.
 
@@ -132,7 +132,7 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 |---|---|---|---|---|
 | 1.13 | ✓ AB on CD at B, BE at right angles (1.11). Rebuilt the same day with a bowl and two domes (by request) | ✓ 1.11 | ✓ | — |
 | 1.14 | ✓ suppose BE straight on from CB. The game also stands BF at right angles (1.11) to compare in a hollow | ✓ 1.13 (the game's own use of 1.11 shows in its Uses bar) | ✓ E, then F | — |
-| 1.15 | ✓ AB and CD cut at E | ✓ 1.13 | The learner makes B by pulling AE on, after E: B comes after E, against the rule. Euclid gives both lines | decide |
+| 1.15 | ✓ AB and CD cut at E | ✓ 1.13 | B is now given; you pull AE on to it (2 Dec) | fixed |
 | 1.16 | ✓ AC halved at E, BE produced to F with EF = BE, FC, AC produced to G | ✓ 1.3, 1.4, 1.10, 1.15 | ✓ | — |
 | 1.17 | ✓ BC produced to D | ✓ 1.13, 1.16 | ✓ | — |
 | 1.18 | ✓ AD = AB on AC, BD | ✓ 1.3, 1.5, 1.16 | ✓ | — |
@@ -142,6 +142,40 @@ Relationship map for 1.1–1.12: every `uses` list matches Euclid's citations.
 | 1.22 | ✓ three lengths cut off a line one after another, two circles. Rebuilt by request: given lines AB, CD, EF (90, 130, 170: unequal, any two longer than the third), working line GH, cut points J, K, M, apex N; each copy is carried and swung by hand | ✓ 1.3, 1.20 | ✓ (no I or L) | fixed |
 | 1.23 | ✓ D and E on the arms, DE, then a triangle on AB with sides CD, CE, DE. Euclid's triangle is AFG; the game makes its sides by copying (G, H), so its apex comes later | ✓ 1.8, 1.22 | Apex was K; after H comes **J** (also in 1.23's short versions and every `use 23`, now `{J:…}`) | fixed |
 | 1.24 | Rebuilt 1 Dec by request (not Euclid's construction): two sides joined at B, C swung in leaves the copy FED at a smaller angle, its angle fits inside ABC, laid back its base AG falls short of AC | ✓ 1.3, 1.4, 1.5, 1.19, 1.23 (Euclid's) | ✓ | rebuilt |
+
+## Check against Fitzpatrick (Book I), batch 3: 1.25–1.36 (2 Dec 2026)
+| Prop | Construction and figure | `uses` vs Euclid's citations | Letters (alphabet rule) | Done |
+|---|---|---|---|---|
+| 1.25 | Rebuilt by request: one figure, AB shared, AC = AD, D swung from C (Euclid: two triangles ABC, DEF) | ✓ 1.4, 1.24 | ✓ | — |
+| 1.26 | ✓ both cases (the second was behind a button; now played straight after the first, 2 Dec) | ✓ 1.3, 1.4, 1.16 | ✓ G | Road Map |
+| 1.27 | ✓ EF across AB, CD; produced, they meet at G; triangle GEF (Prop 16) | ✓ 1.16 | ✓ | — |
+| 1.28 | ✓ EF cuts AB at G and CD at H; both cases (EGB = GHD; BGH + GHD = two right angles) | ✓ 1.13, 1.15, 1.27 | ✓ | — |
+| 1.29 | ✓ EF across parallels at G, H; the pretend meeting point (Euclid names none) | ✓ 1.13, 1.15 (and Postulate 5) | Meeting point was K; after H comes **J** | fixed |
+| 1.30 | ✓ GK across AB, EF, CD at G, H, K | ✓ 1.27, 1.29 | Now G, H, J by the rule (2 Dec) | fixed |
+| 1.31 | ✓ D on BC, AD, angle DAE = ADC (Prop 23), EA produced to F | ✓ 1.23, 1.27 | ✓ | — |
+| 1.32 | ✓ BC produced to D, CE parallel to AB | ✓ 1.13, 1.29, 1.31 | ✓ | — |
+| 1.33 | ✓ AB, CD equal and parallel, AC, BD, BC joined; now you turn CAB onto CBD | ✓ 1.4, 1.27, 1.29 | ✓ | — |
+| 1.34 | ✓ ACDB, diagonal BC | ✓ 1.4, 1.26, 1.29 | ✓ | — |
+| 1.35 | ✓ ABCD, EBCF on BC between AF, BC; G = BE ∩ DC. Euclid takes DGE away and then adds GBC; the game (by request) adds GBC first | ✓ 1.4, 1.29, 1.34 | ✓ | — |
+| 1.36 | ✓ ABCD, EFGH on equal bases BC, FG between AH, BG; BE, CH joined | ✓ 1.33, 1.34, 1.35 | ✓ | — |
+
+## Check against Fitzpatrick (Book I), batch 4: 1.37–1.48 (2 Dec 2026)
+| Prop | Construction and figure | `uses` vs Euclid's citations | Letters (alphabet rule) | Done |
+|---|---|---|---|---|
+| 1.37 | ✓ ABC, DBC on BC between AD, BC; AD produced both ways to E, F; BE ∥ CA, CF ∥ BD. The game makes the parallels by bringing an angle down (alternate angles), then 1.35's steps | ✓ 1.31, 1.34, 1.35 (the angle drag is really 1.27) | ✓ E, F; G is the crossing used in 1.35's steps | — |
+| 1.38 | ✓ equal bases BC, EF; AD produced to G, H; BG ∥ CA, FH ∥ DE | ✓ 1.31, 1.34, 1.36 | ✓ | — |
+| 1.39 | ✓ ABC = DBC on BC; suppose not parallel: AE ∥ BC meets BD at E; EC (rebuilt 2 Dec by request: D tilts, E is where it stood) | ✓ 1.31, 1.37 | ✓ | — |
+| 1.40 | ✓ ABC = CDE on equal bases BC, CE; AF ∥ BE meets DE at F; FC (rebuilt like 1.39) | ✓ 1.31, 1.38 | ✓ | — |
+| 1.41 | ✓ parallelogram ABCD and triangle EBC on BC between BC, AE; AC joined | ✓ 1.34, 1.37 | ✓ | — |
+| 1.42 | ✓ BC halved at E, AE, angle CEF = D, AG ∥ EC, CG ∥ EF: FECG | ✓ 1.10, 1.23, 1.31, 1.38, 1.41 | ✓ | — |
+| 1.43 | ✓ ABCD, diagonal AC, K on it, EH and FG through K: complements BK, KD | ✓ 1.34 (and 1.27 for the swivels) | Now E, F, G, H, J by the rule (2 Dec) | fixed |
+| 1.44 | ✓ BEFG equal to C in angle D with BE on AB produced; GF to H; AH ∥ BG; HB, K; KL ∥ EA; L, M; LB = BF (1.43) | ✓ 1.15, 1.29, 1.31, 1.42, 1.43 | ✓ (Euclid's) | — |
+| 1.45 | ✓ DB; a parallelogram equal to ABD in angle E (1.42), then one equal to DBC applied along its side (1.44); the sides line up (1.29, 1.14). Reworked 2 Dec: letters follow the rule (F–Z), so the result is PZYS where Euclid has KFLM | ✓ 1.14, 1.29, 1.30, 1.33, 1.34, 1.42, 1.44 (plus 1.10, 1.23 for the full 1.42) | rule | changed |
+| 1.46 | ✓ AC at right angles to AB, AD = AB, DE ∥ AB, BE ∥ AD | ✓ 1.3, 1.11, 1.29, 1.31, 1.34 | ✓ | — |
+| 1.47 | ✓ squares BDEC, ABFG, ACKH; AL ∥ BD; AD, FC | ✓ 1.4, 1.14, 1.31, 1.41, 1.46 | ✓ | — |
+| 1.48 | ✓ AD at right angles to AC, AD = AB, DC | ✓ 1.3, 1.8, 1.11, 1.47 | ✓ | — |
+
+Decisions taken 2 Dec (the learner asked for my answers): **1.15** B is given from the start (Euclid gives both lines), and you pull AE on through E to B, so the letters are in order. **1.30** follows the alphabet rule: G on AB, H on CD, J where GH crosses EF (Euclid's G, K, H). **1.26** Euclid's second case (BH = EF, using 1.16) is worth adding: on the Road Map.
 
 ## Design rules
 
@@ -313,3 +347,38 @@ the next move; on a game lock it is the plate caption. A **correction** (`say("�
   - **Papyrus Map → Use** (`REVEAL`): creatures (red hostile, green friendly), unopened chests, and the way to the nearest shop (`nearestShop`: breadth-first through solved rooms to a greenhouse).
   - **Shop tips:** hover or tap an item for its name, price and use (`useLine`, `shopTip`); the detail card shows the use line too.
   - This branch includes ticket 1 (merged in) and sits on the house-style branch; merge #39 and #40 first.
+
+- 2 Dec 2026: 1.33/1.34 end with a `spin` you do (CAB onto CBD about the middle of BC), not a phase animation. A spin op takes `mark:{par:…}` like the others.
+- 2 Dec 2026: any move takes `clearGems:1` to clear the angles laid by `gemin` when it finishes (1.35, so the gem at D does not hide DGE).
+- 2 Dec 2026: `pti` takes `{free:1}`: its first line (point, hidden helper) need not be drawn (1.39 finds E on BD with a hidden P on the parallel through A; `hideOn:{P:"P"}` keeps P hidden).
+- 2 Dec 2026: new move `["swiv",P,T,[U,V],{n,len,mark}]`: the learner turns a line from P, starting along PT, until it is parallel to UV (pointing U to V); T is on line UV. The angles at T are coloured (yellow, green); the angles at P are red and grey until they match (alternate angles, Prop 27). Let go when they match: P–n is kept and marked parallel to UV. Used in 1.43; planned for 1.44 (KL parallel to EA).
+- 2 Dec 2026: `rot` swings keep partial progress in `W.rotHold` {i,th}; `rotHeld()` gives the held image; the next grab (on the held image or the line) continues from there.
+- 2 Dec 2026: 1.45 is written out (no `use 42` for ABD) so every point is named in order. `mk` waits for earlier non-auto moves. `use` option `{quick:1}` forces the tap version (44's short version taps 42). BYID_M[44] and 44's core swivel their parallels.
+- 2 Dec 2026: **Statues stand in rooms 1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47** (one per person, no repeats), people from `minds.csv` in order of birth. **Rule: a statue needs a historical image (portrait or photograph from life), a sourced quote, a 3–4 sentence bio and dates**; a generic male or female figure only if fewer than 16 can be found within 30 bios (16 were). Likenesses are drawn from features described in words (the "look" column), never copied from a picture.
+- 2 Dec 2026: **`items.csv` is the source for items** (game/base.js `applyItemsCSV`, after load). Rows of an ITEMS kind replace or add items (levels low/mid/high set the tier, rooms set ITEMROOMS, sale price overrides half price via `sellOf`); other rows (food, flowers, weapons, fuel, chest) are laid over `itemById`. The ITEMS list in code is the fallback only. Don't run `make-items.py --table` after hand edits: it rebuilds from code.
+- 2 Dec 2026: statues: `MINDS` (game/halls.js) holds the 16 from minds.csv with `room`; `mindOf(n)`, `STATUE_ROOMS`, `FRAG_NEED`=10, `S.statues[room]` pieces set, `S.frags` fragments carried (picked up from `bust-<k>` heaps, one per room; `addInv` turns them into the count). The old two-minds-per-hall layout is gone.
+- 2 Dec 2026: finished statues are busts drawn by `statues.js` (`STATUES.draw(g,who,cx,top,w)`, features in `STATUES.F` by name, from the "look" column). A new statue person needs an entry there.
+- 2 Dec 2026: propositions with `cases` play them in a row: `win()` loads the next case (CASE[id]) instead of winning; `solveAll` follows on (NEXTCASE). 1.43 letters follow the alphabet rule (E, F, G, H, J).
+- 2 Dec 2026: Android testing is simulated (no hardware virtualization here for a real emulator): `tools/test-android.py` (Pixel 7 emulation, touch). First run: 48/48 locks pass.
+- 2 Dec 2026: **shop rules**: modal (`shopCover`); `shopStock()` gives 10 picks fitted to `lvl(hallId)` (potion of the band, next pack, next boots, then a per-room shuffle of band necklaces, weapons of the metal for the room, two foods by health, nearby scrolls, consumables), then bought-back items.
+- 2 Dec 2026: Bag has two tabs: Inventory (`MENU="inv"`, the bag grid) and Clothes (`MENU="clothes"`, the hollows). Wearing goes through a confirm in Inventory; no dragging into hollows any more.
+- 2 Dec 2026: the top-down garden walk and `garden.js` are deleted (decided: one view and one set of controls for every room). Outdoor content, if wanted later, would be a room type in the same first-person view.
+- 2 Dec 2026: items.csv "levels" grammar: a band (low/mid/high), a range "a-b", or "only n, m" (fixed rooms, one each, never random). `itemPool()` adds CSV rows with room weights (cooked food, weapons) to the random finds. Creatures drop via `mobDrop`. Decisions: Iron Compass and Brass Astrolabe have 3 uses; Hourglass doubles a lock's time and is used up; "HP" on clothes raises maximum health (+10/+25/+50); 4 Signet Rings.
+- 2 Dec 2026: worn items: `wornItems()`; resistances (`fire`, `poison`) combine as 1-Π(1-r); `maxhp` raises `EN.health.MAX` via `wornMaxSync()` (on wear, take off, load, items.csv).
+- 2 Dec 2026: item uses live in `useItem` (rooms.js); readied effects in `S.ready` (hourglass, ring); counters `S.lyre`, `S.compassLeft`, `S.astrolabeLeft`, `S.laurelN`, `S.discount`; `S.astro.back` for the astrolabe's return; travel via `TRAVEL` + map tap (`travelTap`).
+- 2 Dec 2026: trap panels: game/pegs.js (`pegPuzzle(room)` seeded reverse-jumps from one peg, so always solvable; `S.trapsOff[room]`; `noTraps` = `noTrapsBase` or trapsOff). Alternatives offered to the user: Tower of Hanoi, a knight's tour, Nim; also mentioned lights-out.
+- 2 Dec 2026: minigames: trap panels = knight's tour (game/knight.js, `S.trapsOff`); shop = triangular peg solitaire (game/pegs.js, `pegOpen`, `S.shopSeed[room]` reseeds the stock); kitchens = Tower of Hanoi (game/hanoi.js, `hanoiOpen`, `S.hanoi[room]=today()` once a day; reward 3 random dish-/cooked- items with tierOK for the room, dropped on the floor if the bag is full). Nim and Lights Out rejected as redundant: novelty matters.
+- 2 Dec 2026: bookshelves: `S.shelvesRead[seed]` (seed = room*10+slot) and `S.maths` (pieces revealed, max 12); `FURNITURE.bookshelf(w,h,seed,flat)` draws the unread art; shelf hits `kind:"shelf"` → `shelfTap`; content in game/maths.js `MATHS`/`MATHBITS`, revealed in list order.
+- 2 Dec 2026: room 48 = observatory, a painted overlay (game/observatory.js `obsOpen`, opened by `obsSync` whenever you are in hall 48; Leave clicks Back). `roomItems(48)` and `mobOf(48)` are empty; the crown is `S.crown48`. Sky: `starMap()` (shared with the Constellation tab) lights in id order, then `CREATURE_STARS` for kinds in `S.slain` (counted in `attack` from this build). Euclid II–XIII and the Milky Way come next; the user wants later clusters accurate or explicitly unknown, never labelled.
+- 2 Dec 2026: euclid-deps.js (`EUCLID_DEPS["b.n"]` = cited props) comes from tools/make-euclid-deps.py over `pdftotext -layout` of the Fitzpatrick PDF: footnotes skipped, split citations joined, later-prop links dropped except 10.10→10.11 and 10.44→10.59 (lemma). It follows Fitzpatrick as printed (e.g. 3.1 cites 1.9). Sky: `obsBooks` (force layout per book, spiral arm), `obsCam` keyframes (one stop per book, then everything); world units = the first frame of the eyepiece view.
+- 2 Dec 2026: Milky Way: `obsGalaxy(ex,ey,Es)` (seeded, built once per view size): clusters are vector (drawn each frame, links only when big enough), the glow/lane/dust is one offscreen canvas laid along the band and faded in only well past the Euclid view (its grain shows if enlarged). Euclid and the creatures dim to 55% as the galaxy appears. The full sequence runs about 85 s; a tap jumps to the end.
+- 2 Dec 2026: achievements: `ACH` in game/achieve.js, each `{id,name,desc,n(),of}`; `achCheck()` runs ~1/s from the draw loop (and forced after counters change), `S.ach[id]=today()`. New counters: `S.wins.{kn,peg,han}`, `S.knWon/pegWon/hanWon[room]` (via `achAdd`), `S.cookN`, `S.recipes`, `S.dodged`, `S.hanBest5`, `S.stargazer`. "Everywhere" = every room where it can be played: trap panels in all rooms with traps (113), shops = greenhouses (15), kitchens (11), recipes (22).
+- 2 Dec 2026: Euclid statue: `EUCLID` in game/observatory.js (room 48, not in MINDS, so the sixteen stay sixteen); alcove hits `panel` → `panelOpen()` (knight's tour, 6×6) and `euclid` → `statueTap(EUCLID)`; drawn with `STATUES.F.Euclid`. Observatory overlay is z-index 6, under the plaque (7), rebuild (8) and knight (9); #toast moved to 7.
+- 2 Dec 2026: `throughLock(id)` no longer enters room id: from a hall it fades back and calls `faceDoor(id)` (sets RV to face the door's direction, CAM.x in line with it, CAM.z=0). Room zoom `HZOOM` (.45–1.15) scales the hall focal length in `hallCentre`; two-finger touch sets `PINCH`, and taps for 300 ms after a pinch are ignored.
+- 2 Dec 2026: `withUpdate(what,go)` in ui.js: fetches `sw.js?check=` (no-store, 2.5 s timeout), compares its V with BUILD; on a difference saves, sets sessionStorage `afterUpdate` (cont / scholar / crawler), `registration.update()`, reloads; after the reload that action runs (a New game is already confirmed). New game's reset list must grow with every new S key: see the line after the old list in `newGame`.
+- 2 Dec 2026: house v3 (WORLD.v 3): every room id is the lock that opens it (all < 100; no connecting rooms); `WR(n).no` is its shown number, `WR(n).statue` marks the 15 prime alcoves (1 cell, never entered: `enterHall` sends a statue door to `statueTap`; `hallDoor` draws `hallAlcove` once solved). Front: lock 1 only; both leaves of the doors scene open with it; lock 4 is an ordinary door in room 1 (its custom lock still works from a hall). MINDS keyed by prime; Euclid is key 1. Save: `S.wv=3` migration resets room-keyed state and moves `S.statues`/`S.statueM`.
+- 2 Dec 2026: creatures: `S.mob[room]` is now a list (`mobsOf(n)`; `mobOf(n)` = the living one nearest you, used by attack and the lyre); each has `hpMax` and `dmg` from `EN.combat.group(level,type,seed,maxHp)`. Balance constants in `combat.BAL` (REF weapon damage 8→18 over the book, HITS per kind, T 40→20 s to faint from full, MAXHIT 1/6). The user has no formula yet: this is a starting point to tune by play.
+- 2 Dec 2026: save slots: `SLOT` (1–5) from localStorage `elemGeoSlots`, key `slotKey(k)` (slot 1 = the old `elemGeoGame1`), `useSlot(k)` saves and reloads; `S.savedAt` stamps each save. `obsPreview()` opens the observatory overlay anywhere (`OBSPREV`; Leave just closes it). `noTraps` includes `solved(48)`; `mapTap` jumps to opened rooms after 48.
+- 2 Dec 2026: tools/test-android.py is now tools/test-phone.py [port] [device] (default "iPhone 14"). The game canvas blocks contextmenu/selectstart/dragstart/gesturestart and has -webkit-user-drag/user-select none: the user saw a yellow face on touch-and-hold-slide in Safari, not drawn by the game; if it still appears, a screenshot is needed.
+- 2 Dec 2026: `faint()` keeps the scene (a lock goes back to `lockFrom`), puts CAM at the room's entry, moves living creatures to the far end and sets `FAINTT`; `mobTick1` does nothing for 6 s after.
+- 2 Dec 2026: Ready for Testing. Test scripts used in this session live outside the repo; the ones kept in the repo are tools/test-phone.py (every lock on a phone), tools/check-prompts.py and the make-* tools.

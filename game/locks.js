@@ -19,7 +19,7 @@ function drawDoors(t){ctx.drawImage(wallCanvas(),0,0,W,H);const D=doorLayout(),{
 ctx.fillStyle="#6e6151";ctx.fillRect(x0-fw,y0-fw*1.6,tw+2*fw,dh+fw*1.6);ctx.fillStyle="#857563";ctx.fillRect(x0-fw,y0-fw*1.6,tw+2*fw,fw*1.2);
 groove(()=>{ctx.beginPath();const n=14,yy=y0-fw*1.0,h=fw*.6;for(let i=0;i<=n;i++){const x=x0-fw*.6+(tw+fw*1.2)*i/n;ctx.lineTo(x,yy+(i%2?h:0))}},Math.max(2,fw*.1));
 ctx.fillStyle="#0b0908";ctx.fillRect(x0,y0,tw,dh);
-const op=doorOpenAmt(1),opR=doorOpenAmt(4);if(op>0)drawInterior(x0,y0,lw,dh,t);if(opR>0)drawInterior(x0+lw,y0,lw,dh,t);
+const op=doorOpenAmt(1),opR=op; /* house v3: one lock at the front, 1.1; both leaves open with it */if(op>0)drawInterior(x0,y0,lw,dh,t);if(opR>0)drawInterior(x0+lw,y0,lw,dh,t);
 drawLeaf(x0,y0,lw,dh,"L",op,t);drawLeaf(x0+lw,y0,lw,dh,"R",opR,t);
 ctx.fillStyle="#4a4036";ctx.fillRect(x0-fw*2,y0+dh,tw+fw*4,H-y0-dh);ctx.fillStyle="rgba(255,230,190,.12)";ctx.fillRect(x0-fw*2,y0+dh,tw+fw*4,2);
 for(const[o,xs]of[[op,x0],[opR,x0+lw]]){if(o>0&&o<1){/* dust as the door swings */for(let i=0;i<14;i++){const a=(t*.7+i*.37)%1;ctx.fillStyle=`rgba(230,210,170,${.25*(1-a)})`;ctx.fillRect(xs+lw*(.1+.8*((i*.618)%1)),y0+dh*(1-a*.5),2,2)}}
@@ -36,9 +36,9 @@ ctx.strokeStyle="#a77a3a";ctx.lineWidth=Math.max(3,w*.03);ctx.strokeRect(w*.05,h
 for(const yy of[.12,.84]){ctx.fillStyle="#2d2a27";ctx.fillRect(0,h*yy,w,h*.035);ctx.fillStyle="#8a8278";for(let k=0;k<6;k++){circ(w*(k+.5)/6,h*(yy+.0175),Math.max(2,w*.013));ctx.fill()}}
 const cx=w/2,cy=h/2,r=w*.3;
 /* (27 Nov 2026) the vines grow round the lock, never over it: the plate is drawn on top, so the proposition always shows */
-vineOnLeaf(side==="L"?1:4,w,h);
+vineOnLeaf(1,w,h);
 if(side==="L"){if(!solved(1))glow(cx,cy,r*1.7,.3+.15*Math.sin(t*3),[255,165,50]);drawPlate(cx,cy,r);drawL1(cx,cy,r*FK,solved(1)?FULL:BLANK,false);plateLabel(1,cx,cy,r)}
-else{if(!solved(4))glow(cx,cy,r*1.7,.3+.15*Math.sin(t*3+1.6),[255,165,50]);drawPlate(cx,cy,r);drawL4(cx,cy,r*FK,solved(4)?FULL4:BLANK4,false);plateLabel(4,cx,cy,r)}ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(side==="L"?w-3:0,0,3,h);
+else{ctx.strokeStyle="#a77a3a";ctx.lineWidth=Math.max(2,w*.02);ctx.beginPath();ctx.arc(cx,cy,r*.9,0,7);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,r*.45,0,7);ctx.stroke()}ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(side==="L"?w-3:0,0,3,h);
 if(open>0){ctx.fillStyle=`rgba(0,0,0,${.55*Math.sin(th)})`;ctx.fillRect(0,0,w,h)}ctx.restore()}
 
 /* ---------- lock plates ---------- */
@@ -239,12 +239,13 @@ function needFig(){if(window.EuclidFigure)return Promise.resolve();if(FIGP)retur
  FIGP=Promise.all([add("link",{rel:"stylesheet",href:`figure.css?v=${BUILD}`}),add("script",{src:`figure.js?v=${BUILD}`})]).catch(e=>{FIGP=null;throw e});return FIGP}
 function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),w=P*EMB_W(),h=w*420/640,k=`${cx-w/2},${cy-h/2},${w},${h}`;if(EMB.k===k)return;EMB.k=k;Object.assign(EMB.box.style,{left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"})}
 function showEmbed(id){hideEmbed();const box=document.createElement("div");box.className="plate fixed";document.body.appendChild(box);EMB={id,box,fig:null};placeEmbed();capE.textContent="";capE.style.display="none";
- needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m)});box.classList.toggle("lite",!!S.lite)}},()=>toast("The lock could not load. Check your connection and try again."))}
+ needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m),ghost:!!(S.worn&&S.worn.hat==="crown-elements")});box.classList.toggle("lite",!!S.lite);
+  /* a readied Signet Ring (2 Dec 2026) solves the next lock opened */if(S.ready&&S.ready.ring){S.ready.ring=0;save();setTimeout(()=>{toast("The Signet Ring turns: the lock works itself.");if(EMB&&EMB.fig)EMB.fig.solve()},900)}}},()=>toast("The lock could not load. Check your connection and try again."))}
 function hideEmbed(){if(EMB){if(EMB.fig)EMB.fig.destroy();EMB.box.remove()}EMB=null;capE.style.display="none"}
 function plateEvent(id,m){if(!EMB||EMB.id!==id)return;if(m.step){if(!EMB.won)buzz(false);return}
 if(m.won){if(EMB.won)return;EMB.won=1;const first=!solved(id);if(first){S.solved.push(id);save()}sfxChime(true);setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1400);return}
 const t=(m.say||"").trim()||(m.prg||"").trim();if(capE.textContent!==t)capE.textContent=t;const dp=t?"block":"none";if(capE.style.display!==dp)capE.style.display=dp}
-function openLock(id){if(!lockGate(id))return;if(homeLock(id)){lockId=id;lockFrom=scene;LKF=null;fadeTo("lock",700,()=>showEmbed(id));return}lockId=id;lockFrom=scene;if(id===4)LK4=mkLock4();else if(FIGS[id])LKF=mkFig(id);else LK=mkLock();fadeTo("lock",700)}
+function openLock(id){if(!lockGate(id))return;if(S.ready&&S.ready.ring&&(id===1||id===4)&&!solved(id)){S.ready.ring=0;save();setTimeout(()=>{toast("The Signet Ring turns: the lock works itself.");try{id===1?(LK.AC=LK.BC=now(),win1()):win4()}catch(e){}},1600)}if(homeLock(id)){lockId=id;lockFrom=scene;LKF=null;fadeTo("lock",700,()=>showEmbed(id));return}lockId=id;lockFrom=scene;if(id===4)LK4=mkLock4();else if(FIGS[id])LKF=mkFig(id);else LK=mkLock();fadeTo("lock",700)}
 /* ---------- a general lock: a figure cut step by step ----------
    A lock is points (plate units, centre 0,0, radius 1), the given figure, and steps:
    line    drag one point to another                              {t:"line",a,b}
@@ -424,8 +425,14 @@ const hasLock=id=>id===1||id===4||homeLock(id);
 let lockFrom="doors",hallStack=[];
 /* finishing a lock for the first time takes you through it, into the room beyond (1 Dec 2026); a replay of a solved
    lock still returns you to where you were */
-function throughLock(id){if(!WR(id))return fadeTo(lockFrom,900);const from=(lockFrom==="hall"||lockFrom==="green")?hallId:lockFrom==="doors"?0:null;if(from===null)hallStack=[];enterHall(id,from)}
-function enterHall(id,via){const from=via!==undefined?via:scene==="hall"?hallId:scene==="doors"?0:null;crossWay(from,id);const k=hallStack.length;if(k>=2&&hallStack[k-2]===id)hallStack.pop();else hallStack.push(id);setView(id,from);hallId=id;CAM={x:entryX(id,from),z:Math.min(1.2,Math.max(0,roomGeo(id).RL-1.6)),target:null};VIEW.ty=VIEW.yaw=0; /* a step inside the door */fadeTo("hall",800);setTimeout(()=>{lockHint(id);save()},900)}
+/* after a first solve you stay where you were (2 Dec 2026): back in the room you opened the lock from, turned to face
+   its doorway, now open; a room can hold several locks, so you choose when to go through. From the front doors, the
+   doors scene shows the door swinging open as before. */
+function throughLock(id){if(lockFrom!=="hall")return fadeTo(lockFrom,900);fadeTo("hall",900,()=>faceDoor(id))}
+function faceDoor(id){const w=wayAt(hallId,id);if(!w)return;const F=curView().F;const p=toP(vframe(hallId,F),CAM.x,CAM.z);
+ RV[hallId]=viewOf(hallId,w.d);delete LEDGES[hallId];const G=roomGeo(hallId),d=RV[hallId].doors.find(o=>o.id===id);CURG=G; /* in line with the doorway, as far back from it as the room allows */
+ CAM.x=d?clamp((2*d.v-1)*G.RW,-(G.RW-.3),G.RW-.3):toV(vframe(hallId,w.d),p).x;CAM.z=0;CAM.target=null;VIEW.ty=VIEW.yaw=0;STRIP.in=false}
+function enterHall(id,via){if(statueDoor(id)){const m=mindOf(id);if(m&&!scholar())statueTap(m);else toast(`1.${id} ${NAMES[id]||""}: solved.`);return}const from=via!==undefined?via:scene==="hall"?hallId:scene==="doors"?0:null;crossWay(from,id);const k=hallStack.length;if(k>=2&&hallStack[k-2]===id)hallStack.pop();else hallStack.push(id);setView(id,from);hallId=id;CAM={x:entryX(id,from),z:Math.min(1.2,Math.max(0,roomGeo(id).RL-1.6)),target:null};VIEW.ty=VIEW.yaw=0; /* a step inside the door */fadeTo("hall",800);setTimeout(()=>{lockHint(id);save()},900)}
 /* (27 Nov 2026) coming into a room whose walls hold a lock you can open now: say which, and where it is from where you stand */
 function lockHint(n){if(scene!=="hall"||hallId!==n)return;const v=curView(),L=v.doors.filter(d=>d.id>0&&d.id<100&&doorState(d.id)==="amber"&&hasLock(d.id));if(!L.length)return;
  const where=d=>d.wall==="far"?"ahead":d.wall==="near"?"behind you (turn round)":d.s<0?"on your left":"on your right";toast(L.map(d=>`Lock 1.${d.id} ${NAMES[d.id]||""}: ${where(d)}`).join(" · "))}
