@@ -6,9 +6,9 @@
    you killed. The sky then turns slowly until you tap, which takes you back to the room. Look again any time. */
 let OBS=null,OBSLEFT=false;const OBSSHELF=[];
 /* the secret statue (2 Dec 2026): solving room 48's trap panel (the knight's tour) opens an alcove in the observatory
-   wall with a broken statue; ten fragments rebuild it (S.statues[48]) and it is Euclid: Discovered Euclid. No portrait
+   wall with a broken statue; ten fragments rebuild it (S.statues[1]) and it is Euclid: Discovered Euclid. No portrait
    of him survives from life, so like every image of Euclid this one is a later imagining. */
-const EUCLID={room:48,n:"Euclid",d:"lived around 300 BC",q:"There is no royal road to geometry.",src:"his reply to King Ptolemy I, as told by Proclus in his commentary on the Elements (5th century AD)",
+const EUCLID={room:1,n:"Euclid",d:"lived around 300 BC",q:"There is no royal road to geometry.",src:"his reply to King Ptolemy I, as told by Proclus in his commentary on the Elements (5th century AD)",
  a:"Euclid taught mathematics in Alexandria in the time of Ptolemy I, around 300 BC. His Elements gathered the geometry and number theory of his day into thirteen books, each result proved from a few definitions, postulates and common notions. Almost nothing is known of his life: the little we have comes from writers centuries later. The Elements was copied, translated and taught for more than two thousand years, and every proposition in this game is from its first book.",bronze:false,bust:false};
 /* the Book I relationship map, laid out as on the Constellation tab: columns by depth of reliance */
 function starMap(){const L=PROOFS_ALL(),dep={},d=id=>{if(dep[id]!=null)return dep[id];const p=L.find(x=>x.id===id);return dep[id]=p&&p.uses.length?1+Math.max(...p.uses.map(d)):0};
@@ -67,8 +67,8 @@ function obsRoom(g,W,H,T){const cx=W/2,fy=H*.78,Rx=W*.62,Ry=H*.16,wallH=H*.36,to
   if(!trapsOff(48)){const pw=as*.42,px0=ax0-pw/2,py0=ay-as*.78;for(let r=0;r<6;r++)for(let c=0;c<6;c++){g.fillStyle=(r+c)%2?"#8a6a3a":"#c9a55a";g.fillRect(px0+c*pw/6,py0+r*pw/6,pw/6,pw/6)}g.strokeStyle=`rgba(255,220,140,${.4+.3*Math.sin(T*3)})`;g.lineWidth=2;g.strokeRect(px0-3,py0-3,pw+6,pw+6);
    OBS.hits.push({kind:"panel",x0:ax0-as*.32,x1:ax0+as*.32,y0:ay-as*1.1,y1:ay})}
   else{g.fillStyle="#8a7f70";g.fillRect(ax0-as*.16,ay-as*.28,as*.32,as*.28);g.fillStyle="#a89c8a";g.fillRect(ax0-as*.19,ay-as*.3,as*.38,as*.04);
-   if(statueDone(48)&&window.STATUES)STATUES.draw(g,EUCLID,ax0,ay-as*.3-as*.62,as*.33);
-   else{const got=(S.statues||{})[48]||0;g.fillStyle="#cfc6b4";g.beginPath();g.moveTo(ax0-as*.1,ay-as*.3);g.lineTo(ax0-as*.07,ay-as*.3-as*.25*(.4+got/10));g.lineTo(ax0+as*.03,ay-as*.3-as*.18*(.4+got/10));g.lineTo(ax0+as*.1,ay-as*.3);g.closePath();g.fill();
+   if(statueDone(1)&&window.STATUES)STATUES.draw(g,EUCLID,ax0,ay-as*.3-as*.62,as*.33);
+   else{const got=(S.statues||{})[1]||0;g.fillStyle="#cfc6b4";g.beginPath();g.moveTo(ax0-as*.1,ay-as*.3);g.lineTo(ax0-as*.07,ay-as*.3-as*.25*(.4+got/10));g.lineTo(ax0+as*.03,ay-as*.3-as*.18*(.4+got/10));g.lineTo(ax0+as*.1,ay-as*.3);g.closePath();g.fill();
     g.fillStyle="#b9b0a0";g.fillRect(ax0+as*.12,ay-as*.06,as*.07,as*.05);g.fillRect(ax0-as*.24,ay-as*.04,as*.05,as*.04)}
    OBS.hits.push({kind:"euclid",x0:ax0-as*.32,x1:ax0+as*.32,y0:ay-as*1.1,y1:ay})}}
  /* the crown on its cushion, until you take it */

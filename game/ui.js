@@ -153,8 +153,8 @@ function onTilt(e){if(!S.tilt||e.alpha==null)return;const ang=(screen.orientatio
 function touchSteer(x){const u=(x-W/2)/(W/2);return Math.abs(u)<.12?0:clamp(u,-1,1)}
 function canvasDown(e){if(PINCH||(e.isPrimary===false&&e.pointerType==="touch")||(!e.replay&&now()-PINCHT<300&&e.pointerType==="touch"))return;if(e.button===2&&scene==="hall"){if(!looking()){RLOOK=true;try{cv.requestPointerLock()}catch(err){}}return}const x=looking()?W/2:e.clientX,y=looking()?H/2:e.clientY;audioInit();if(fade)return;
 if(scene==="title")return;if(MENU&&scene!=="map")return;if(scene==="intro")return endIntro();if(scene==="map")return mapTap(x,y);
-if(scene==="doors"){if(axSpotHit(x,y))return takeAx();if(swordSpotHit(x,y))return takeSword();const D=doorLayout();if(y<D.y0||y>D.y0+D.dh||x<D.x0||x>D.x0+D.tw){if(HOLD){HOLD=null;toast("You put the flask away.")}return}const id=x<D.x0+D.lw?1:4;
-if(vined(id)){const ox=D.x0+(id===1?0:D.lw);if(HOLD)return pour(id,x,y,(u,v)=>[ox+u*D.lw,D.y0+v*D.dh],false);return chopTap(id,x,y,(u,v)=>[ox+u*D.lw,D.y0+v*D.dh],false)}
+if(scene==="doors"){if(axSpotHit(x,y))return takeAx();if(swordSpotHit(x,y))return takeSword();const D=doorLayout();if(y<D.y0||y>D.y0+D.dh||x<D.x0||x>D.x0+D.tw){if(HOLD){HOLD=null;toast("You put the flask away.")}return}const id=1,ox0=x<D.x0+D.lw?0:D.lw; /* house v3: both leaves are lock 1 */
+if(vined(id)){const ox=D.x0+ox0;if(HOLD)return pour(id,x,y,(u,v)=>[ox+u*D.lw,D.y0+v*D.dh],false);return chopTap(id,x,y,(u,v)=>[ox+u*D.lw,D.y0+v*D.dh],false)}
 if(!solved(id))return openLock(id);if(doorOpenAmt(id)>=1){hallStack=[];enterHall(id)}return}
 if(scene==="lock"){cv.setPointerCapture(e.pointerId);return lockId===4?l4Down(x,y):FIGS[lockId]?figDown(x,y):lkDown(x,y)}
 if(scene==="hall"&&e.pointerType==="touch"&&!e.replay){const t=TL={x0:x,y0:y,lx:x,ly:y,moved:false,walk:false,steer:0};t.timer=setTimeout(()=>{if(TL===t&&!t.moved){t.walk=true;t.steer=touchSteer(t.lx);CAM.target=null}},HOLD_WALK_MS);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!S.touchHint2){S.touchHint2=1;save();toast("Tap to walk there or open. Hold to walk, steering with your finger. Swipe to look.")}return}
