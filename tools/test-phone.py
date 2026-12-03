@@ -1,25 +1,28 @@
-"""Test every lock on a simulated Android phone (Chrome's emulation of a Pixel 7: its screen, pixel ratio, Android
-Chrome user agent, touch only). A full Android emulator needs hardware virtualization; this is the stand-in.
+"""Test every lock on a simulated phone: Chrome's emulation of a device from Playwright's list (default iPhone 14: its
+screen, pixel ratio, iOS Safari user agent, touch only; or "Pixel 7" for Android). Safari's own engine (WebKit) and a
+full Android emulator are not available here, so this is the stand-in; a real device can still differ.
 
 Run from the repository folder, with the site served locally:
     python3 -m http.server 8767 &
-    python3 tools/test-android.py [port]
+    python3 tools/test-phone.py [port] ["iPhone 14" | "Pixel 7" | any Playwright device name]
 Needs Python Playwright and Chrome or Chromium (set CHROME=/path/to/chrome if Playwright's own browser is missing).
 
-For each lock 1-48 it starts a game with the locks before it solved, opens the lock from the front doors and checks:
+For each lock 1-48 it starts a game with the locks before it solved, opens lock 1 at the front doors and every other
+lock from the room whose wall holds it (house v3), and checks:
   - Lock 1 (front door, drawn on the game canvas): real touch sweeps draw both circles and real touch drags join
     AC and BC; the lock must open.
-  - Lock 4 (front door): it opens, answers a touch drag, and its win runs.
+  - Lock 4 (in room 1, drawn on the canvas): it opens, answers a touch drag, and its win runs.
   - Every other lock (the proposition's own figure on the bronze plate): the plate opens, a real touch drag lands on
     the figure without error, then the proof is solved in the plate and the lock must count as solved.
 It reports the time to open each plate, the slowest frame while solving, page errors, and saves a picture of each
-finished plate in /tmp/android-locks/ (made into one sheet, /tmp/android-locks/sheet.png, if Pillow is installed).
+finished plate in /tmp/phone-locks/ (made into one sheet, /tmp/phone-locks/sheet.png, if Pillow is installed).
 """
 import asyncio, os, sys, json, math, pathlib
 from playwright.async_api import async_playwright
 
 PORT = sys.argv[1] if len(sys.argv) > 1 else "8767"
-OUT = pathlib.Path("/tmp/android-locks")
+DEVICE = sys.argv[2] if len(sys.argv) > 2 else "iPhone 14"
+OUT = pathlib.Path("/tmp/phone-locks")
 
 
 async def main():
@@ -27,7 +30,7 @@ async def main():
     async with async_playwright() as p:
         exe = os.environ.get("CHROME")
         b = await (p.chromium.launch(executable_path=exe, args=["--no-sandbox"]) if exe else p.chromium.launch())
-        dev = dict(p.devices["Pixel 7"])
+        dev = dict(p.devices[DEVICE])
         rows, bad = [], []
         for n in range(1, 49):
             ctx = await b.new_context(**dev)
@@ -35,7 +38,7 @@ async def main():
             cdp = await ctx.new_cdp_session(pg)
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            save = {"solved": list(range(1, n)), "mode": "scholar", "seenIntro": True, "muted": True}
+            save = {"solved": list(range(1, n)), "mode": "scholar", "seenIntro": True, "muted": True, "wv": 3}
             await pg.add_init_script(f"localStorage.setItem('elemGeoGame1', JSON.stringify({json.dumps(save)}))")
             await pg.goto(f"http://127.0.0.1:{PORT}/game.html")
             await pg.wait_for_timeout(700)
@@ -43,7 +46,10 @@ async def main():
             ok, note, t_open, worst = False, "", 0, 0
             try:
                 t0 = await pg.evaluate("performance.now()")
-                await pg.evaluate(f"go('doors');openLock({n})")
+                if n == 1:
+                    await pg.evaluate("go('doors');openLock(1)")
+                else:   # from the room whose wall holds it
+                    await pg.evaluate(f"(()=>{{const h=hostOf({n});hallStack=[h];hallId=h;setView(h,null);CAM={{x:0,z:0,target:null}};go('hall');openLock({n})}})()")
                 if n == 1:
                     await pg.wait_for_timeout(1500)
                     g = await pg.evaluate("(()=>{const {R,cx,cy}=lockGeo();return [R,cx,cy]})()")
@@ -107,7 +113,7 @@ async def main():
             print(f"lock {n:2d}: {'ok ' if ok and not errs else 'BAD'} open {t_open:5d} ms  slowest frame {worst:4d} ms  {note}", flush=True)
             await ctx.close()
         await b.close()
-    print(f"\n{48 - len(bad)} of 48 locks passed" + (f"; check {bad}" if bad else ""))
+    print(f"\n{DEVICE}: {48 - len(bad)} of 48 locks passed" + (f"; check {bad}" if bad else ""))
     try:
         from PIL import Image
         fs = sorted(OUT.glob("lock*.png"))

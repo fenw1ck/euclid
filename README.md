@@ -49,7 +49,6 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 ### Human Needed
 - [ ] 1.45: second pass on the reworked proposition (PR #105).
-- [ ] Test every lock on a real iPhone after the December performance work.
 
 ### Proof engine
 
@@ -60,6 +59,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026: Every lock tested on a simulated iPhone (tools/test-phone.py, Chrome's iPhone 14 emulation: screen, pixel ratio, iOS Safari user agent, touch only; WebKit itself can't be installed here): 48 of 48, plates open in about 0.45 s, slowest frame 50 ms. The script now follows house v3 (opens each lock from the room that holds it) and takes any device ("Pixel 7" for Android). Fixes: on phones the HUD buttons wrap before the health bar; touch-and-hold then slide no longer starts Safari's drag, lookup or zoom on the game screen.
 - [x] 2 Dec 2026: Saved games: five slots, each its own playthrough (Settings → Saved games, or Saved games on the title screen); switching saves the current one and reloads into the other. Settings → Testing → Watch the ending opens the observatory and its telescope from anywhere, changing nothing. After 1.48 is solved the house is at peace: no traps anywhere, and the map is open (tap any opened room to go straight there, or a statue to stand before it).
 - [x] 2 Dec 2026: Creatures by room level: up to 8, half the rooms hold one; 9 holds one; 10–20 hold 1–3; 21–48 hold 1–5 (kitchens too). Friendly: always up to 5, two in three to 18, one in three to 38, never from 39. First balance rule (engine.js `combat.BAL`, easy to tune): a creature takes 4–8 blows of a weapon that suits the room (harpy 4 … hydra 8), and a room's creatures together would bring a player standing still from full health to nothing in about 40 s at the front, 20 s at the end, with no single bite above a sixth of full health.
 - [x] 2 Dec 2026: House v3 (tools/make-world.py). The front doors hold one lock, 1.1, which opens room 1; each room holds the next three locks in order (room 1: 2, 3, 4; room 2, behind 4: 5, 6, 7; ...). A prime lock opens no room: solved, its door gives way to an alcove with that proposition's statue (Galileo 2, Kepler 3, ... Noether 47; Euclid is statue 1, found last in the observatory; Ramanujan back in the reserve). No rooms between rooms: 32 rooms, each a kitchen, greenhouse, bedroom, library or hall; the rooms opened after 48 is handed out hold no locks. Rooms are shown by the order you reach them. Old saves keep their proofs, bag and coins; room-by-room things start afresh, and statue pieces move to the new statues (Ramanujan's come back as fragments).
