@@ -58,6 +58,7 @@ Projects that are not a priority for Euclid but are wanted.
 ### Proof engine
 
 ### Game
+- [ ] Report-a-problem button (3 Dec 2026 ticket): a 🐞 button on every screen, on by default (Settings can hide it); it takes a picture of the screen and the details needed to reproduce, and opens the Request Builder (fenw1ck/Claude-API-Optimization) filled in as a "Something is broken" ticket, to be opened as a GitHub issue in fenw1ck/euclid. Offline reports are kept and offered again. Step 1, the button: done 3 Dec 2026 (checked on a simulated iPhone 14: shown on the title and in rooms and locks; the picture includes the lock's figure; the report carries build, device, screen, room, lock, mode and recent messages; Make the ticket opens the Request Builder link; offline it is kept and offered again; the Settings switch hides it). Step 2: the Request Builder reads the report (`?bug=euclid`). Later: a short video of the last seconds, a bug label for Claude's queue, sending by the phone's share sheet for testers without GitHub.
 
 ## Completed
 
