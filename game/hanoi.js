@@ -23,7 +23,7 @@ function hanoiOpen(){const room=hallId;if(hanoiDone(room)){toast("You freed the 
  cv.onpointerup=e=>{if(!HAN||!HAN.drag)return;const d=HAN.drag,to=post(at(e)),T=HAN.posts[to];HAN.drag=null;
   if(to!==d.from){if(T.length&&T[T.length-1]<d.s)msg("A bigger dish can't go on a smaller one.");else{HAN.posts[d.from].pop();T.push(d.s);HAN.moves++;sfxChime(false);status();
    if(HAN.posts[2].length===nd){draw();win();return}}}draw()};
- const win=()=>{S.hanoi=S.hanoi||{};S.hanoi[room]=today();const ok=id=>{const it=itemById(id);return it&&tierOK(it,lv)},pool=Object.keys(ITEMCSV).filter(id=>/^(dish-|cooked-)/.test(id)&&ok(id)),got=[];
+ const win=()=>{S.hanoi=S.hanoi||{};S.hanoi[room]=today();if(nd===5&&HAN.moves===best)S.hanBest5=1;achAdd("han",room);const ok=id=>{const it=itemById(id);return it&&tierOK(it,lv)},pool=Object.keys(ITEMCSV).filter(id=>/^(dish-|cooked-)/.test(id)&&ok(id)),got=[];
   for(let k=0;k<3;k++){const id=pool.length?pool[Math.floor(Math.random()*pool.length)]:"dish-potato-baked";if(addInv(id))got.push(itemById(id).name);else(S.drops[room]=S.drops[room]||[]).push({uid:"h"+Date.now()+k,id,x:CAM.x,z:CAM.z+1.4})}
   save();bagIcon();sfxChime(true);msg(HAN.moves===best?`Done in ${best} moves, the fewest possible!`:`Done in ${HAN.moves} moves.`);setTimeout(()=>{o.style.display="none";HAN=null;toast(`The blue china is free. The kitchen gives you: ${got.length?got.join(", "):"three dishes, set on the floor (your bag is full)"}.`)},1500)};
  document.getElementById("hanr").onclick=()=>{if(HAN){HAN.posts=[[...Array(nd).keys()].map(i=>nd-i),[],[]];HAN.moves=0;status();draw()}};

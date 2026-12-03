@@ -99,11 +99,12 @@ let STRIP={in:false},PEND=null,DOORZ={};
 function amphoraBlocks(n){const L=S.drops[n]||[],a=L.find(d=>d.id==="amphora"||d.id==="amphora-burnt");if(!a)return false;if(a.id==="amphora"){a.id="amphora-burnt";save();toast("The flames break on the amphora. Scorched, it stays where it stands.")}else toast("The scorched amphora takes the flames.");sfxClang();return true}
 const platesOff=n=>(S.platesOff||{})[n]===today();
 function stripTick(){if(PEND&&!CAM.target){const f=PEND;PEND=null;f();return}const t=armTrap(hallId);if(!t)return;const pz=PZ();if(pz<t.z0||pz>t.z1){STRIP.in=false;return}if(STRIP.in)return;STRIP.in=true;
- if(ghostOn()||PLY.base>.05)return;               /* a ghost, or up on the ledge beside it */
- if(t.kind==="floor"&&PLY.y>.05)return;           /* jumped the spikes */
- if(t.kind!=="floor"&&amphoraBlocks(hallId))return;
+ const dodge=()=>{S.dodged=(S.dodged||0)+1;save();achCheck(true)};   /* achievements: passing an armed trap unhurt */
+ if(ghostOn()||PLY.base>.05)return dodge();       /* a ghost, or up on the ledge beside it */
+ if(t.kind==="floor"&&PLY.y>.05)return dodge();   /* jumped the spikes */
+ if(t.kind!=="floor"&&amphoraBlocks(hallId))return dodge();
  FX.push({kind:t.kind==="floor"?"spikes":"flame",x:CAM.x,z:pz,t0:now()});
- if(!shieldBlock())hurt(EN.traps.BACKTRACK_DMG,t.kind==="floor"?"spikes from the floor":"flames from the walls",t.kind==="floor"?null:"fire")}
+ if(shieldBlock())dodge();else hurt(EN.traps.BACKTRACK_DMG,t.kind==="floor"?"spikes from the floor":"flames from the walls",t.kind==="floor"?null:"fire")}
 function shieldBlock(){S.shieldHits=S.shieldHits||{};const worn=S.worn&&S.worn.shield==="shield-bronze",i=worn?-2:S.inv.indexOf("shield-bronze");
  if(i!==-1){const h=(S.shieldHits["shield-bronze"]||0)+1;if(h>=3){if(worn)delete S.worn.shield;else S.inv.splice(i,1);S.shieldHits["shield-bronze"]=0;toast("Your Bronze Shield takes the blow, and splits.")}else{S.shieldHits["shield-bronze"]=h;toast(`Your Bronze Shield takes the blow (${3-h} left).`)}sfxClang();save();bagIcon();return true}
  if(S.worn&&S.worn.cape&&S.capeDay!==today()){S.capeDay=today();save();sfxRustle();toast("Your cape takes the blow. It can do that once a day.");return true}return false}
@@ -195,7 +196,7 @@ const cookOut=r=>r.id==="potato-baked"||/^cooked-/.test(r.id)?r.id:"dish-"+r.id;
 function cookStart(){const r=COOK.list[COOK.sel];if(!r)return;if(COOK.src==="fire"&&!EN.fuel.pay(S,EN.cook.WOOD_PER_UNIT)){toast(`Not enough firewood: a dish takes ${EN.cook.WOOD_PER_UNIT}. Chop vines for kindling, fell a fruit tree, or buy firewood.`);return}
  COOK.run={r,checks:EN.cook.checks(r,Math.floor(Math.random()*1e4)),i:0,t0:now(),res:null};renderCook();hudUpdate()}
 function cookStop(){const R=COOK&&COOK.run;if(!R||R.res)return;const c=R.checks[R.i],x=EN.cook.marker((now()-R.t0)/1000,c.speed);c.ok=EN.cook.hit(c,x);c.at=x;
- const done=ok=>{const use=[...R.r.use].sort((a,b)=>b-a);use.forEach(i=>S.inv.splice(i,1));const out=ok?cookOut(R.r):"burnt";S.inv.push(out);save();bagIcon();R.res=ok?`Done: ${itemById(out).name}, in your bag.`:`Burnt: the ${c.label.replace(/_/g," ")} check missed. A burnt lump is in your bag.`;sfxChime(ok);renderCook()};
+ const done=ok=>{const use=[...R.r.use].sort((a,b)=>b-a);use.forEach(i=>S.inv.splice(i,1));const out=ok?cookOut(R.r):"burnt";if(ok){S.cookN=(S.cookN||0)+1;S.recipes=S.recipes||{};S.recipes[R.r.id]=1;setTimeout(()=>achCheck(true),50)}S.inv.push(out);save();bagIcon();R.res=ok?`Done: ${itemById(out).name}, in your bag.`:`Burnt: the ${c.label.replace(/_/g," ")} check missed. A burnt lump is in your bag.`;sfxChime(ok);renderCook()};
  if(!c.ok)return done(false);R.i++;R.t0=now();sfxChime(false);if(R.i>=R.checks.length)done(true)}
 function cookDraw(){const R=COOK&&COOK.run,cv=document.getElementById("cookc");if(!R||!cv)return;const g=cv.getContext("2d"),Wd=480;g.clearRect(0,0,cv.width,cv.height);
  R.checks.forEach((c,i)=>{const y=20+i*44;g.fillStyle="#3a2a18";g.fillRect(140,y,Wd,26);g.fillStyle=c.ok===false?"#d85a4a":c.ok?"#6ab04a":i===R.i?"#e0b040":"#8a7a4a";g.fillRect(140+c.lo*Wd,y,(c.hi-c.lo)*Wd,26);g.fillStyle="#f3e6c4";g.font="16px Georgia";g.fillText(c.label.replace(/_/g," "),10,y+19);
