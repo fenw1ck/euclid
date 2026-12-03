@@ -62,6 +62,11 @@ Projects that are not a priority for Euclid but are wanted.
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026 (late): Three fixes from the user's play.
+  - **1.48:** no more folding a square in half (not a move any proposition builds). After joining DC, the learner swings DC round C onto CB (the swing of Propositions 2 and 3): it lands on B, so DC = BC, with the reason from Proposition 47 in the step's words. Then the flip (Proposition 8) as before.
+  - **Replaying a lock:** the HUD's ↺ Lock button is gone (it opened the lock numbered like the room, which looked random). Solved Puzzles has "Do it again myself" on each solved proposition, beside Solve it for me.
+  - **Menu tabs** sit on the open panel as its top edge (same width, no gap), so they are easy to find.
+  Build 20261204n.
 - [x] 2 Dec 2026 (late): 1.47: C can be swung down to make BD again. Once the square on BA was built, the later line FC became ready, and a point with its own move waiting kept that move, so pressing C started a dotted line to F instead of the glowing swing. Now a point keeps only a move that comes before the swing in the proof (figure.js). Reproduced and fixed with a touch drag on a phone-sized screen. Build 20261204m.
 - [x] 2 Dec 2026 (late): 1.39 and 1.40: the arrow for pulling the triangle out (EBC in 1.39, FCE in 1.40) now points straight down, out of the figure and away from AECB, and Solve pulls it that way; it used to point up and to the side, across the figure. New piece option `aim:[dx,dy]`. Build 20261204l.
 - [x] 2 Dec 2026 (late): 1.22 fixes from the user's play. Each cut takes its own given line's colour (GJ = AB blue, JK = CD orange, KM = EF green) instead of all three one pink, which read as one line GM: a line swung round by a short Proposition 3 joins the equal pair it was carried from (figure.js, rot). M can be grabbed for the circle through M again: the carried end of EF, a helper point, lay exactly on M and took the grab; helper points now count as a little further away when the finger picks a point. Thumbnails remade (22, 23 and 46 changed colours). Build 20261204k.
