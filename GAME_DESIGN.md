@@ -130,7 +130,7 @@ About 38 seconds; skippable at any moment with any key, click or tap. The four l
 - **Every hall is a room of one type**, chosen at random the first time you walk into it after solving its lock, and kept in the save (`S.rooms`). Types now: **corridor** (stone, paintings, windows), **greenhouse** (glass walls and roof with glazing bars, grass floor, a flagstone path down the middle, dirt beds of plants along both walls, grass tufts) and **library** (panelled walls lined with bookshelves, a painting every third bay, wall-to-wall red carpet with a runner, armchairs with side tables and lit lamps). Bedroom, pantry, bathroom and kitchen can follow as more types in `ROOMTYPES` / `ROOMLOOK`.
 - **One view and one set of mechanics for every room:** the corridor's perspective, doors, locks, vines, statues and lights. Rooms differ in surfaces (`roomSurfaces`) and furnishings (`roomThings`).
 - **Walking:** WASD or the arrow keys, a controller (left stick or d-pad), or tap the floor where you want to go. You walk down the room and from side to side; doors and paintings still respond to taps from wherever you stand. Entering a room starts you at its entrance.
-- Glass doors lead straight into the neighbouring room again. (The top-down garden walk from 24 Nov, `enterGreen`, is no longer reached from the halls.)
+- Glass doors lead straight into the neighbouring room again. (The top-down garden walk from 24 Nov was deleted on 2 Dec 2026, with `garden.js`.)
 - Art: `furniture.js` (bookshelf, armchair, side table) and `plants.js` from Art-Assets.
 - **Bedroom** (built, 25 Nov 2026): a square room (about 4.4–6 m across). Its floor is always indoor (stone or wood) with a carpet. It always has one bed, or two side by side against the far wall (a bunk bed counts as one), chosen from canopy, tree of life, art deco, four-post, bunk and Japanese futon. A nightstand with drawers stands by the bed (two beds share the one between them, and the second gets its own); on it a nightlight: a cylinder, a sphere or a jar of fireflies. It may have a mobile over the bed (propeller planes, woodland creatures or space), a bookcase, an armchair and the hall's statues. Lighting comes from the hall's light style plus the nightlights. Beds and nightstands are the places to hide coins and items later.
 - **Room sizes:** rooms differ in width (corridor 2.6–3.6 m, greenhouse 3–4.6 m, library 3.2–4.8 m) and bedrooms are square. The hall layout (lights, paintings, statues) is designed on a 3 m × 13 m corridor and stretched to each room's size. Doors are not part of that layout: they come from the plan (section 3d).
@@ -239,65 +239,8 @@ About 38 seconds; skippable at any moment with any key, click or tap. The four l
 - **Scrolls** are single-use guides. Inside a lock, a scroll makes the light run ahead of your hand through each step, so you can follow it. This reuses the site's Solve/Step hand.
 - **Clothes** dress your character: necklace, sword, boots, cape, gloves, crown. Most are ornamental; boots speed walking, and charm necklaces give fire or poison immunity or heal over time. Fire is the wall flames and flame traps; poison is the fog traps.
 
-### The items (all in `ITEMS` in the code)
-
-| # | Item | Kind | Price | Description |
-|---|---|---|---|---|
-| 1 | Scroll of Circles | scroll | 15 | Light runs ahead of your hand through any lock built from circles (Props 1–3, 22). |
-| 2 | Scroll of the Straightedge | scroll | 15 | Shows each cut and join before you make it, for the line locks (Props 9–12). |
-| 3 | Scroll of Angles | scroll | 20 | Guides the hand through the angle locks (Props 13–26). |
-| 4 | Scroll of Parallels | scroll | 25 | Traces the lines that never meet (Props 27–34). |
-| 5 | Scroll of Equal Areas | scroll | 30 | Shows which shape slides onto which (Props 35–45). |
-| 6 | Scroll of Squares | scroll | 40 | The last three locks, step by glowing step (Props 46–48). |
-| 7 | Lapis Pendant | necklace | 12 | A blue stone cut as a perfect hexagon on a braided cord. |
-| 8 | Golden Ratio Torc | necklace | 30 | A neck ring whose spirals grow by the same proportion every turn. |
-| 9 | Bronze Gnomon Blade | sword | 18 | Its blade casts a shadow that tells the hour. Ornamental, and sharp only in theory. |
-| 10 | Starmetal Sword | sword | 40 | Forged from a fallen star; its edge is a perfectly straight line. |
-| 11 | Scholar's Sandals | boots | 8 | Strapped sandals: walk ×1.25. Found once, in hall 3. |
-| 12 | Greaves of the Long Stair | boots | 22 | Bronze shin guards etched with a staircase of squares. |
-| 13 | Indigo Night Cape | cape | 14 | Dyed the colour of the sky before the stars were joined. |
-| 14 | Constellation Cloak | cape | 35 | Its stitching maps the 48 stars and every line between them. |
-| 15 | Linen Drafting Gloves | gloves | 6 | Keep the chalk off your fingers and the fingers off the chalk. |
-| 16 | Gilded Gauntlets | gloves | 28 | The fingertips glow faintly gold, as if they remember every figure. |
-| 17 | Laurel Wreath | crown | 10 | Given to those who prove what others only suspect. |
-| 18 | Crown of the Elements | crown | 60 | Five points for five postulates. Found only in the deepest halls. |
-| 19 | Silver Chalice | treasure | 16 | Its rim is a perfect circle; its stem, a perfect line. |
-| 20 | Brass Astrolabe | treasure | 34 | Turn the rings and the stars line up, much as they did at the gate. |
-| 21 | Iron Compass | treasure | 20 | A drawing compass that collapses when lifted, just as Euclid's did. |
-| 22 | Ebony Straightedge | treasure | 20 | No markings at all. It can join, but it cannot measure. |
-| 23 | Tortoiseshell Lyre | treasure | 26 | Its strings are tuned in whole-number ratios. |
-| 24 | Mosaic Tile | treasure | 5 | A single blue triangle from a floor long since buried. |
-| 25 | Painted Amphora | treasure | 14 | Black figures walk around it, forever drawing circles. |
-| 26 | Bronze Oil Lamp | treasure | 9 | Still holds a little oil. It smells of old libraries. |
-| 27 | Signet Ring | treasure | 24 | The seal is a triangle inside a circle inside a square. |
-| 28 | Papyrus Map | treasure | 18 | A plan of the halls, though some corridors are drawn where none exist yet. |
-| 29 | Marble Bust Fragment | treasure | 30 | A bearded face, chipped at the nose. Possibly a geometer. |
-| 30 | Glass Hourglass | treasure | 22 | The sand falls in a perfect cone, every time. |
-| 31 | Bronze Ax | tool | — | Cuts back the vines on a door you may open, in ten strikes. Found by the front doors; never sold. |
-| 32 | Iron Ax | tool | 30 | A forged iron head on hickory: six strikes. |
-| 33 | Starmetal Ax | tool | 60 | Forged from a fallen star: three strikes. |
-| 34 | Wayfarer's Boots | boots | 30 | Laced hunting boots: walk ×1.5. Found once, in hall 15, after the sandals. |
-| 35 | Winged Sandals | boots | 70 | Hermes' sandals: walk ×1.8. Found once, in hall 30, after the boots. |
-| 36 | Linen Chiton | shirt | 8 | A plain linen tunic with a blue border. |
-| 37 | Wool Trousers | pants | 8 | Warm, scratchy and good for long corridors. |
-| 38 | Weed Killer (weak) | potion | 6 | Withers 4/10 of a door's vines. Kills a plant. One use. |
-| 39 | Weed Killer (strong) | potion | 14 | Withers 7/10 of a door's vines. Kills a plant. One use. |
-| 40 | Weed Killer (strongest) | potion | 28 | Withers all of a door's vines. Kills a plant. One use. |
-| 41 | Chest | container | 12 | Once emptied, carry it and set it down in any room. |
-| 42 | Health Potion | potion | 10 | Rose-pink, bronze caduceus stopper. Drink: +25 health. |
-| 43 | Greater Health Potion | potion | 22 | Red, silver caduceus. Drink: +50 health. |
-| 44 | Supreme Health Potion | potion | 45 | Deep crimson, glowing, gold caduceus. Drink: full health. Rare in rooms. |
-| 45 | Rucksack | pack | 40 | The bag holds 24. Bought once at the statue; not a bag item. |
-| 46 | Expedition Pack | pack | 90 | The bag holds 32. Sold once you have the Rucksack. |
-| 47 | Ember Charm | necklace | 15 | One lick of flame on a bronze chain. Fire immunity 30%. Shop. |
-| 48 | Twin Flame Pendant | necklace | 35 | Two licks of flame, silver chain. Fire immunity 60%. |
-| 49 | Triple Flame Amulet | necklace | 80 | Three licks of flame, gold chain. Fire immunity 98%. Rare. |
-| 50 | Antidote Drop | necklace | 15 | A green drop with a skull and crossbones. Poison immunity 30%. Shop. |
-| 51 | Heart of Antidote | necklace | 35 | Two green drops making a heart. Poison immunity 60%. |
-| 52 | Tulip of Antidote | necklace | 80 | Three green drops making a tulip. Poison immunity 98%. Rare. |
-| 53 | Gentle Caduceus | necklace | 20 | Bronze caduceus. Heals 1 health a minute while worn. Shop. |
-| 54 | Effective Caduceus | necklace | 45 | Silver caduceus. Heals 3 health a minute. |
-| 55 | Reckless Caduceus | necklace | 90 | Gold caduceus. Heals 10 health a minute. Rare. |
+### The items: `items.csv`
+Every item (132 on 2 Dec 2026: clothes, scrolls, potions, treasure, tools, packs, food, dishes, weapons, fuel) is one row of `items.csv`, with its picture in `icons/items/`. The game reads the table when it starts, so a price, a description or an attribute is changed there, not in the code. Columns and attribute keys are explained at the top of `tools/make-items.py`.
 
 ### Built (25 Nov 2026): items in rooms, the bag, the wardrobe, the shop, weed killer
 - **Rooms:** every room holds 1–3 items, picked per room type (`KINDROOMS`, `ITEMROOMS`; 0 keeps a kind out, e.g. no scrolls in greenhouses, no tools anywhere). About one room in three has a chest: coins (`coinRoll`) plus one random item. An empty chest is an item: carry it, place it in another room.

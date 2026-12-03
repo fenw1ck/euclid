@@ -13,7 +13,7 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.12,Draw a perpendicular from a point off a line,Dropped a perpendicular from the point to the line!,9,2,1,1,82%,choose a point; 1 watched frame,circ drop eqtri flip hollow line place
 1.13,Angles on a straight line,Angles along a straight line make two right angles!,11,1,0,1,92%,1 watched frame,eqtri hmerge hollow line
 1.14,Two angles that make a straight line,Angles that make two right angles lie on one straight line!,8,1,0,1,89%,1 watched frame,eqtri ext hollow line raise stretch
-1.15,Vertical angles are equal,"When two lines cross, opposite angles are equal!",8,1,0,1,89%,1 watched frame,ext hollow line spinw
+1.15,Vertical angles are equal,"When two lines cross, opposite angles are equal!",8,1,0,1,89%,1 watched frame,hollow line spinw
 1.16,The outside angle is bigger,The outside angle is bigger than either inside opposite angle!,12,1,0,1,92%,1 watched frame,circ drop eqtri ext gemin line reach turn
 1.17,Two angles of a triangle are less than two right angles,Any two angles of a triangle make less than two right angles!,6,1,0,1,86%,1 watched frame,ext gemin hollow
 1.18,The greater side has the greater angle opposite it,The longer side faces the bigger angle!,6,1,0,1,86%,1 watched frame,circ gemin line
@@ -32,19 +32,19 @@ Prop,Name,Win message,User steps,Engine steps,Taps,Watched frames,Hands-on share
 1.30,Parallel to the same line means parallel to each other,"Parallel to the same line, parallel to each other!",3,3,2,1,50%,choose a point ×2; 1 watched frame,gemin line place
 1.31,Draw a parallel through a point,A parallel line through any point!,5,2,1,1,71%,choose a point; 1 watched frame,ext gemin lay line place
 1.32,Angles of a triangle add to two right angles,The angles of a triangle make two right angles!,8,1,0,1,89%,1 watched frame,angcopy ext gemin hollow line
-1.33,Joining the ends of equal parallel lines,Equal and parallel on both sides!,4,2,0,2,67%,2 watched frames,gemin line
-1.34,Opposite sides and angles of a parallelogram,"Opposite sides and angles match, and the diagonal halves it!",3,2,0,2,60%,2 watched frames,gemin line
-1.35,"Same base, same parallels: equal parallelograms","Same base, same parallels, same area!",5,1,0,1,83%,1 watched frame,lay line piece
+1.33,Joining the ends of equal parallel lines,Equal and parallel on both sides!,5,1,0,1,83%,1 watched frame,gemin line spin
+1.34,Opposite sides and angles of a parallelogram,"Opposite sides and angles match, and the diagonal halves it!",4,1,0,1,80%,1 watched frame,gemin line spin
+1.35,"Same base, same parallels: equal parallelograms","Same base, same parallels, same area!",8,1,0,1,89%,1 watched frame,gemin lay line piece
 1.36,"Equal bases, same parallels","Equal bases, same height, same area!",4,1,0,1,80%,1 watched frame,line morph
-1.37,Triangles on the same base between parallels,Slide the top along a parallel: the area stays the same!,5,2,1,1,71%,Prop 31; 1 watched frame,angcopy line morph par spin
+1.37,Triangles on the same base between parallels,Slide the top along a parallel: the area stays the same!,10,1,0,1,91%,1 watched frame,angcopy gemin lay line piece spin
 1.38,Triangles on equal bases between parallels,"Equal bases, same height: equal triangles!",5,2,1,1,71%,Prop 31; 1 watched frame,angcopy line morph par spin
-1.39,Equal triangles on one base lie between parallels,Equal triangles on one base lie between parallels!,8,1,0,1,89%,1 watched frame,angcopy home line morph piece wrong
-1.40,Equal triangles on equal bases lie between parallels,Equal triangles on equal bases lie between parallels!,8,1,0,1,89%,1 watched frame,angcopy home line morph piece wrong
+1.39,Equal triangles on one base lie between parallels,Equal triangles on one base lie between parallels!,8,1,0,1,89%,1 watched frame,home line morph piece wrong
+1.40,Equal triangles on equal bases lie between parallels,Equal triangles on equal bases lie between parallels!,8,1,0,1,89%,1 watched frame,home line morph piece wrong
 1.41,A parallelogram is double a triangle,A parallelogram is double the triangle on its base!,3,1,0,1,75%,1 watched frame,line morph spin
-1.42,Make a parallelogram equal to a triangle,A triangle reshaped into a parallelogram with any angle!,14,2,1,1,88%,Prop 31; 1 watched frame,angcopy drop eqtri lay line morph par spin
-1.43,Complements of a parallelogram,The complements are equal!,9,3,2,1,75%,choose a point; Prop 31; 1 watched frame,angcopy line par piece place spin
-1.44,Apply a parallelogram to a line,Any area can be laid along any line!,20,2,1,1,91%,Prop 31; 1 watched frame,angcopy carry drop eqtri ext gemin lay line par
-1.45,A parallelogram equal to any straight-sided figure,Any straight-sided figure can become a parallelogram!,19,8,1,7,70%,Prop 42; 7 watched frames,carry drop eqtri ext lay line pgram
+1.42,Make a parallelogram equal to a triangle,A triangle reshaped into a parallelogram with any angle!,10,3,2,1,77%,Prop 10; Prop 31; 1 watched frame,angcopy lay line midp morph par spin
+1.43,Complements of a parallelogram,The complements are equal!,9,2,1,1,82%,choose a point; 1 watched frame,line piece place spin swiv
+1.44,Apply a parallelogram to a line,Any area can be laid along any line!,12,1,0,1,92%,1 watched frame,ext gemin line morph swiv
+1.45,A parallelogram equal to any straight-sided figure,Any straight-sided figure can become a parallelogram!,26,2,1,1,93%,Prop 42; 1 watched frame,carry drop eqtri ext hollow lay line morph pgram swiv
 1.46,A square on a line,A square on any line!,11,2,1,1,85%,Prop 31; 1 watched frame,angcopy carry eqtri gemin hollow line par rot
 1.47,The Pythagorean theorem,The square on the long side equals the other two squares!,16,6,3,3,73%,Prop 11; Prop 46 ×2; 3 watched frames,angcopy eqtri line morph perp rot spin sq
-1.48,Converse of the Pythagorean theorem,Squares that add up mean a right angle!,7,2,0,2,78%,2 watched frames,carry eqtri flip line rot
+1.48,Converse of the Pythagorean theorem,Squares that add up mean a right angle!,9,1,0,1,90%,1 watched frame,carry eqtri flip line morph rot

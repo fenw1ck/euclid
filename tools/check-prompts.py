@@ -38,6 +38,7 @@ TEMPLATES = {
     "Drop it on the corner ${d.k.b[0]}.": ("stretch", "o.pairs.flat().map(w=>w[0])"),
     "Drop it on the corner ${op.to[0]}.": ("gemin", "[o.to[0]]"),
     "Drag the triangle so ${d.op.tri[0]} lands on ${d.op.to[0]}.": ("lay", "[o.tri[0],o.to[0]]"),
+    "Not parallel yet: turn it until the angles at ${d.op.p} match the coloured angles at ${d.op.tt}.": ("swiv", "[o.p,o.tt]"),
 }
 # the points a template would name, in every proposition: those with no letter on the figure
 NAMES = """async ([id,c,tps])=>{CASE[id]=c;load(id);await solveAll();for(let k=0;k<300&&!W.won;k++)await new Promise(r=>setTimeout(r,20));

@@ -73,7 +73,11 @@ const combat={
   WEAPONS:{knife:{name:'Knife',reach:1.3,rate:.45,dmg:6},sword:{name:'Sword',reach:1.9,rate:.75,dmg:11},staff:{name:'Staff',reach:2.4,rate:.95,dmg:8}},
   MATERIALS:{bronze:{name:'Bronze',mult:1,dur:18,price:1},iron:{name:'Iron',mult:1.5,dur:32,price:2.2},starmetal:{name:'Starmetal',mult:2.2,dur:55,price:4.5}},
   PRICE:{knife:10,sword:22,staff:14},FIST:{dmg:2,reach:1.1,rate:.6},
-  weapon(id){const m=String(id||'').match(/^weapon-(knife|sword|staff)-(bronze|iron|starmetal)$/);if(!m)return null;const W=combat.WEAPONS[m[1]],M=combat.MATERIALS[m[2]];
+  /* two one-off blades (2 Dec 2026): the Bronze Gnomon Blade (rooms 5-20, weak) and the Starmetal Sword of the Fallen
+     Star (once, in room 39: the best weapon in the game). Never sold in the shop (allWeapons leaves them out). */
+  SPECIAL:{'weapon-gnomon-bronze':{kind:'sword',material:'bronze',name:'Bronze Gnomon Blade',reach:1.7,rate:.7,dmg:5,dur:20,price:18},
+    'weapon-sky-starmetal':{kind:'sword',material:'starmetal',name:'Starmetal Sword of the Fallen Star',reach:2.1,rate:.6,dmg:40,dur:150,price:220}},
+  weapon(id){const sp=combat.SPECIAL[String(id||'')];if(sp)return{id,...sp};const m=String(id||'').match(/^weapon-(knife|sword|staff)-(bronze|iron|starmetal)$/);if(!m)return null;const W=combat.WEAPONS[m[1]],M=combat.MATERIALS[m[2]];
     return{id,kind:m[1],material:m[2],name:`${M.name} ${W.name}`,reach:W.reach,rate:W.rate,dmg:Math.round(W.dmg*M.mult),dur:M.dur,price:Math.round(combat.PRICE[m[1]]*M.price)}},
   allWeapons:()=>Object.keys(combat.WEAPONS).flatMap(k=>Object.keys(combat.MATERIALS).map(m=>`weapon-${k}-${m}`)),
   /* a weapon's wear: perfect, damaged, broken (broken weapons don't hit) */
@@ -88,7 +92,20 @@ const combat={
   /* which creature (if any) lives in hall n: deeper halls hold stronger ones */
   spawn(n,roomType,seed){const R=rng(n*131+seed);if(n<3||roomType==='kitchen'||R()>combat.SPAWN_CHANCE)return null;const ok=Object.keys(combat.CREATURES).filter(k=>n>=combat.CREATURES[k].from);if(!ok.length)return null;
     const kind=ok[Math.floor(R()*ok.length)];return{kind,friendly:R()<combat.FRIENDLY_CHANCE,hp:combat.CREATURES[kind].hp}},
-  state(c){const C=combat.CREATURES[c.kind];return c.hp<=0?'dead':c.hp<C.hp*combat.WOUNDED_AT?'wounded':c.friendly?'friendly':'threatening'},
+  /* house v3 (2 Dec 2026): how many creatures a room holds, how friendly, and a first balance rule.
+     Count by the room's level: up to 8, half the rooms hold one; 9 holds one; 10-20, 1-3; 21 and on, 1-5.
+     Friendly: always up to 5; two in three to 18; one in three to 38; never from 39.
+     Balance: a creature takes HITS[kind] blows of a weapon that suits the room (REF damage, rising with the level), so
+     a fight is several blows, never one; and the room's creatures together would bring a player standing still from
+     full health to nothing in about T seconds (40 s at the front, 20 s at the end), no single bite above MAXHIT of it. */
+  BAL:{REF:[8,18],HITS:{harpy:4,basilisk:5,manticore:6,minotaur:7,hydra:8},T:[40,20],MAXHIT:1/6},
+  group(n,roomType,seed,maxHp){const R=rng(n*131+seed),B=combat.BAL,k=n<=8?(R()<.5?1:0):n===9?1:n<=20?1+Math.floor(R()*3):1+Math.floor(R()*5);if(!k)return[];
+    const fr=n<=5?1:n<=18?2/3:n<=38?1/3:0,ok=Object.keys(combat.CREATURES).filter(c=>n>=Math.min(combat.CREATURES[c].from,1)&&(n>=combat.CREATURES[c].from||c==='harpy')),
+      ref=B.REF[0]+(B.REF[1]-B.REF[0])*Math.min(1,n/48),T=B.T[0]+(B.T[1]-B.T[0])*Math.min(1,n/48),out=[];
+    for(let i=0;i<k;i++){const kind=ok[Math.floor(R()*ok.length)],hp=Math.round(ref*B.HITS[kind]*(k>1?.85:1));out.push({kind,friendly:R()<fr,hp,hpMax:hp})}
+    const dps=out.reduce((s,c)=>s+combat.CREATURES[c.kind].dmg/combat.CREATURES[c.kind].rate,0),f=(maxHp/T)/dps;
+    for(const c of out){const C=combat.CREATURES[c.kind];c.dmg=Math.max(1,Math.min(Math.round(maxHp*B.MAXHIT),Math.round(C.dmg*f)))}return out},
+  state(c){const C=combat.CREATURES[c.kind];return c.hp<=0?'dead':c.hp<(c.hpMax||C.hp)*combat.WOUNDED_AT?'wounded':c.friendly?'friendly':'threatening'},
   LOOT:{coinsMin:3,coinsPerHp:.12}};
 
 /* ---------- fuel: firewood and kindling ---------- */
@@ -107,10 +124,27 @@ const cook={WOOD_PER_UNIT:2,CAULDRON_PRICE:40,RAW_HP:4,COOKED_HP:12,BURNT_HP:2,
     {id:'ratatouille',name:'Ratatouille',needs:['eggplant','tomato','pepper','squash_summer'],hp:42},
     {id:'bean-stew',name:'Bean Stew',needs:['bean','tomato','onion'],hp:34},
     {id:'squash-roast',name:'Roast Squash with Garlic',needs:['squash_winter','garlic'],hp:24},
-    {id:'rhubarb-crumble',name:'Rhubarb and Strawberry Crumble',needs:['rhubarb','strawberry'],hp:26}],
+    {id:'rhubarb-crumble',name:'Rhubarb and Strawberry Crumble',needs:['rhubarb','strawberry'],hp:26},
+    /* 2 Dec 2026: sixteen more, so there are 22 dishes (and 8 single cooked ingredients): each has at least one Ingredient */
+    {id:'corn-chowder',name:'Corn Chowder',needs:['potato','corn','onion'],hp:34},
+    {id:'asparagus-tart',name:'Asparagus and Chive Tart',needs:['asparagus','chives'],hp:22},
+    {id:'eggplant-bake',name:'Baked Eggplant with Tomato and Basil',needs:['eggplant','tomato','basil'],hp:36},
+    {id:'stuffed-peppers',name:'Stuffed Peppers',needs:['pepper','bean','onion','tomato'],hp:44},
+    {id:'minestrone',name:'Minestrone',needs:['bean','carrot','tomato','kale'],hp:46},
+    {id:'potato-salad',name:'Warm Potato Salad with Dill',needs:['potato','dill','onion'],hp:28},
+    {id:'squash-soup',name:'Winter Squash Soup',needs:['squash_winter','onion','thyme'],hp:32},
+    {id:'colcannon',name:'Colcannon',needs:['potato','cabbage','chives'],hp:30},
+    {id:'eggplant-dip',name:'Smoky Eggplant Dip',needs:['eggplant','garlic','lemon'],hp:26},
+    {id:'succotash',name:'Succotash',needs:['bean','corn','pepper'],hp:32},
+    {id:'lavender-pears',name:'Pears Poached with Lavender',needs:['pear','lavender'],hp:20},
+    {id:'sunflower-bread',name:'Sunflower Seed Bread',needs:['sunflower'],hp:16},
+    {id:'rhubarb-apple-pie',name:'Rhubarb and Apple Pie',needs:['rhubarb','apple'],hp:28},
+    {id:'roast-roots',name:'Roast Roots',needs:['potato','carrot','beet','garlic'],hp:40},
+    {id:'asparagus-peas',name:'Asparagus with Peas and Mint',needs:['asparagus','pea','mint'],hp:26},
+    {id:'bean-chili',name:'Bean Chili',needs:['bean','tomato','pepper','garlic'],hp:44}],
   /* what an item is: potato-red -> potato; produce-bean_pole -> bean_pole */
   plantOf:id=>{id=String(id||'');if(/^potato-(red|purple|brown)$/.test(id))return'potato';const m=id.match(/^produce-(.+)$/);return m?m[1]:null},
-  matches:(need,id)=>{const p=cook.plantOf(id);return!!p&&(p===need||p.startsWith(need+'_')||p.startsWith(need))},
+  matches:(need,id)=>{const p=cook.plantOf(id);return!!p&&(p===need||p.startsWith(need+'_'))} /* exact, or a kind of it (tomato_cherry is a tomato); 'pea' is not 'peach' */,
   /* the recipes you can make from a bag (each needs one of each ingredient, and at least one must be an Ingredient) */
   available(inv,isIngredient){const out=[];for(const r of cook.RECIPES){const used=[];let ok=true;for(const n of r.needs){const i=inv.findIndex((x,k)=>!used.includes(k)&&cook.matches(n,x));if(i<0){ok=false;break}used.push(i)}if(ok)out.push({...r,use:used})}
     inv.forEach((x,i)=>{if(isIngredient(x)&&!/^potato-/.test(x))out.push({id:'cooked-'+cook.plantOf(x),name:'Cooked '+cook.plantOf(x).replace(/_/g,' '),needs:[cook.plantOf(x)],hp:cook.COOKED_HP,use:[i]})});

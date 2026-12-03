@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261202h";
+const BUILD="20261204e";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -39,18 +39,26 @@ const hostsOf=n=>(WR(n)&&WR(n).hosts)||[],hostOf=n=>(WR(n)&&WR(n).host!=null)?WR
    or, with none, the book's place where the house was growing when it was built */
 const lvl=n=>n<100?n:(WR(n)&&WR(n).lvl)||1;
 /* the rooms you can walk to now: in through a solved front door (1 or 4), then through connecting rooms and solved lock rooms */
-function reachable(){const seen=new Set([1,4].filter(n=>solved(n))),q=[...seen];while(q.length){const n=q.pop();for(const m of WNB[n]||[])if(m&&!seen.has(m)&&(isConn(m)||solved(m))){seen.add(m);q.push(m)}}return seen}
-const rngW=rng;
+function reachable(){const seen=new Set([1].filter(n=>solved(n))),q=[...seen];while(q.length){const n=q.pop();for(const m of WNB[n]||[])if(m&&!seen.has(m)&&(isConn(m)||solved(m))){seen.add(m);q.push(m)}}return seen}
+/* house v3 (2 Dec 2026): a prime lock opens no room, only an alcove for its statue; rooms are shown by the order you
+   reach them (WR(n).no), not by the lock that opens them */
+const statueDoor=n=>!!(WR(n)&&WR(n).statue),roomNo=n=>(WR(n)&&WR(n).no)||n;
 
 /* ---------- save ---------- */
-const SAVE_KEY="elemGeoGame1";
+/* saved games (2 Dec 2026): five slots, each its own playthrough. Slot 1 is the old save; the slot in use is kept in
+   elemGeoSlots. Switching saves this one and reloads the page into the other. */
+const SLOTS_KEY="elemGeoSlots",NSLOTS=5,slotKey=k=>k===1?"elemGeoGame1":"elemGeoGame1-s"+k;
+let SLOT=1;try{SLOT=Math.min(NSLOTS,Math.max(1,+(JSON.parse(localStorage.getItem(SLOTS_KEY)||"{}").cur||1)))}catch(e){}
+const SAVE_KEY=slotKey(SLOT);
+function slotInfo(k){try{const o=JSON.parse(localStorage.getItem(slotKey(k))||"null");if(!o||!(o.solved||[]).length&&!o.seenIntro)return null;return{mode:o.mode,n:(o.solved||[]).filter(x=>x>=1&&x<=48).length,at:o.savedAt||0}}catch(e){return null}}
+function useSlot(k){try{save()}catch(e){}try{localStorage.setItem(SLOTS_KEY,JSON.stringify({cur:k}))}catch(e){}location.reload()}
 const S={solved:[],vol:.6,muted:false,track:0,seenIntro:false,coins:0,inv:[],ax:0,vd:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
 if(S.res>=1&&S.res<2){RESCAP=S.res;resize()}
-function save(){try{whereAmI()}catch(e){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{whereAmI()}catch(e){}S.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* where you are, for Continue (27 Nov 2026): the room, the wall you face and where you stand. Inventory and health
    are in S already. In a lock, the greenhouse or the shop you are still "in" the room they open from. */
-function whereAmI(){if(typeof scene==="undefined")return;if(scene==="doors"){S.at=null;return}if(!["hall","lock","green"].includes(scene)||!hallId||!RV[hallId])return;
+function whereAmI(){if(typeof scene==="undefined")return;if(scene==="doors"){S.at=null;return}if(!["hall","lock"].includes(scene)||!hallId||!RV[hallId])return;
  const cam=scene==="hall"?CAM:(S.at&&S.at.id===hallId?S.at:{x:0,z:Math.min(1.2,Math.max(0,roomGeo(hallId).RL-1.6))});
  S.at={id:hallId,F:RV[hallId].F,x:+cam.x.toFixed(2),z:+cam.z.toFixed(2),stack:hallStack.slice(-12)}}
 const solved=i=>S.solved.includes(i);
@@ -91,7 +99,7 @@ const ITEMS=[
 {id:"scroll-parallels",kind:"scroll",name:"Scroll of Parallels",price:25,desc:"Traces the lines that never meet (Props 27–34)."},
 {id:"scroll-areas",kind:"scroll",name:"Scroll of Equal Areas",price:30,desc:"Shows which shape slides onto which (Props 35–45)."},
 {id:"scroll-squares",kind:"scroll",name:"Scroll of Squares",price:40,desc:"The last three locks, step by glowing step (Props 46–48)."},
-{id:"necklace-lapis",kind:"necklace",name:"Lapis Pendant",price:12,desc:"A blue stone cut as a perfect hexagon on a braided cord."},
+{id:"necklace-lapis",kind:"necklace",fire:1,name:"Lapis Pendant",price:12,desc:"A blue stone cut as a perfect hexagon on a braided cord."},
 {id:"necklace-fire-weak",kind:"necklace",name:"Ember Charm",price:15,fire:.3,desc:"One lick of flame on a bronze chain. Worn, it takes 30% of the harm from fire."},
 {id:"necklace-fire-strong",kind:"necklace",name:"Twin Flame Pendant",price:35,fire:.6,desc:"Two licks of flame on a silver chain. Worn, it takes 60% of the harm from fire."},
 {id:"necklace-fire-powerful",kind:"necklace",name:"Triple Flame Amulet",price:80,fire:.98,desc:"Three licks of flame on a gold chain. Worn, fire barely touches you: 98% of its harm is turned aside."},
@@ -102,8 +110,6 @@ const ITEMS=[
 {id:"necklace-heal-effective",kind:"necklace",name:"Effective Caduceus",price:45,regen:3,desc:"A silver caduceus. Worn, it heals you 3 health a minute."},
 {id:"necklace-heal-reckless",kind:"necklace",name:"Reckless Caduceus",price:90,regen:10,desc:"A gold caduceus with full wings. Worn, it heals you 10 health a minute."},
 {id:"necklace-gold",kind:"necklace",name:"Golden Ratio Torc",price:30,desc:"A neck ring whose spirals grow by the same proportion every turn."},
-{id:"sword-bronze",kind:"sword",name:"Bronze Gnomon Blade",price:18,desc:"Its blade casts a shadow that tells the hour. Ornamental, and sharp only in theory."},
-{id:"sword-star",kind:"sword",name:"Starmetal Sword",price:40,desc:"Forged from a fallen star; its edge is a perfectly straight line."},
 {id:"boots-sandals",kind:"boots",name:"Scholar's Sandals",price:8,speed:1.25,find:1,desc:"Strapped sandals, worn smooth by a thousand walks between the columns. Walk a quarter faster."},
 {id:"boots-wayfarer",kind:"boots",name:"Wayfarer's Boots",price:30,speed:1.5,find:2,desc:"Laced hunting boots with a long tongue. Walk half again as fast."},
 {id:"boots-winged",kind:"boots",name:"Winged Sandals",price:70,speed:1.8,find:3,desc:"Gold straps with small wings at the ankle, like Hermes'. Walk nearly twice as fast."},
@@ -150,7 +156,27 @@ const ITEMTIER={"potion-weak":"low","health-minor":"low","necklace-fire-weak":"l
  "potion-strong":"mid","potion-ghost":"mid","health-greater":"mid","necklace-fire-strong":"mid","necklace-poison-strong":"mid","necklace-heal-effective":"mid","iron-ax":"mid",
  "potion-strongest":"high","health-supreme":"high","necklace-fire-powerful":"high","necklace-poison-powerful":"high","necklace-heal-reckless":"high","starmetal-ax":"high","crown-elements":"high"};
 for(const it of ITEMS)if(ITEMTIER[it.id])it.tier=ITEMTIER[it.id];
-const tierOK=(it,n)=>{if(!it||!it.tier)return true;const[a,b]=TIERS[it.tier];return n>=a&&n<=b};
+/* items.csv (2 Dec 2026) is the source for every item: name, kind, description, attributes, where it is found, prices.
+   The list above is only the fallback (opened from a file, or offline before the first download). The table is read
+   after the page loads: rows of the kinds in ITEMS replace or add to ITEMS; other rows (food, flowers, weapons, fuel,
+   the chest) are kept in ITEMCSV and laid over what the code makes for them (itemById). See tools/make-items.py. */
+const ITEMCSV={};
+function csvRows(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.length>1||row[0])out.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
+function applyItemsCSV(t){const R=csvRows(t);if(R.length<2)return;const H=R[0].map(h=>h.trim().toLowerCase()),col=k=>H.indexOf(k),num=v=>v===""||v==null?undefined:isNaN(+v)?v:+v;
+ const KEEP=new Set(ITEMS.map(i=>i.kind));
+ for(const r of R.slice(1)){const g=k=>{const j=col(k);return j<0?"":(r[j]||"").trim()};const id=g("id");if(!id)continue;
+  const o={id,name:g("name"),kind:g("kind"),desc:g("description"),price:num(g("buy price"))||0};const sp=num(g("sale price"));if(sp!=null)o.sell=sp;
+  for(const kv of g("attributes").split(";")){const m=kv.split("=");if(m.length===2&&m[0].trim())o[m[0].trim()]=num(m[1].trim())}
+  if(g("ingredient")==="yes")o.ingredient=1;const lv=g("levels").toLowerCase(),tr=/^(low|mid|high)\b/.exec(lv);const on=/^only\s+([\d,\s]+)/.exec(lv),rg=/(\d+)\s*[-–]\s*(\d+)/.exec(lv);if(on)o.only=on[1].split(",").map(x=>+x).filter(Boolean);else if(rg&&!tr)o.lv=[+rg[1],+rg[2]];
+  const rm=g("rooms");if(typeof ITEMROOMS!=="undefined"){if(rm){ITEMROOMS[id]={};for(const kv of rm.split(";")){const m=kv.split("=");if(m.length===2)ITEMROOMS[id][m[0].trim()]=+m[1]}}else delete ITEMROOMS[id]}
+  if(KEEP.has(o.kind)){if(tr)o.tier=tr[1];const k=ITEMS.findIndex(x=>x.id===id);if(k>=0)ITEMS[k]=o;else ITEMS.push(o)}
+  else{delete o.id;if(!o.name)delete o.name;if(!o.desc)delete o.desc;if(o.kind==="weapon"){delete o.price;delete o.sell;delete o.dmg;delete o.reach;delete o.dur}ITEMCSV[id]=o}}}
+const sellOf=it=>it&&it.sell!=null?it.sell:Math.floor(((it&&it.price)||0)/2);
+if(location.protocol!=="file:")fetch("items.csv?v="+BUILD).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const go=()=>{try{applyItemsCSV(t);if(typeof wornMaxSync==="function")wornMaxSync()}catch(e){console.warn("items.csv",e)}};document.readyState==="complete"?go():addEventListener("load",go)}).catch(()=>{});
+
+/* where an item can turn up (2 Dec 2026): items.csv "levels" gives a band (low/mid/high), a range of rooms ("5-48"),
+   or fixed rooms ("only 9, 26, 40": one each, never at random) */
+const tierOK=(it,n)=>{if(!it)return true;if(it.only)return false;if(it.lv)return n>=it.lv[0]&&n<=it.lv[1];if(!it.tier)return true;const[a,b]=TIERS[it.tier];return n>=a&&n<=b};
 /* coins in a chest: 1–20, weighted by the proposition number n (1–48). n=1 gives mostly 1–2; n=47 mostly 18–20. */
 function coinRoll(n,r=Math.random){const m=1+19*(clamp(n,1,48)-1)/47,sd=1.6,w=[];let tot=0;for(let k=1;k<=20;k++){const x=Math.exp(-((k-m)**2)/(2*sd*sd));w.push(x);tot+=x}let u=r()*tot;for(let k=1;k<=20;k++){u-=w[k-1];if(u<=0)return k}return 20}
 
