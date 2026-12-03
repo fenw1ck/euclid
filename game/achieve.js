@@ -25,7 +25,7 @@ const ACH=[
  {id:"dodge10",name:"Untouchable",desc:"Get past ten traps unhurt.",n:()=>S.dodged||0,of:10},
  {id:"bookworm",name:"Bookworm",desc:"Read all the mathematics in the bookshelves.",n:()=>S.maths||0,of:()=>MATHBITS.length},
  {id:"stargazer",name:"Stargazer",desc:"Watch the whole sky through the telescope without skipping.",n:()=>S.stargazer?1:0,of:1},
- {id:"fewest",name:"Fewest Moves",desc:"Free the blue china from five dishes in 31 moves.",n:()=>S.hanBest5?1:0,of:1},
+ {id:"fewest",name:"Fewest Moves",desc:"Free the blue china from under five dishes in 31 moves.",n:()=>S.hanBest5?1:0,of:1},
  {id:"dressed",name:"Fully Dressed",desc:"Wear something in every clothing slot at once.",n:()=>SLOTS.filter(([k])=>wornId(k)).length,of:()=>SLOTS.length}];
 const achOf=a=>typeof a.of==="function"?a.of():a.of;
 let ACHT=0,ACHQ=[];
