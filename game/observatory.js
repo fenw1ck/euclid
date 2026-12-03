@@ -24,12 +24,12 @@ function obsOpen(){let o=document.getElementById("obsov");if(!o){o=document.crea
  const msg=t=>{const m=document.getElementById("obsm");m.textContent=t};msg("Tap the telescope.");
  document.getElementById("obsx").onclick=()=>{if(OBS&&OBS.mode==="sky"){obsBack();return}o.style.display="none";OBS=null;OBSLEFT=true;document.getElementById("back").click()};
  cv.onpointerdown=e=>{if(!OBS)return;const x=e.clientX,y=e.clientY;
-  if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<(OBS.end||1e9))OBS.t0=now()-(OBS.end||0)*1000-50;else obsBack();return}
+  if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<(OBS.end||1e9))OBS.skipped=1,OBS.t0=now()-(OBS.end||0)*1000-50;else obsBack();return}
   for(const h of OBS.hits)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){if(h.kind==="scope")obsSky();else if(h.kind==="crown"){if(addInv("crown-elements")){S.crown48=1;save();bagIcon();sfxChime(true);toast("You take the Crown of the Elements.")}else toast("Your bag is full. Make room for the crown.")}return}};
  obsLoop()}
 function obsBack(){OBS.mode="room";OBS.t0=now();document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Leave"}
 function obsSky(){const M=starMap(),kinds=Object.keys(CREATURE_STARS).filter(k=>(S.slain||{})[k]>0),n=M.L.length;
- OBS.mode="sky";OBS.t0=now();OBS.map=M;OBS.kinds=kinds;OBS.lightAt=1.5;OBS.step=.22;OBS.rise=OBS.lightAt+n*OBS.step+1;OBS.out=OBS.rise+kinds.length*1.6+1.5;OBS.books=null;
+ OBS.mode="sky";OBS.t0=now();OBS.skipped=0;OBS.map=M;OBS.kinds=kinds;OBS.lightAt=1.5;OBS.step=.22;OBS.rise=OBS.lightAt+n*OBS.step+1;OBS.out=OBS.rise+kinds.length*1.6+1.5;OBS.books=null;
  const R=rng(4801);OBS.field=Array.from({length:420},()=>[R(),R(),R()*R(),R()*6.28]);
  document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Step back";sfxChime(true)}
 function obsLoop(){if(!OBS)return;const{cv,g}=OBS,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
@@ -94,7 +94,7 @@ function obsStars(g,W,H,T){const M=OBS.map,cx=W/2,cy=H/2,S0=Math.min(W,H),open=M
  const cam=obsCam(W,H,T),z=cam.z,V=([x,y])=>[(x-cam.x)*z+cx,(y-cam.y)*z+cy],per=3.2;
  g.fillStyle="#000";g.fillRect(0,0,W,H);g.save();g.beginPath();g.arc(cx,cy,Math.hypot(W,H)/2*open,0,7);g.clip();
  const bg=g.createRadialGradient(cx,cy,10,cx,cy,Math.hypot(W,H)/2);bg.addColorStop(0,"#141a38");bg.addColorStop(1,"#03040c");g.fillStyle=bg;g.fillRect(0,0,W,H);
- const after=Math.max(0,T-OBS.end);g.save();g.translate(cx,cy);g.rotate(after*.02);g.translate(-cx,-cy);
+ const after=Math.max(0,T-OBS.end);if(after>0&&!OBS.skipped&&!S.stargazer){S.stargazer=1;save();achCheck(true)}g.save();g.translate(cx,cy);g.rotate(after*.02);g.translate(-cx,-cy);
  for(const[x,y,b,ph]of OBS.field){const tw=.6+.4*Math.sin(T*1.3+ph);g.fillStyle=`rgba(225,232,255,${(.15+b*.7)*tw})`;const X=(x-.5)*Math.hypot(W,H)*1.1+cx,Y=(y-.5)*Math.hypot(W,H)*1.1+cy;g.fillRect(X,Y,1+b*1.5,1+b*1.5)}
  g.restore();const sway=Math.sin(after*.15)*.025;g.translate(cx,cy);g.rotate(sway);g.translate(-cx,-cy);
  const ga=OBS.galaxy&&z<OBS.zAll*.98?Math.min(1,Math.log(OBS.zAll/z)/Math.log(3)):0;if(ga>0)obsDrawGalaxy(g,W,H,V,z,ga);g.globalAlpha=1-.45*ga;

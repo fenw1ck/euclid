@@ -54,12 +54,14 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
+- [ ] Euclid's secret statue: the trap panel in room 48 reveals it in the observatory; rebuild it with 10 fragments for Discovered Euclid.
 ### Future games
 - [ ] Follow-up games in this style for other foundations (trigonometry, calculus, discrete mathematics, ...): each an accurate relationship map, built for intuitive understanding of the logic. Their maps could later replace the unknown clusters in the observatory sky.
 
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026: Achievements (game/achieve.js): 35, in a new bag tab with a gold banner when earned. 1/5/10/…/40/48 propositions; all sixteen statues; Discovered Euclid (secret); each of the five creatures; first, tenth and everywhere for the knight's tour (every trap panel), peg solitaire (every shop) and Tower of Hanoi (every kitchen); first, tenth and every recipe cooked; first and tenth trap dodged (passing an armed trap strip unhurt: ledge, jump, amphora, shield); Bookworm, Stargazer, Fewest Moves (5 dishes in 31), Fully Dressed (all ten slots). On phones the bag tabs now wrap onto two rows instead of running off the screen.
 - [x] 2 Dec 2026: Observatory sky, part 3: the Milky Way. After the whole of Euclid, the view zooms out into a galaxy of unknown, unlabelled clusters (360 little webs of stars, none a real map) in a glowing band with a warm core, a dark dust lane and fine dust; Euclid sits off to one side of the band. Then the sky turns slowly until you tap.
 - [x] 2 Dec 2026: Observatory sky, part 2: the rest of Euclid. euclid-deps.js holds every citation in Fitzpatrick's proofs for all 465 propositions of Books 1–13 (1,932 links; made by tools/make-euclid-deps.py from Elements_Text_Fitzpatrick.pdf; Book I agrees with the game's maps except the links the game adds on purpose in 1.43 and 1.45). After the creatures rise, the view pans out along a spiral arm of Books II–XIII, unlabelled, each laid out as a constellation (linked stars pull together) and lighting as the view reaches it, with faint links between books; it ends on the whole of Euclid.
 - [x] 2 Dec 2026: Room 48 observatory (game/observatory.js). Door 48 opens a painted round room: domed ceiling with its slit open to the stars, bookshelves all round, a great brass telescope, and the Crown of the Elements on a cushion. Tap the telescope: the Book I map lights up star by star in proof order with its links drawing in, then a constellation rises for each kind of creature you have killed (brighter the more you killed); the sky turns slowly until you tap. Kills are now counted (`S.slain`). Room 48 has no creature and no other finds.
