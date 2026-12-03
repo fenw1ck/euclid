@@ -29,6 +29,10 @@ function drawPlantS(g,pl,x,y,s,stage,seed,o){if(!(s>1))return;stage=stage||"matu
 const FIXT={};
 function fixturesOf(n){rTouch("FIXT",n);if(FIXT[n])return FIXT[n];const RT=roomType(n),HS=Object.assign({},hallStyle(n),ROOMLOOK[RT]||{}),Fc=canonF(n),fr=vframe(n,Fc),G=roomGeo(n,Fc),XS=G.RW/1.5,ZS=G.RL/13,HW=1.5,
  vc=viewOf(n,Fc),slots=doorSlots(vc.doors,ZS,XS),busy=(s,a,b)=>slots.some(([ss,z0])=>ss===s&&z0<b&&z0+.95>a),busyR=(s0,a,b)=>slots.some(([ss,z0])=>ss===s0&&z0*ZS<b&&z0*ZS+.95>a),
+ /* (2 Dec 2026) rule: nothing stands in front of a doorway. Each doorway keeps a clear patch 1.2 m into the room and
+    a little wider than the door (zones, plan metres in this frame); inFront(x,z,hx,hz) asks if a footprint touches one */
+ zones=slots.map(([s0,u])=>s0===1||s0===-1?[s0>0?G.RW-1.2:-G.RW,s0>0?G.RW:-G.RW+1.2,u*ZS-.1,u*ZS+1.05]:[u*XS-.6,u*XS+.6,s0===0?G.RL-1.2:0,s0===0?G.RL:1.2]),
+ inFront=(x,z,hx,hz)=>zones.some(([x0,x1,z0,z1])=>x+hx>x0&&x-hx<x1&&z+hz>z0&&z-hz<z1),
  L=[],R0=fr.R,wall=(s,zm,o)=>L.push(Object.assign({wall:1,nrm:[s*R0[0],s*R0[1]],p:toP(fr,s*G.RW,zm)},o)),floor=(xm,zm,o)=>L.push(Object.assign({p:toP(fr,xm,zm),cx:xm,cz:zm},o)),inward=s=>[-s*R0[0],-s*R0[1]];
  L.ground=[];
  /* lights, each on a pillar (no pillars in the glass greenhouse) */
@@ -55,7 +59,11 @@ function fixturesOf(n){rTouch("FIXT",n);if(FIXT[n])return FIXT[n];const RT=roomT
   for(let i=0;i<160;i++){const z=Rg()*G.RL,x=(Rg()<.5?-1:1)*(.55+Rg()*.38)*XS;L.ground.push({kind:"tuft",pts:[toP(fr,x,z)],col:Rg()<.5?[110,160,70]:[70,120,50]})}
   floor(0,Math.min(3.4,G.RL*.4),{kind:"campfire"})}
  if(RT==="library"&&window.FURNITURE)[[-1,5.0],[1,8.4],[-1,11.4],[1,3.2]].forEach(([s,z],i)=>{if(busy(s,z-.5,z+1.2))return;floor(s*(G.RW-.26),(z+.75)*ZS,{kind:"table",seed:n+i,top:.63});floor(s*(G.RW-.4),z*ZS,{kind:"chair",seed:n*7+i,face:inward(s),key:n+":c"+i})});
- if(RT==="kitchen"){const K=kitchenOf(n);floor(0,G.RL-.34,{kind:"stove",shelf:K.shelf});
+ if(RT==="kitchen"){const K=kitchenOf(n),lo=-.66,hi=K.shelf?1.6:.66;let sx=null;
+  for(let t=0;t<=60&&sx==null;t++){const x=(t%2?-1:1)*Math.ceil(t/2)*.1;if(x+lo>=-G.RW+.05&&x+hi<=G.RW-.05&&!inFront(x+(lo+hi)/2,G.RL-.34,(hi-lo)/2,.4))sx=x}
+  if(sx!=null)floor(sx,G.RL-.34,{kind:"stove",shelf:K.shelf});
+  else{let put=false;for(const s of[1,-1])for(const z of[G.RL*.75,G.RL*.6,G.RL*.85,G.RL*.45,G.RL*.3])if(!put&&!busyR(s,z-.9,z+.9)&&!inFront(s*(G.RW-.4),z,.4,.9)){floor(s*(G.RW-.4),z,{kind:"stove",shelf:K.shelf});put=true}
+   if(!put)floor(0,G.RL-.34,{kind:"stove",shelf:K.shelf})}
   {let s=n%2?-1:1,zc=null;for(let t=0;t<2&&zc==null;t++,s=-s)for(const z of[G.RL*.5,G.RL*.4,G.RL*.6,G.RL*.3,G.RL*.7])if(!busyR(s,z-.85,z+.85)){zc=z;break}if(zc==null){zc=G.RL*.5;s=n%2?-1:1}
    floor(s*(G.RW-.38),zc,{kind:K.island?"island":"ktable",rack:K.rack,top:K.island?.9:.76,along:fr.F})}}
  if(RT==="bedroom"&&window.BEDROOM){const B=bedLayout(n),types=[B.t1,B.t2];
@@ -74,9 +82,16 @@ function fixturesOf(n){rTouch("FIXT",n);if(FIXT[n])return FIXT[n];const RT=roomT
   const mi=types.slice(0,xs.length).findIndex(tp=>tp!=="bunk"&&tp!=="canopy");if(B.mobile&&mi>=0)floor(xs[mi],zz(G.RL-1.0-.01),{kind:"mobile",theme:B.mobile,seed:n});
   if(B.chair){const s=-B.side;for(let z=near?2.6:1.0;z<(near?G.RL-.6:G.RL-2);z+=.3)if(!busyR(s,z-.5,z+.6)){floor(s*(G.RW-.4),z,{kind:"chair",seed:n*7,face:inward(s),key:n+":cb"});break}}}
  /* a place against a side wall, clear of doorways and of other furniture, for a chest (its x, z in this frame) */
- L.wallSpot=(n0,w,R)=>{const ok=(s,z)=>!busyR(s,z-w/2-.1,z+w/2+.1)&&!L.some(o=>!o.wall&&o.cx!=null&&Math.abs(o.cx-s*G.RW)<1.1&&Math.abs(o.cz-z)<w/2+.55);
+ L.wallSpot=(n0,w,R)=>{const ok=(s,z)=>!busyR(s,z-w/2-.1,z+w/2+.1)&&!inFront(s*(G.RW-.32),z,.4,w/2)&&!L.some(o=>!o.wall&&o.cx!=null&&Math.abs(o.cx-s*G.RW)<1.1&&Math.abs(o.cz-z)<w/2+.55);
   const s0=R()<.5?-1:1,z0=1.3+R()*Math.max(.5,G.RL-2.6);for(let t=0;t<40;t++){const s=t%2?-s0:s0,z=clamp(z0+(t>>1)*.3*((t>>1)%2?1:-1)*Math.ceil((t>>1)/2),.6,G.RL-.6);if(ok(s,z))return[s*(G.RW-.32),z]}
   return[s0*(G.RW-.32),z0]};
+ {const FOOT={statue:[.45,.45],shop:[.6,.6],table:[.45,.45],chair:[.3,.3],campfire:[.5,.5],island:[.45,.85],ktable:[.45,.85],stove:[.4,.4],plant:[.15,.15]};
+  for(let i=L.length-1;i>=0;i--){const o=L[i];if(o.wall||o.cx==null||!FOOT[o.kind]||o.kind==="stove")continue;const[hx,hz]=FOOT[o.kind];if(!inFront(o.cx,o.cz,hx,hz))continue;
+   const side=Math.abs(o.cx)>G.RW*.5;let done=false;
+   for(let t=1;t<=40&&!done;t++){const d=(t%2?1:-1)*Math.ceil(t/2)*.25,x=side?o.cx:clamp(o.cx+d,-G.RW+hx,G.RW-hx),z=side?clamp(o.cz+d,hz,G.RL-hz):o.cz;
+    if(!inFront(x,z,hx,hz)&&!L.some(q=>q!==o&&!q.wall&&q.cx!=null&&Math.abs(q.cx-x)<hx+.3&&Math.abs(q.cz-z)<hz+.3)){o.cx=x;o.cz=z;o.p=toP(fr,x,z);done=true}}
+   if(!done&&o.kind!=="statue"&&o.kind!=="shop")L.splice(i,1)}}
+ L.inFront=inFront;
  return FIXT[n]=L}
 function fixView(n){const F=viewF(n),k=fkey(F),X=fixturesOf(n);if(X._vk===k)return X;const fr=vframe(n,F);
  for(const o of X){const v=toV(fr,o.p);o.x=v.x;o.z=v.z;if(o.wall){const a=vdot(o.nrm,F),b=vdot(o.nrm,fr.R);o.side=b>.5?1:b<-.5?-1:0;o.far=a>.5;o.near=a<-.5}
