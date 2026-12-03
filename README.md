@@ -62,6 +62,7 @@ Projects that are not a priority for Euclid but are wanted.
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026 (late): The dish puzzle is won when the blue china is free: every other dish lifted off it into one stack on another post (it used to need the whole stack, blue china too, on the far post). One more dish to make up for it: 4 up to room 14, 5 to 29, 6 after; Fewest Moves is now freeing it from under five dishes in 31 moves. Updates show up at once: the offline copy asks the server whether the page is current instead of using the browser's ten-minute copy. The game also saves every 15 s in a room or a lock, and says so if a save fails because storage is full. Build 20261204j.
 - [x] 2 Dec 2026 (evening): The minigames have places in the house, and the ending is recut (build 20261204i).
   - **Kitchen:** a dish shelf beside every stove, its dishes in crooked piles with the blue china trapped at the bottom until the day's Tower of Hanoi is solved (a soft glow marks it), then tidy, with the blue china on a stand. Tap the shelf to play. The "Stacked dishes" button is gone.
   - **The back of the door:** walking back through a doorway already walked today (or into a room whose trap is set) first asks: Walk on in, Disarm the traps (the knight's tour, full screen; solved, the traps there are off for good and you walk in), or Stay here. Back asks the same. The "Trap panel" button is gone; room 48's alcove panel stays.

@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261204i";
+const BUILD="20261204j";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -55,7 +55,9 @@ function useSlot(k){try{save()}catch(e){}try{localStorage.setItem(SLOTS_KEY,JSON
 const S={solved:[],vol:.6,muted:false,track:0,seenIntro:false,coins:0,inv:[],ax:0,vd:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
 if(S.res>=1&&S.res<2){RESCAP=S.res;resize()}
-function save(){try{whereAmI()}catch(e){}S.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+let SAVEFAIL=0;function save(){try{whereAmI()}catch(e){}S.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));SAVEFAIL=0}catch(e){if(!SAVEFAIL++&&typeof toast==="function")toast("Your game could not be saved: this device's storage for the game is full.")}}
+/* (2 Dec 2026) also save every 15 s while in a room or a lock, so Continue brings you back to where you stopped even if the phone closes the app without warning */
+setInterval(()=>{if(typeof scene!=="undefined"&&(scene==="hall"||scene==="lock"))save()},15000);
 /* where you are, for Continue (27 Nov 2026): the room, the wall you face and where you stand. Inventory and health
    are in S already. In a lock, the greenhouse or the shop you are still "in" the room they open from. */
 function whereAmI(){if(typeof scene==="undefined")return;if(scene==="doors"){S.at=null;return}if(!["hall","lock"].includes(scene)||!hallId||!RV[hallId])return;
