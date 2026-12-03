@@ -30,7 +30,13 @@ const wornItems=()=>Object.values(S.worn||{}).map(itemById).filter(Boolean);
 function wornMaxSync(){const m=100+wornItems().reduce((a,it)=>a+(+it.maxhp||0),0);EN.health.MAX=m;if(EN.health.hp(S)>m){S.hp=m}hudUpdate&&hudUpdate()}
 function hurt(n,why,type){if(scholar())return;const W0=type?wornItems().filter(it=>it[type]):[],imm=1-W0.reduce((a,it)=>a*(1-it[type]),1);if(imm>0){const n0=n;n=Math.round(n*(1-imm));if(n<n0)setTimeout(()=>toast(`Your ${W0.map(it=>it.name).join(" and ")} turn${W0.length>1?"":"s"} aside ${n0-n} of the ${type==="fire"?"fire":"poison"}.`),900)}
  if(n<=0)return;HURT=now();sfxRattle();const out=EN.health.damage(S,n);hudUpdate();toast(`−${n} health: ${why}`);if(out)faint();save()}
-function faint(){const r=EN.health.faint(S);save();HOLD=null;BDRAG=null;bagClose();cookClose();setTimeout(()=>toast(`You faint… and wake at the front doors.${r.lost?` ${r.lost} coins are gone.`:""}`),900);hallStack=[];CAM={x:0,z:0,target:null};PLY.y=0;PLY.jt=-1;fadeTo("doors",1200)}
+/* fainting (2 Dec 2026): you wake in the room you fainted in, by the door you came in by, with half your health; the
+   room's creatures have drawn back to its far end and leave you be for a few seconds. Outside a room (the front
+   doors), you wake where you are. */
+let FAINTT=-1e9;
+function faint(){const r=EN.health.faint(S);HOLD=null;BDRAG=null;bagClose();cookClose();PLY.y=0;PLY.jt=-1;FAINTT=now();
+ if(scene==="hall"){const G=roomGeo(hallId);CAM={x:0,z:0,target:null};for(const m of mobsOf(hallId))if(m.hp>0){m.z=Math.max(.8,G.RL-1.2-Math.random()*.8);m.t=0}}
+ save();setTimeout(()=>toast(`You faint… and come round where you fell, by the door.${r.lost?` ${r.lost} coins are gone.`:""}`),900);fadeTo(scene==="lock"?lockFrom:scene,1200)}
 /* --- the HUD: clock, health bar, fuel, wielded weapon --- */
 /* hudUpdate runs every frame: it only writes to the page when a value really changed (each write makes the browser re-check its layout) */
 const HUDV={};function hudSet(id,k,v){const c=id+"."+k;if(HUDV[c]===v)return;HUDV[c]=v;const e=document.getElementById(id);if(k==="text")e.textContent=v;else e.style[k]=v}
@@ -176,7 +182,7 @@ function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Mat
  else if(R<.8)id=pick(EN.combat.allWeapons().filter(ok))||null;else if(R<.9)id=pickItem(Math.random,roomType(hallId),n);
  if(id&&addInv(id))setTimeout(()=>toast(`It dropped: ${itemById(id).name}.`),1200)}
 function mobTick(dt){for(const m of mobsOf(hallId))mobTick1(m,dt)}
-function mobTick1(m,dt){if(!m||m.hp<=0)return;const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
+function mobTick1(m,dt){if(!m||m.hp<=0||now()-FAINTT<6000)return; /* just after you come round they keep their distance */const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
  if(m.friendly||(capeHidden()&&!m.struck))return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d;m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
  if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}hurt(m.dmg||C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}
 function drawMob(addR,P,f,CZ,t){for(const m of mobsOf(hallId))drawMob1(m,addR,P,f,CZ,t)}
