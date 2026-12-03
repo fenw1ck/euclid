@@ -63,7 +63,7 @@ for(const ev of["pointerdown","pointermove","pointerup","wheel","keydown","keyup
 addEventListener("gamepadconnected",()=>{PADS=true;wake()});addEventListener("gamepaddisconnected",()=>{PADS=navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean)});
 function moving(T){if(fade||T<WAKE||PADS)return true;if(!IDLE_MS[scene])return true;if(scene==="lock")return!EMB&&!!(HELP||LK.drag||LK.auto||LK4.drag||LK4.anim||(LKF&&(LKF.drag||LKF.auto||LKF.anim||LKF.mv)));if(typeof KEYS!=="undefined"&&KEYS.size)return true;if(typeof TL!=="undefined"&&TL&&TL.walk)return true;
  if(scene==="hall"){if((typeof CAM!=="undefined"&&CAM&&CAM.target)||FX.length||T-HURT<600||PLY.y>0||PLY.climb||(SWING&&T-SWING.t0<700)||SW||SWQ||VP.length||COOK)return true;
-  const m=scene==="hall"&&!scholar()&&mobOf(hallId);if(m&&m.hp>0&&!m.friendly)return true}
+  if(scene==="hall"&&!scholar()&&mobsOf(hallId).some(m=>m.hp>0&&!m.friendly))return true}
  return false}
 const hasProgress=()=>S.solved.length>0;
 /* phone helpers (1 Dec 2026). The screen stays awake while a lock is open (Screen Wake Lock: Safari 16.4+, Chrome);
