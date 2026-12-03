@@ -14,6 +14,10 @@ let REBIND=null;
    Bag (or I) opens it on the Inventory, M on the Map, ⚙ → Settings on Settings (in Scholar mode the Bag button reads Map and there is no Inventory tab); Esc or ✕ closes it. The game clock stops while it is open. */
 let MENU=null;
 function syncTabs(){const tb=document.getElementById("tabs"),tabs=!!MENU&&MENU!=="settings";tb.querySelector('[data-t="inv"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="clothes"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="maths"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="ach"]').style.display=scholar()?"none":"";tb.querySelector('[data-t="stars"]').style.display=!scholar()&&hasCloak()?"":"none";tb.style.display=tabs?"flex":"none";document.getElementById("hud").style.visibility=MENU?"hidden":"";tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===MENU))}
+/* (2 Dec 2026) the tabs sit on the open panel as its top edge, with no gap: same width, square corners where they meet */
+let DOCKK="";function tabsDock(){const tb=document.getElementById("tabs");if(!tb)return;const on=tb.style.display!=="none",pn=on&&["bag","solved"].map(i=>document.getElementById(i)).find(e=>e&&e.style.display==="block");
+ const key=on&&pn?pn.id+"|"+pn.offsetWidth+"|"+tb.offsetHeight+"|"+innerWidth+"|"+innerHeight:"";if(key===DOCKK)return;DOCKK=key;document.body.classList.toggle("tabdock",!!key);if(!key)return;
+ const w=pn.offsetWidth;tb.style.width=w+"px";const r=tb.getBoundingClientRect();document.documentElement.style.setProperty("--tabsb",(r.bottom-2)+"px")}
 function hideDlgs(){if(SVFIG){SVFIG.destroy();SVFIG=null}const sv=document.getElementById("solved"),st=document.getElementById("settings");sv.style.display="none";sv.innerHTML="";st.style.display="none";musicHome();
  const b=document.getElementById("bag");if(b.style.display==="block"){const tp=document.getElementById("stip");if(tp)tp.style.display="none";b.style.display="none";BAGSEL=-1;SHOP=false}}
 function menuOpen(t){audioInit();if(scene==="intro"||(t!=="settings"&&(scene==="title"||scene==="lock")))return;if(COOK)cookClose();hideDlgs();MENU=t;syncTabs();
@@ -38,11 +42,12 @@ function renderStars(){const box=document.getElementById("solved");box.style.dis
 const PROOFS_ALL=()=>ALL.filter(p=>p.id>=1&&p.id<=48);
 function renderSolved(){if(SVFIG){SVFIG.destroy();SVFIG=null}const box=document.getElementById("solved");box.style.display="block";const n=S.solved.length;
  if(SOLVEDSEL){const id=SOLVEDSEL;box.innerHTML=`<div class="bh"><b>1.${id} ${esc(NAMES[id]||"")}</b><span>Solve it for me</span><button class="btn" id="svback">‹ All</button><button class="btn" id="svx">✕</button></div>
-  <div class="play"><div id="svf" class="plate" role="img" aria-label="Proposition ${id}, solved for you"></div><div class="bbtn"><button class="btn" id="svagain">▶ Solve it for me again</button><button class="btn" id="svstep">Step</button></div><p class="bn" id="svwin">${esc(winLine(id))}</p></div>`;
+  <div class="play"><div id="svf" class="plate" role="img" aria-label="Proposition ${id}, solved for you"></div><div class="bbtn"><button class="btn" id="svagain">▶ Solve it for me again</button><button class="btn" id="svstep">Step</button><button class="btn" id="svdo">Do it again myself</button></div><p class="bn" id="svwin">${esc(winLine(id))}</p></div>`;
   const f=document.getElementById("svf");let F=null;needFig().then(()=>{if(!f.isConnected)return;F=SVFIG=EuclidFigure.mount(f,{lock:id});f.classList.toggle("lite",!!S.lite);setTimeout(()=>F.solve(),500)});
   document.getElementById("svagain").onclick=()=>{if(!F)return;F.reset();setTimeout(()=>F.solve(),400)};document.getElementById("svstep").onclick=()=>F&&F.step();
+  /* (2 Dec 2026) replaces the HUD's ↺ Lock button, which replayed the room's own number rather than the lock you meant */document.getElementById("svdo").onclick=()=>{const sc=scene;if(sc!=="hall"&&sc!=="doors"){toast("Go into a room first.");return}SOLVEDSEL=null;menuClose();setTimeout(()=>openLock(id),150)};
   document.getElementById("svback").onclick=()=>{SOLVEDSEL=null;renderSolved()};document.getElementById("svx").onclick=menuClose;return}
- box.innerHTML=`<div class="bh"><b>Solved Puzzles</b><span>${n} of 48 solved · tap one to watch it solved for you</span><button class="btn" id="svx">✕</button></div><div class="sgrid">${IDS.map(id=>`<button class="sp${solved(id)?"":" no"}" data-id="${id}" ${solved(id)?"":"disabled"}><canvas width="168" height="168"></canvas><b>1.${id}</b><small>${solved(id)?esc(NAMES[id]||""):"not yet"}</small></button>`).join("")}</div>`;
+ box.innerHTML=`<div class="bh"><b>Solved Puzzles</b><span>${n} of 48 solved · tap one to watch it solved, or to do it again</span><button class="btn" id="svx">✕</button></div><div class="sgrid">${IDS.map(id=>`<button class="sp${solved(id)?"":" no"}" data-id="${id}" ${solved(id)?"":"disabled"}><canvas width="168" height="168"></canvas><b>1.${id}</b><small>${solved(id)?esc(NAMES[id]||""):"not yet"}</small></button>`).join("")}</div>`;
  document.getElementById("svx").onclick=menuClose;let missing=0;
  box.querySelectorAll(".sp").forEach(b=>{const id=+b.dataset.id,c=b.querySelector("canvas"),g=c.getContext("2d");
   if(solved(id)){const a=artCanvas(id);if(ART[id])g.drawImage(a,0,0,168,168);else missing++;b.onclick=()=>{SOLVEDSEL=id;renderSolved()}}
@@ -212,7 +217,6 @@ document.getElementById("newsch").addEventListener("click",e=>newTap("scholar",e
 /* after an update's reload, carry on with what was tapped */
 {let a=null;try{a=sessionStorage.getItem("afterUpdate");sessionStorage.removeItem("afterUpdate")}catch(e){}if(a){UPDCHK=true;setTimeout(()=>{if(a==="cont"&&hasProgress())contGame();else if(a==="scholar"||a==="crawler"){newArm[a]=now();newGame(a,{firstChild:{textContent:""}})}},400)}}
 document.getElementById("turnb").addEventListener("click",turnRound);
-document.getElementById("relock").addEventListener("click",()=>{if(scene==="hall"&&hasLock(hallId))openLock(hallId)});
 document.getElementById("help").addEventListener("click",()=>{if(scene==="lock"&&EMB){if(EMB.fig)EMB.fig.step();return}if(scene==="lock")HELP={t0:now(),path:helpPath()}});
 document.getElementById("bagb").addEventListener("click",()=>{audioInit();if(SHOP)bagClose();else if(MENU)menuClose();else menuOpen(scholar()?"map":"inv")});
 document.getElementById("toolb").addEventListener("click",()=>{audioInit();if(PLQ)hidePlaque();else axCard()});
