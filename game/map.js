@@ -180,6 +180,8 @@ function shopMark(x,y,r,t){ctx.save();ctx.globalCompositeOperation="lighter";con
 function mapTap(x,y){let best=null,bd=1e9;for(const h of mapHits){const d=dist([x,y],h.q);if(d<h.r*1.4&&d<bd){bd=d;best=h.id}}if(best==null)return;const id=best;sfxChime(false);if(TRAVEL&&travelTap(id))return;
  const lockTxt=n=>{const st=doorState(n);return`1.${n} ${NAMES[n]||""}: `+(st==="open"?"solved.":st==="amber"?(vined(n)?"ready, under vines.":"ready to open."):n===48?"the last lock. It opens once every other proof is solved.":"a plate covers it until what it relies on is solved.")};
  if(scholar()){if(id<100&&doorState(id)!=="covered")return scholarJump(id);const hs=hostsOf(id).filter(n=>doorState(n)!=="covered");if(hs.length)return scholarJump(hs[0]);toast(id<100?lockTxt(id):`A ${roomName(id)}`+(hostsOf(id).length?` holding lock${hostsOf(id).length>1?"s":""} ${hostsOf(id).join(", ")}: not open to you yet.`:"."));return}
+ /* after 48 the map is open (2 Dec 2026): tap any room you have opened to go straight there; a statue, to stand before it */
+ if(solved(48)){if(statueDoor(id)&&solved(id)){const h=hostOf(id);scholarJump(h);setTimeout(()=>{if(scene==="hall"&&hallId===h)faceDoor(id)},700);return}if(solved(id)&&!statueDoor(id))return scholarJump(id)}
  if(S.marker===id){S.marker=null;save();GUIDE.key="";toast("Marker taken away.");return}
  S.marker=id;save();GUIDE.key="";const nm=id<100?lockTxt(id):`the ${roomName(id)}${hostsOf(id).length?` holding lock${hostsOf(id).length>1?"s":""} ${hostsOf(id).join(", ")}`:""}`;
  toast(`Marker set on ${nm}${id<100?"":"."} In the rooms, the door to take is lit amber.`+(S.arm[id]?" A trap is set there.":""))}

@@ -3,7 +3,7 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261203y";
+const BUILD="20261203z";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,
@@ -46,11 +46,17 @@ const rngW=rng;
 const statueDoor=n=>!!(WR(n)&&WR(n).statue),roomNo=n=>(WR(n)&&WR(n).no)||n;
 
 /* ---------- save ---------- */
-const SAVE_KEY="elemGeoGame1";
+/* saved games (2 Dec 2026): five slots, each its own playthrough. Slot 1 is the old save; the slot in use is kept in
+   elemGeoSlots. Switching saves this one and reloads the page into the other. */
+const SLOTS_KEY="elemGeoSlots",NSLOTS=5,slotKey=k=>k===1?"elemGeoGame1":"elemGeoGame1-s"+k;
+let SLOT=1;try{SLOT=Math.min(NSLOTS,Math.max(1,+(JSON.parse(localStorage.getItem(SLOTS_KEY)||"{}").cur||1)))}catch(e){}
+const SAVE_KEY=slotKey(SLOT);
+function slotInfo(k){try{const o=JSON.parse(localStorage.getItem(slotKey(k))||"null");if(!o||!(o.solved||[]).length&&!o.seenIntro)return null;return{mode:o.mode,n:(o.solved||[]).filter(x=>x>=1&&x<=48).length,at:o.savedAt||0}}catch(e){return null}}
+function useSlot(k){try{save()}catch(e){}try{localStorage.setItem(SLOTS_KEY,JSON.stringify({cur:k}))}catch(e){}location.reload()}
 const S={solved:[],vol:.6,muted:false,track:0,seenIntro:false,coins:0,inv:[],ax:0,vd:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
 if(S.res>=1&&S.res<2){RESCAP=S.res;resize()}
-function save(){try{whereAmI()}catch(e){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{whereAmI()}catch(e){}S.savedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 /* where you are, for Continue (27 Nov 2026): the room, the wall you face and where you stand. Inventory and health
    are in S already. In a lock, the greenhouse or the shop you are still "in" the room they open from. */
 function whereAmI(){if(typeof scene==="undefined")return;if(scene==="doors"){S.at=null;return}if(!["hall","lock"].includes(scene)||!hallId||!RV[hallId])return;

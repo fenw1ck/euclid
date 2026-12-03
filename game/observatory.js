@@ -4,7 +4,7 @@
    rests on a cushion. Tap the telescope: the Book I relationship map lights up star by star in proof order, its links
    drawing in; then a constellation rises for each kind of creature you have killed (S.slain[kind]), brighter the more
    you killed. The sky then turns slowly until you tap, which takes you back to the room. Look again any time. */
-let OBS=null,OBSLEFT=false;const OBSSHELF=[];
+let OBS=null,OBSLEFT=false,OBSPREV=false; /* OBSPREV: opened from Settings to watch the ending, from anywhere */const OBSSHELF=[];
 /* the secret statue (2 Dec 2026): solving room 48's trap panel (the knight's tour) opens an alcove in the observatory
    wall with a broken statue; ten fragments rebuild it (S.statues[1]) and it is Euclid: Discovered Euclid. No portrait
    of him survives from life, so like every image of Euclid this one is a later imagining. */
@@ -22,12 +22,12 @@ const CREATURE_STARS={
  manticore:{s:[[0,.45],[.15,.35],[.45,.4],[.75,.38],[.12,.8],[.42,.8],[.7,.8],[.88,.15],[1,0],[.95,.25]],e:[[0,1],[1,2],[2,3],[1,4],[2,5],[3,6],[3,7],[7,8],[8,9]]},
  basilisk:{s:[[0,.2],[.08,.05],[.16,.2],[.2,.4],[.35,.55],[.5,.45],[.65,.6],[.8,.5],[1,.65]],e:[[0,1],[1,2],[0,3],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]]}};
 const CREATURE_SLOTS={hydra:[.5,.87,.42],harpy:[.16,.17,.2],minotaur:[.84,.17,.17],manticore:[.15,.78,.2],basilisk:[.85,.78,.2]}; /* centre x, y (of the view) and size (of the view's short side) */
-function obsSync(){if(hallId!==48)OBSLEFT=false;if(OBS||OBSLEFT||fade||scene!=="hall"||hallId!==48||scholar())return;obsOpen()}
+function obsSync(){if(hallId!==48)OBSLEFT=false;if(OBS||OBSPREV||OBSLEFT||fade||scene!=="hall"||hallId!==48||scholar())return;obsOpen()}
 function obsOpen(){let o=document.getElementById("obsov");if(!o){o=document.createElement("div");o.id="obsov";o.style.cssText="position:fixed;inset:0;z-index:6;background:#05060f;touch-action:none";document.body.appendChild(o)}
  o.innerHTML=`<canvas id="obsc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas><div id="obsm" style="position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#e8dcc0;font:16px Georgia,serif;pointer-events:none;transition:opacity 1s"></div><button class="btn" id="obsx" style="position:absolute;top:12px;left:12px">‹ Leave</button>`;o.style.display="block";
  const cv=document.getElementById("obsc"),g=cv.getContext("2d");OBS={cv,g,mode:"room",t0:now(),hits:[],stars:null};
  const msg=t=>{const m=document.getElementById("obsm");m.textContent=t};msg("Tap the telescope.");
- document.getElementById("obsx").onclick=()=>{if(OBS&&OBS.mode==="sky"){obsBack();return}o.style.display="none";OBS=null;OBSLEFT=true;document.getElementById("back").click()};
+ document.getElementById("obsx").onclick=()=>{if(OBS&&OBS.mode==="sky"){obsBack();return}o.style.display="none";OBS=null;if(OBSPREV){OBSPREV=false;return}OBSLEFT=true;document.getElementById("back").click()};
  cv.onpointerdown=e=>{if(!OBS)return;const x=e.clientX,y=e.clientY;
   if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<(OBS.end||1e9))OBS.skipped=1,OBS.t0=now()-(OBS.end||0)*1000-50;else obsBack();return}
   for(const h of OBS.hits)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){if(h.kind==="scope")obsSky();else if(h.kind==="panel"){panelOpen()}else if(h.kind==="euclid"){statueTap(EUCLID)}else if(h.kind==="crown"){if(addInv("crown-elements")){S.crown48=1;save();bagIcon();sfxChime(true);toast("You take the Crown of the Elements.")}else toast("Your bag is full. Make room for the crown.")}return}};
@@ -151,3 +151,5 @@ function obsDrawGalaxy(g,W,H,V,z,a){const G=OBS.galaxy;if(a<=0)return;
  g.lineWidth=.6;for(const c of G.cl){const[X,Y]=V([c.x,c.y]),r=c.rc*z*2+4;if(X<-r||Y<-r||X>W+r||Y>H+r)continue;
   if(c.rc*z>3){g.strokeStyle=`rgba(190,204,255,${.16*a*c.b})`;g.beginPath();for(const[i,j]of c.E){g.moveTo(...V(c.P[i]));g.lineTo(...V(c.P[j]))}g.stroke()}
   const sz=Math.max(.9,Math.min(2.4,c.rc*z*.08+.9));g.fillStyle=`rgba(236,240,255,${.75*a*c.b})`;for(const p of c.P){const[px,py]=V(p);g.fillRect(px-sz/2,py-sz/2,sz,sz)}}}
+/* Settings → Testing: watch the ending from anywhere (the observatory and its telescope; nothing is changed) */
+function obsPreview(){if(OBS)return;OBSPREV=true;if(typeof menuClose==="function")menuClose();obsOpen()}
