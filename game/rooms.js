@@ -361,19 +361,6 @@ let BDRAG=null;
 /* on a touch screen (1 Dec 2026) a quick swipe over the bag scrolls it, and holding an item for a moment picks it up
    (it lifts, and the bag stops scrolling while it is carried); with a mouse, dragging picks it up at once */
 const HOLD_MS=230;
-function bagDrag(box){
- if(!box._tm){box._tm=1;box.addEventListener("touchmove",e=>{if(BDRAG&&BDRAG.held)e.preventDefault()},{passive:false})}
- box.onpointerdown=e=>{const el=e.target.closest(".bslot,.whol");if(!el)return;const id=el.dataset.i!=null?S.inv[+el.dataset.i]:wornId(el.dataset.s);if(!id||!slotOf(itemById(id)))return;
-  const d=BDRAG={el,id,x:e.clientX,y:e.clientY,on:false,from:el.dataset.s||null,i:el.dataset.i!=null?+el.dataset.i:-1,touch:e.pointerType!=="mouse",held:e.pointerType==="mouse"};
-  if(d.touch)d.timer=setTimeout(()=>{if(BDRAG===d){d.held=true;el.classList.add("lift")}},HOLD_MS)};
- box.onpointermove=e=>{const d=BDRAG;if(!d)return;if(!d.held){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){clearTimeout(d.timer);BDRAG=null}return}if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.on=true;try{box.setPointerCapture(e.pointerId)}catch(_){}const g=document.createElement("canvas");g.width=g.height=96;g.className="bghost";ITEMART.draw(g.getContext("2d"),d.id,48,86,72,{fill:0});document.body.appendChild(g);d.g=g;
-   const sl=slotOf(itemById(d.id));box.querySelectorAll(".whol").forEach(h=>h.classList.toggle("fit",!d.from&&h.dataset.s===sl))}
-  if(d.on){d.g.style.left=e.clientX-36+"px";d.g.style.top=e.clientY-60+"px";e.preventDefault()}};
- box.onpointerup=box.onpointercancel=e=>{const d=BDRAG;BDRAG=null;if(d){clearTimeout(d.timer);d.el.classList.remove("lift")}if(!d||!d.on)return;d.g.remove();box.querySelectorAll(".whol.fit").forEach(h=>h.classList.remove("fit"));d.dragged=true;BDRAG_T=now();
-  const at=document.elementFromPoint(e.clientX,e.clientY),h=at&&at.closest(".whol"),sl=slotOf(itemById(d.id));
-  if(!d.from){if(!h)return;if(h.dataset.s!==sl){toast(`That fits the ${SLOTS.find(x=>x[0]===sl)[1].toLowerCase()} hollow.`);return}wear(d.i)}
-  else if(!h||h.dataset.s!==d.from)unwear(d.from)}}
-let BDRAG_T=-1e9;
 /* the statue shop: a blue statue in every greenhouse room. It sells the boots and the scrolls, buys at half price,
    and sells back (at full price) anything you sold it. */
 let SHOP=false,SHOPSEL=null;
@@ -397,7 +384,6 @@ function shopStock(){const n=lvl(hallId),R=rng(hallId*131+7+((S.shopSeed||{})[ha
  for(let k=pool.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
  const out=[];for(const id of[...must,...pool])if(!out.includes(id)&&out.length<10)out.push(id);
  for(const id of S.sold)if(!out.includes(id)&&!itemById(id).speed&&itemById(id).kind!=="scroll")out.push(id);return out}
-function shopAll(){return["health-minor","health-greater","health-supreme","necklace-fire-weak","necklace-poison-weak","necklace-heal-gentle",...(nextPack()?[nextPack()[0]]:[]),"firewood",...EN.combat.allWeapons()].concat(ITEMS.filter(it=>(it.speed||it.kind==="scroll"||it.kind==="soil"||it.ghost||it.kind==="shield")&&!(it.speed&&owns(it.id))).map(it=>it.id).concat(S.sold.filter((x,i,a)=>a.indexOf(x)===i&&!itemById(x).speed&&itemById(x).kind!=="scroll")))}
 /* the Silver Chalice (2 Dec 2026): each one drunk takes 10% off every shop price, for good */
 const buyP=it=>it.price>0?Math.max(1,Math.round(it.price*(1-(S.discount||0)))):it.price;
 function shopBuy(id){const it=itemById(id),p=buyP(it);if((S.coins||0)<p){toast(`You need ${p-(S.coins||0)} more coin${p-(S.coins||0)===1?"":"s"}.`);return}if(it.kind==="pack"){S.coins-=p;S.pack=id;save();sfxChime(true);toast(`${it.name}: your bag now holds ${it.slots}.`);SHOPSEL=null;bagIcon();renderBag();return}if(id==="firewood"){S.coins-=p;S.wood=(S.wood||0)+1;save();sfxChime(false);toast(`Bought a log: firewood ${S.wood}.`);hudUpdate();renderBag();return}if(!addInv(id))return;S.coins-=p;const k=S.sold.indexOf(id);if(k>=0)S.sold.splice(k,1);save();sfxChime(true);toast(`Bought: ${it.name}`);SHOPSEL=null;renderBag()}
@@ -410,7 +396,7 @@ function drawShopStatue(pr,f,col,s,z,t,xl){const x=xl!=null?xl:s*1.08,k=f/Math.m
 const SCROLLFOR={"scroll-circles":[1,2,3,22],"scroll-lines":[9,10,11,12],"scroll-angles":[13,26],"scroll-parallels":[27,34],"scroll-areas":[35,45],"scroll-squares":[46,48]};
 const scrollFits=(id,n)=>{const r=SCROLLFOR[id];if(!r)return false;return r.length>2?r.includes(n):n>=r[0]&&n<=r[1]};
 let TRAVEL=null;
-function roomsWithin(from,k){const d=new Map([[from,0]]),q=[from];while(q.length){const n=q.shift();if(d.get(n)>=k)continue;for(const m of WNB[n]||[])if(m&&!d.has(m)){d.set(m,d.get(n)+1);q.push(m)}}return d}
+function roomsWithin(from,k){const d=new Map([[from,0]]),q=[from];while(q.length){const n=q.shift();if(d.get(n)>=k)continue;for(const m of WNB[n]||[])if(m&&!d.has(m)&&!statueDoor(m)){d.set(m,d.get(n)+1);q.push(m)}}return d} /* never into a statue alcove (house v3) */
 function travelTo(id){respawnIn(id);hallStack=[id];hallId=id;setView(id,null);CAM={x:0,z:0,target:null};MENU=null;syncTabs();hideDlgs();fadeTo("hall",600)}
 function travelTap(id){const T=TRAVEL;if(!T)return false;const R=reachable();if(!R.has(id)){toast("You can't reach that room yet.");return true}if(id===T.from){toast("You are there already.");return true}
  if(T.id==="straightedge"){const d=roomsWithin(T.from,3);if(!d.has(id)){toast("The straightedge reaches only three rooms away.");return true}}

@@ -113,6 +113,7 @@ addEventListener("keydown",e=>{if(!REBIND||MENU!=="settings")return;e.preventDef
 /* ---------- Scholar mode: tap a lock on the map to go straight to it ----------
    A solved lock takes you into its room; a lock you can open takes you to the room whose wall holds it, and opens it. */
 function scholarJump(id){MENU=null;syncTabs();hideDlgs();
+ if(statueDoor(id)&&solved(id)){const h=hostOf(id);hallStack=[h];hallId=h;setView(h,null);CAM={x:0,z:0,target:null};fadeTo("hall",600,()=>faceDoor(id));return} /* house v3: a solved prime lock is an alcove, not a room */
  if(solved(id)){hallStack=[id];hallId=id;setView(id,null);CAM={x:0,z:0,target:null};fadeTo("hall",600);return}
  const h=hostOf(id);if(h===0||h==null){fadeTo("doors",600);return}
  hallStack=[h];hallId=h;setView(h,null);CAM={x:0,z:0,target:null};fadeTo("hall",600);setTimeout(()=>{if(scene==="hall"&&hallId===h)openLock(id)},800)}
