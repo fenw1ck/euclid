@@ -54,13 +54,13 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 ### Proof engine
 
 ### Game
-- [ ] Euclid's secret statue: the trap panel in room 48 reveals it in the observatory; rebuild it with 10 fragments for Discovered Euclid.
 ### Future games
 - [ ] Follow-up games in this style for other foundations (trigonometry, calculus, discrete mathematics, ...): each an accurate relationship map, built for intuitive understanding of the logic. Their maps could later replace the unknown clusters in the observatory sky.
 
 ## Completed
 
 ### December 2026
+- [x] 2 Dec 2026: Euclid, the secret statue. The observatory wall has a sealed alcove with a chequered panel: room 48's knight's tour. Solving it opens the alcove onto a broken statue; ten fragments rebuild Euclid (S.statues[48]), with his plaque ("There is no royal road to geometry", via Proclus) and the Discovered Euclid achievement. minds.csv's Euclid row is filled in (no portrait from life survives, so his likeness is a later imagining). Achievements a save already qualifies for are given quietly the first time; three or more at once share one banner. Toasts now show over the observatory.
 - [x] 2 Dec 2026: Achievements (game/achieve.js): 35, in a new bag tab with a gold banner when earned. 1/5/10/…/40/48 propositions; all sixteen statues; Discovered Euclid (secret); each of the five creatures; first, tenth and everywhere for the knight's tour (every trap panel), peg solitaire (every shop) and Tower of Hanoi (every kitchen); first, tenth and every recipe cooked; first and tenth trap dodged (passing an armed trap strip unhurt: ledge, jump, amphora, shield); Bookworm, Stargazer, Fewest Moves (5 dishes in 31), Fully Dressed (all ten slots). On phones the bag tabs now wrap onto two rows instead of running off the screen.
 - [x] 2 Dec 2026: Observatory sky, part 3: the Milky Way. After the whole of Euclid, the view zooms out into a galaxy of unknown, unlabelled clusters (360 little webs of stars, none a real map) in a glowing band with a warm core, a dark dust lane and fine dust; Euclid sits off to one side of the band. Then the sky turns slowly until you tap.
 - [x] 2 Dec 2026: Observatory sky, part 2: the rest of Euclid. euclid-deps.js holds every citation in Fitzpatrick's proofs for all 465 propositions of Books 1–13 (1,932 links; made by tools/make-euclid-deps.py from Elements_Text_Fitzpatrick.pdf; Book I agrees with the game's maps except the links the game adds on purpose in 1.43 and 1.45). After the creatures rise, the view pans out along a spiral arm of Books II–XIII, unlabelled, each laid out as a constellation (linked stars pull together) and lighting as the view reaches it, with faint links between books; it ends on the whole of Euclid.

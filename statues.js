@@ -6,6 +6,7 @@
 (function(){
 /* features per person: hair, beard, glasses, dress, face (width, length, nose), age */
 const F={
+"Euclid":{hair:"curls",beard:"full",dress:"robe",fw:1,fl:1.02,nose:1.04,age:.75},
  "Galileo Galilei":{hair:"receding",beard:"full",dress:"gown",fw:1.02,fl:1,nose:1.05,age:.9},
  "Johannes Kepler":{hair:"short",beard:"pointed",dress:"ruff",fw:.92,fl:1.06,nose:1,age:.4},
  "René Descartes":{hair:"shoulder",beard:"tuft",dress:"collar",fw:.9,fl:1.06,nose:1.08,age:.5},
