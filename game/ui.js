@@ -177,14 +177,27 @@ function contGame(){audioInit();const a=S.at;if(a&&WR(a.id)&&Array.isArray(a.F))
   hallId=a.id;RV[a.id]=viewOf(a.id,a.F);delete LEDGES[a.id];const G=roomGeo(a.id);CAM={x:clamp(a.x,-(G.RW-.3),G.RW-.3),z:clamp(a.z,0,Math.max(0,G.RL-.3)),target:null};VIEW.ty=VIEW.yaw=0;fadeTo("hall",800);return}catch(e){}}
  hallStack=[];fadeTo("doors",800)}
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
-document.getElementById("cont").addEventListener("click",contGame);document.getElementById("hkeys").addEventListener("click",keyHelp);
+/* updates (2 Dec 2026): an app left open, or opened on a slow signal, can be running an older build. On Continue or a
+   New game, when online, ask the server for the build stamp in sw.js; if it differs, save, fetch the new copy and reload,
+   then carry on with what was tapped (a New game you already confirmed is not asked again). Offline: carry on at once. */
+async function newerBuild(){if(!navigator.onLine||location.protocol==="file:")return null;try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),2500);
+ const t=await(await fetch("sw.js?check="+Date.now(),{cache:"no-store",signal:ctl.signal})).text();clearTimeout(tm);const m=t.match(/const V="eg-([^"]+)"/);return m&&m[1]!==BUILD?m[1]:null}catch(e){return null}}
+async function withUpdate(what,go){if(UPDCHK)return go();UPDCHK=true;const nb=await newerBuild();if(!nb)return go();
+ toast("Updating to the newest version…");try{save()}catch(e){}try{sessionStorage.setItem("afterUpdate",what)}catch(e){}
+ try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}
+let UPDCHK=false;
+document.getElementById("cont").addEventListener("click",()=>withUpdate("cont",contGame));document.getElementById("hkeys").addEventListener("click",keyHelp);
 /* New game (27 Nov 2026): Scholar or Dungeon Crawler. Over a saved game it asks once more before erasing progress. */
 let newArm={};
 function syncTitle(){document.getElementById("cont").style.display=hasProgress()?"":"none";for(const id of["newsch","newdc"])document.getElementById(id).firstChild.textContent=id==="newsch"?"New game: Scholar":"New game: Dungeon Crawler"}
 function newGame(mode,btn){audioInit();if(hasProgress()&&now()-(newArm[mode]||-1e9)>3500){newArm[mode]=now();btn.firstChild.textContent="Erase progress? Tap again";setTimeout(syncTitle,3500);return}
 EN.health.MAX=100;S.solved=[];S.coins=0;S.frags=0;S.statues={};S.statueM={};S.inv=[];S.ax=0;S.vd={};S.rooms={};S.taken={};S.opened={};S.drops={};S.got={};S.worn={};S.sold=[];S.dead={};S.grow={};S.hill={};S.picked={};HOLD=null;S.time=EN.clock.START;S.hp=EN.health.MAX;S.cool={};S.wood=0;S.kindling=0;S.wield=null;S.mob={};S.path={};S.fruit={};S.chop={};S.sword=0;S.pack=null;S.walk=null;S.arm={};S.ghost=0;S.shieldHits={};S.capeDay=0;S.marker=null;S.kit=0;
+for(const k of["ach","wins","knWon","pegWon","hanWon","cookN","recipes","dodged","hanBest5","stargazer","slain","trapsOff","shopSeed","hanoi","maths","shelvesRead","crown48","ready","discount","lyre","compassLeft","astrolabeLeft","astro","laurelN"])delete S[k]; /* added since the list above was written */
 S.mode=mode;if(mode==="crawler")startKit();save();for(const k in VDMG)delete VDMG[k];doorOpenT={1:null,4:null};hallStack=[];newArm={};syncTitle();begin()}
-document.getElementById("newsch").addEventListener("click",e=>newGame("scholar",e.currentTarget));document.getElementById("newdc").addEventListener("click",e=>newGame("crawler",e.currentTarget));
+const newTap=(mode,btn)=>{if(hasProgress()&&now()-(newArm[mode]||-1e9)>3500)return newGame(mode,btn);withUpdate(mode,()=>newGame(mode,btn))};
+document.getElementById("newsch").addEventListener("click",e=>newTap("scholar",e.currentTarget));document.getElementById("newdc").addEventListener("click",e=>newTap("crawler",e.currentTarget));
+/* after an update's reload, carry on with what was tapped */
+{let a=null;try{a=sessionStorage.getItem("afterUpdate");sessionStorage.removeItem("afterUpdate")}catch(e){}if(a){UPDCHK=true;setTimeout(()=>{if(a==="cont"&&hasProgress())contGame();else if(a==="scholar"||a==="crawler"){newArm[a]=now();newGame(a,{firstChild:{textContent:""}})}},400)}}
 document.getElementById("turnb").addEventListener("click",turnRound);
 document.getElementById("relock").addEventListener("click",()=>{if(scene==="hall"&&hasLock(hallId))openLock(hallId)});
 document.getElementById("hanb").addEventListener("click",()=>{if(scene==="hall")hanoiOpen()});
