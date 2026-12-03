@@ -21,7 +21,7 @@ function knPuzzle(room){const[R,C]=knSpec(lvl(room)),rnd=rng(room*911+5),cells=[
  for(let k=cells.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}
  for(const[r,c]of cells)if(knTour(R,C,r,c))return{R,C,start:[r,c]};return{R,C,start:[0,0]}}
 let KN=null;
-function panelOpen(){const room=hallId;if(trapsOff(room)){toast("This room's traps are already switched off.");return}
+function panelOpen(room0,after){const room=room0!=null?room0:hallId;if(trapsOff(room)){toast("This room's traps are already switched off.");if(after)after(true);return}
  const pz=knPuzzle(room);KN={room,R:pz.R,C:pz.C,path:[pz.start],drag:null};
  let o=document.getElementById("knov");if(!o){o=document.createElement("div");o.id="knov";o.style.cssText="position:fixed;inset:0;z-index:9;background:rgba(10,8,6,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;color:#f0e2c0;font:15px/1.4 Georgia,serif;text-align:center";document.body.appendChild(o)}
  o.innerHTML=`<div style="font:600 19px Georgia,serif;margin:4px">The trap panel · room ${room}</div><div style="max-width:min(520px,92vw);margin:2px 10px 8px;color:#d8c8a0">Move the knight as in chess: two squares one way, then one to the side. Drag it (or tap a square) to visit every square exactly once. Visit them all and this room's traps switch off for good.</div><canvas id="knc" style="touch-action:none;max-width:94vw;max-height:58vh"></canvas><div id="knm" style="margin:6px;min-height:1.4em"></div><div><button class="btn" id="knu">Undo</button> <button class="btn" id="knr">Start again</button> <button class="btn" id="knx">Close</button></div>`;o.style.display="flex";
@@ -37,13 +37,28 @@ function panelOpen(){const room=hallId;if(trapsOff(room)){toast("This room's tra
   const[h0,h1]=here();if(KN.drag)knight(KN.drag.x,KN.drag.y,cs*.8);else knight(10+h1*cs+cs/2,10+h0*cs+cs/2,cs*.8)};
  const status=()=>{const left=R*C-KN.path.length;if(!left)return;msg(movesLeft()?`${left} square${left===1?"":"s"} still to visit.`:`The knight is stuck with ${left} square${left===1?"":"s"} unvisited. Undo, or start again.`)};
  const moveTo=(r,c)=>{if(!legal(r,c)){if(visited(r,c)<0)msg("A knight moves two squares one way and one to the side, onto a square not yet visited.");return}KN.path.push([r,c]);sfxChime(false);
-  if(KN.path.length===R*C){draw();msg(room===48?"Every square visited once: the panel slides away, and an alcove opens in the wall.":"Every square visited once: the traps in this room switch off.");S.trapsOff[room]=1;achAdd("kn",room);save();sfxChime(true);setTimeout(()=>{o.style.display="none";KN=null;toast(room===48?"Behind the panel, an alcove: a broken statue on its plinth.":"The panel clicks: this room's traps are off for good.")},1300);return}status()};
+  if(KN.path.length===R*C){draw();msg(room===48?"Every square visited once: the panel slides away, and an alcove opens in the wall.":"Every square visited once: the traps in this room switch off.");S.trapsOff[room]=1;achAdd("kn",room);save();sfxChime(true);setTimeout(()=>{o.style.display="none";KN=null;if(after){after(true);return}toast(room===48?"Behind the panel, an alcove: a broken statue on its plinth.":"The panel clicks: this room's traps are off for good.")},1300);return}status()};
  cv.onpointerdown=e=>{const p=at(e),s=sq(p);if(!s)return;const[h0,h1]=here();if(s[0]===h0&&s[1]===h1){KN.drag={x:p[0],y:p[1]};cv.setPointerCapture(e.pointerId);draw();return}moveTo(...s);draw()};
  cv.onpointermove=e=>{if(!KN||!KN.drag)return;const p=at(e);KN.drag.x=p[0];KN.drag.y=p[1];draw()};
  cv.onpointerup=e=>{if(!KN||!KN.drag)return;KN.drag=null;const s=sq(at(e));if(s)moveTo(...s);if(KN)draw()};
  document.getElementById("knu").onclick=()=>{if(KN&&KN.path.length>1){KN.path.pop();status();draw()}};
  document.getElementById("knr").onclick=()=>{if(KN){KN.path=[pz.start];status();draw()}};
- document.getElementById("knx").onclick=()=>{o.style.display="none";KN=null};
+ document.getElementById("knx").onclick=()=>{o.style.display="none";KN=null;if(after)after(false)};
  status();draw()}
 /* the panel button shows in a room that can hold traps and still has them */
-function panelSync(){const b=document.getElementById("panelb");if(!b)return;const on=scene==="hall"&&!scholar()&&typeof noTrapsBase==="function"&&!noTrapsBase(hallId)&&!trapsOff(hallId);const v=on?"":"none";if(b.style.display!==v)b.style.display=v}
+function panelSync(){} /* (2 Dec 2026) no HUD button: the panel is on the back of the doorway (trapDoorAsk) */
+/* the back of the door (2 Dec 2026): walking back through a doorway you have already walked today sets a trap in the
+   room beyond (crossWay). Before you step through, the doorway's back plate asks: walk on in, or work its panel (the
+   knight's tour, full screen). Solve it and that room's traps are off for good, and you walk in safely. The same asks
+   when the room beyond already has its trap set. go() walks through. */
+function trapDoorNeeds(id,from){if(scholar()||id==null||id<=0||from==null||noTraps(id))return false;const k=Math.min(from,id)+"-"+Math.max(from,id);return!!(walkDay().ways[k]||S.arm[id])}
+function trapDoorAsk(id,from,go){if(!trapDoorNeeds(id,from))return go();
+ let o=document.getElementById("tdov");if(!o){o=document.createElement("div");o.id="tdov";o.style.cssText="position:fixed;inset:0;z-index:9;background:rgba(10,8,6,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f0e2c0;font:15px/1.4 Georgia,serif;text-align:center;padding:16px";document.body.appendChild(o)}
+ const set=!!S.arm[id];o.innerHTML=`<canvas id="tdc" width="240" height="200" style="width:200px;height:auto;margin-bottom:6px"></canvas><div style="font:600 19px Georgia,serif;margin:4px">The back of the door</div><div style="max-width:min(460px,92vw);margin:2px 10px 12px;color:#d8c8a0">${set?"A trap is set in the room beyond.":"You have already walked this doorway today: step through and a trap is set in the room beyond."} A knight's panel is set in the back of the door. Solve it and that room's traps switch off for good.</div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn big" id="tdgo">Walk on in</button><button class="btn big" id="tdkn">Disarm the traps</button><button class="btn" id="tdx">Stay here</button></div>`;o.style.display="flex";
+ {const c=document.getElementById("tdc"),g=c.getContext("2d");g.fillStyle="#3b2615";g.fillRect(40,0,160,200);g.fillStyle="#5a3a1e";g.fillRect(50,8,140,192);g.strokeStyle="#c9a55a";g.lineWidth=4;g.strokeRect(50,8,140,192);
+  for(let r=0;r<4;r++)for(let q=0;q<4;q++){g.fillStyle=(r+q)%2?"#8a6a3a":"#c9a55a";g.fillRect(84+q*18,60+r*18,18,18)}g.strokeStyle="#2a1c0a";g.lineWidth=2;g.strokeRect(84,60,72,72);
+  g.fillStyle="#f4e8c8";g.beginPath();g.moveTo(108,112);g.lineTo(122,112);g.lineTo(121,104);g.quadraticCurveTo(124,94,116,86);g.lineTo(112,90);g.quadraticCurveTo(104,94,104,100);g.lineTo(110,99);g.closePath();g.fill()}
+ const close=()=>{o.style.display="none"};
+ document.getElementById("tdgo").onclick=()=>{close();go()};
+ document.getElementById("tdx").onclick=close;
+ document.getElementById("tdkn").onclick=()=>{close();panelOpen(id,ok=>{if(ok){toast("The panel clicks: the traps beyond are off for good.");go()}})}}

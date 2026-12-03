@@ -59,7 +59,7 @@ function fixturesOf(n){rTouch("FIXT",n);if(FIXT[n])return FIXT[n];const RT=roomT
   for(let i=0;i<160;i++){const z=Rg()*G.RL,x=(Rg()<.5?-1:1)*(.55+Rg()*.38)*XS;L.ground.push({kind:"tuft",pts:[toP(fr,x,z)],col:Rg()<.5?[110,160,70]:[70,120,50]})}
   floor(0,Math.min(3.4,G.RL*.4),{kind:"campfire"})}
  if(RT==="library"&&window.FURNITURE)[[-1,5.0],[1,8.4],[-1,11.4],[1,3.2]].forEach(([s,z],i)=>{if(busy(s,z-.5,z+1.2))return;floor(s*(G.RW-.26),(z+.75)*ZS,{kind:"table",seed:n+i,top:.63});floor(s*(G.RW-.4),z*ZS,{kind:"chair",seed:n*7+i,face:inward(s),key:n+":c"+i})});
- if(RT==="kitchen"){const K=kitchenOf(n),lo=-.66,hi=K.shelf?1.6:.66;let sx=null;
+ if(RT==="kitchen"){const K=kitchenOf(n),lo=-1.62,hi=K.shelf?1.6:.66; /* lo: the dish shelf on the left */let sx=null;
   for(let t=0;t<=60&&sx==null;t++){const x=(t%2?-1:1)*Math.ceil(t/2)*.1;if(x+lo>=-G.RW+.05&&x+hi<=G.RW-.05&&!inFront(x+(lo+hi)/2,G.RL-.34,(hi-lo)/2,.4))sx=x}
   if(sx!=null)floor(sx,G.RL-.34,{kind:"stove",shelf:K.shelf});
   else{let put=false;for(const s of[1,-1])for(const z of[G.RL*.75,G.RL*.6,G.RL*.85,G.RL*.45,G.RL*.3])if(!put&&!busyR(s,z-.9,z+.9)&&!inFront(s*(G.RW-.4),z,.4,.9)){floor(s*(G.RW-.4),z,{kind:"stove",shelf:K.shelf});put=true}
@@ -144,7 +144,7 @@ function drawFixtures(addR,pr,P,col,quad,f,CZ,ZN,XS,ZF,t,HS,RT){const X=fixView(
     case"table":FURNITURE.sideTable(ctx,p[0],p[1],.5*k,o.seed,{lamp:true,t});break;
     case"chair":drawChair(o,p,k);break;
     case"campfire":KITCHEN.campfire(ctx,p[0],p[1],.55*k,t,{});KITCHEN.cauldron(ctx,p[0],p[1],.55*k,t,{fill:"#6a5030",bubbling:!!(COOK&&COOK.run)});if(!scholar()){hallHits.push({kind:"cook",src:"fire",poly:[[p[0]-.4*k,p[1]-.9*k],[p[0]+.4*k,p[1]-.9*k],[p[0]+.4*k,p[1]+4],[p[0]-.4*k,p[1]+4]]})}break;
-    case"stove":if(o.shelf)KITCHEN.shelf(ctx,p[0]+1.1*k,p[1]-1.7*k,.8*k,hallId);KITCHEN.stove(ctx,p[0],p[1],k*1.15,hallId,{t,open:!!(COOK&&COOK.src==="oven")});if(!scholar())hallHits.push({kind:"cook",src:"oven",poly:[[p[0]-.6*k,p[1]-.9*k],[p[0]+.6*k,p[1]-.9*k],[p[0]+.6*k,p[1]],[p[0]-.6*k,p[1]]]});break;
+    case"stove":if(o.shelf)KITCHEN.shelf(ctx,p[0]+1.1*k,p[1]-1.7*k,.8*k,hallId);{const tidy=scholar()||hanoiDone(hallId),dx=p[0]-1.15*k,dy=p[1]-1.55*k;dishShelf(ctx,dx,dy,k,tidy,hallId,t,!tidy);if(!scholar())hallHits.push({kind:"dishes",poly:[[dx-.7*k,dy-.75*k],[dx+.7*k,dy-.75*k],[dx+.7*k,dy+.25*k],[dx-.7*k,dy+.25*k]]})}KITCHEN.stove(ctx,p[0],p[1],k*1.15,hallId,{t,open:!!(COOK&&COOK.src==="oven")});if(!scholar())hallHits.push({kind:"cook",src:"oven",poly:[[p[0]-.6*k,p[1]-.9*k],[p[0]+.6*k,p[1]-.9*k],[p[0]+.6*k,p[1]],[p[0]-.6*k,p[1]]]});break;
     case"island":endOn(o,p,()=>KITCHEN.island(ctx,p[0],p[1],k*.9,hallId,{rack:o.rack}));break;
     case"ktable":endOn(o,p,()=>KITCHEN.table(ctx,p[0],p[1],k*.9,hallId));break;
     case"bed":{const side=Math.abs(o.hs)>.5;BEDROOM.bed(ctx,p[0],p[1],k,o.type,o.seed,side?{view:"side",mirror:o.hs>0}:{view:"front"});break}
