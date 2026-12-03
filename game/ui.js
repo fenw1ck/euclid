@@ -190,6 +190,11 @@ async function withUpdate(what,go){if(UPDCHK)return go();UPDCHK=true;const nb=aw
  toast("Updating to the newest version…");try{save()}catch(e){}try{sessionStorage.setItem("afterUpdate",what)}catch(e){}
  try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}
 let UPDCHK=false;
+/* Refresh (2 Dec 2026): an installed app has no browser reload, so the HUD has its own. It saves, asks for the newest
+   offline copy, reloads, and if you were playing it carries straight on (afterUpdate "cont"). */
+document.getElementById("refb").addEventListener("click",async()=>{toast("Refreshing…");let playing=false;try{playing=document.getElementById("menu").style.display==="none"&&hasProgress()}catch(e){}
+ try{save()}catch(e){}try{if(playing)sessionStorage.setItem("afterUpdate","cont")}catch(e){}
+ try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(ok=>setTimeout(ok,2500))])}catch(e){}location.reload()});
 document.getElementById("cont").addEventListener("click",()=>withUpdate("cont",contGame));document.getElementById("hkeys").addEventListener("click",keyHelp);
 /* New game (27 Nov 2026): Scholar or Dungeon Crawler. Over a saved game it asks once more before erasing progress. */
 let newArm={};
