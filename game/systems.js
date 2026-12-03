@@ -7,7 +7,12 @@
    S.fruit, S.chop. ---------- */
 const EN=window.ENGINE;
 S.cool=S.cool||{};S.mob=S.mob||{};S.path=S.path||{};S.fruit=S.fruit||{};S.chop=S.chop||{};if(S.hp==null)S.hp=EN.health.MAX;S.inv=(S.inv||[]).filter(id=>id!=="cauldron"&&!/^produce-(zinnia|marigold)/.test(id)).map(id=>id==="sword-bronze"?"weapon-gnomon-bronze":id==="sword-star"?"weapon-sky-starmetal":id); /* 2 Dec 2026: the ornamental swords became real blades; flowers are decor only */ /* the cauldron is part of the campfire now */if(S.time==null)S.time=EN.clock.START;
-if(S.gv!==2){S.grow={};S.gv=2} /* growing plants used to wait for the next lock; now they wait for the clock */
+if(S.gv!==2){S.grow={};S.gv=2}
+if(S.wv!==3&&WORLD.v===3){ /* house v3: room numbers mean new rooms, so what was kept room by room starts afresh */
+ for(const k of["rooms","taken","opened","drops","dead","grow","hill","picked","mob","path","fruit","chop","arm","shieldHits","vd"])S[k]={};for(const k of["trapsOff","knWon","shopSeed","pegWon","hanoi","hanWon","shelvesRead","marker","at"])delete S[k];
+ const mv={1:2,2:3,3:5,5:7,7:11,11:13,13:17,17:19,19:23,23:29,29:31,31:37,37:41,41:43,43:47,48:1},st={},sm={};
+ for(const k in S.statues||{}){const t=mv[k];if(t!=null)st[t]=S.statues[k];else S.frags=(S.frags||0)+S.statues[k]} /* Ramanujan's pieces come back */
+ for(const k in S.statueM||{}){const t=mv[k];if(t!=null)sm[t]=S.statueM[k]}S.statues=st;S.statueM=sm;S.wv=3} /* growing plants used to wait for the next lock; now they wait for the clock */
 const PZ=()=>CAM.z+1.25; /* where you stand: a little ahead of the camera */
 /* --- time and health --- */
 let saveT=0,HURT=0;

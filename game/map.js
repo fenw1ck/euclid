@@ -107,14 +107,14 @@ function drawPlan(Pm,k,o){const t=o.t||0,ink="#3a2a1a",wall=Math.max(1,k*.12),fs
   ctx.stroke();
   /* plaques with the numbers, and the leaf on a ready door still under vines */
   for(const id of IDS){if(!inBox(id))continue;const st=doorState(id),[x,y,w,h]=rectS(id),cx=x+w/2,cy=y+h/2;
-   const tw=fs*(String(id).length*.62+.8);ctx.fillStyle=st==="covered"?"rgba(250,244,228,.55)":"rgba(250,244,228,.92)";ctx.fillRect(cx-tw/2,cy-fs*.62,tw,fs*1.24);ctx.strokeStyle=st==="covered"?"rgba(90,70,50,.45)":ink;ctx.lineWidth=.8;ctx.strokeRect(cx-tw/2,cy-fs*.62,tw,fs*1.24);
-   ctx.fillStyle=st==="covered"?"rgba(90,70,50,.6)":ink;ctx.font=`700 ${fs}px Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(id,cx,cy+.5);ctx.textBaseline="alphabetic";
+   const lab=statueDoor(id)?"★":String(roomNo(id)),tw=fs*(lab.length*.62+.8); /* house v3: rooms by the order you reach them; prime alcoves are statues */ctx.fillStyle=st==="covered"?"rgba(250,244,228,.55)":"rgba(250,244,228,.92)";ctx.fillRect(cx-tw/2,cy-fs*.62,tw,fs*1.24);ctx.strokeStyle=st==="covered"?"rgba(90,70,50,.45)":ink;ctx.lineWidth=.8;ctx.strokeRect(cx-tw/2,cy-fs*.62,tw,fs*1.24);
+   ctx.fillStyle=st==="covered"?"rgba(90,70,50,.6)":ink;ctx.font=`700 ${fs}px Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(lab,cx,cy+.5);ctx.textBaseline="alphabetic";
    if(st==="amber"&&vined(id)&&window.VINES&&w>14){const v=vineOf(id);VINES.drawLeaf(ctx,v.kind,x+w-2,y+2,2.4,Math.min(w,h)*.6,VINES.KINDS[v.kind].leafCol)}}
   /* the Euler puzzle: doorways walked today (gold dots), rooms whose doorway trap is set (red dashes) */
   walkDay();for(const kk of Object.keys(S.walk.ways)){const[a,b]=kk.split("-").map(Number),q=wayPos(a,b);if(!q)continue;const p=Pm(q);ctx.fillStyle="#d99a1a";ctx.strokeStyle="#5a3a10";ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p[0],p[1],Math.max(2.5,k*.3),0,7);ctx.fill();ctx.stroke()}
   for(const kk in S.arm)if(S.arm[kk]&&WR(+kk)&&inBox(+kk)){const[x,y,w,h]=rectS(+kk);ctx.strokeStyle="#c8281e";ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(x-2,y-2,w+4,h+4);ctx.setLineDash([])}
   /* the way out, to the front doors */
-  for(const n of[1,4]){const w=wayAt(n,0);if(!w||(o.box&&!inBox(n)))continue;const p=Pm([w.c[0],w.c[1]+.5]);ctx.fillStyle="#c9a55a";ctx.fillRect(p[0]-wall*1.5,p[1]-k*.35,wall*3,k*.7);if(!o.box){ctx.save();ctx.translate(p[0]-6,p[1]);ctx.rotate(-Math.PI/2);ctx.fillStyle=ink;ctx.font=`italic ${fs*.9}px Georgia,serif`;ctx.textAlign="center";ctx.fillText(n===1?"front door 1":"front door 4",0,0);ctx.restore()}}
+  for(const n of[1]){const w=wayAt(n,0);if(!w||(o.box&&!inBox(n)))continue;const p=Pm([w.c[0],w.c[1]+.5]);ctx.fillStyle="#c9a55a";ctx.fillRect(p[0]-wall*1.5,p[1]-k*.35,wall*3,k*.7);if(!o.box){ctx.save();ctx.translate(p[0]-6,p[1]);ctx.rotate(-Math.PI/2);ctx.fillStyle=ink;ctx.font=`italic ${fs*.9}px Georgia,serif`;ctx.textAlign="center";ctx.fillText("front door",0,0);ctx.restore()}}
   ctx.textAlign="left";return}
  /* what moves: the next locks you can open pulse gold; rooms that will spring a trap pulse red; shops shimmer;
     the way to the nearest shop; you are here */
@@ -166,13 +166,13 @@ function drawCornerMap(t){const bw=Math.min(220,W*.3),bh=Math.round(bw*.78),x0=W
   if(g){ctx.save();ctx.globalAlpha=.35+.45*p;ctx.fillStyle="#ffb020";ctx.beginPath();ctx.arc(cx,cy,.55+.15*p,0,7);ctx.fill();ctx.restore()}
   ctx.fillStyle=g?`rgb(255,${150+Math.round(60*p)},20)`:st==="open"?"#ffd27a":st==="amber"?"#ff9a2a":"#8a8478";ctx.fillRect(cx-(w.d[0]?.12:.38),cy-(w.d[1]?.12:.38),w.d[0]?.24:.76,w.d[1]?.24:.76)}
  ctx.font="700 0.5px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";
- for(const id of nbs){const c=wcen(id);ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(-rot);ctx.fillStyle="#1a120a";ctx.fillText(id<100?String(id):hostsOf(id).length?"["+hostsOf(id).join(",")+"]":"",0,0);ctx.restore()}
+ for(const id of nbs){const c=wcen(id);ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(-rot);ctx.fillStyle="#1a120a";ctx.fillText(statueDoor(id)?"★":String(roomNo(id)),0,0);ctx.restore()}
  if(S.marker!=null&&WR(S.marker)&&nbs.includes(S.marker)){const c=wcen(S.marker);ctx.fillStyle="#e8901a";ctx.beginPath();ctx.arc(c[0],c[1]-.6,.28,0,7);ctx.fill()}
  ctx.translate(pc[0],pc[1]);ctx.rotate(Math.atan2(F[1],F[0])+Math.PI/2+VIEW.yaw);ctx.fillStyle="#1e6edc";ctx.strokeStyle="#fff";ctx.lineWidth=.06;ctx.beginPath();ctx.moveTo(0,-.42);ctx.lineTo(.25,.22);ctx.lineTo(0,.1);ctx.lineTo(-.25,.22);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.restore();ctx.textBaseline="alphabetic";ctx.textAlign="left";
  if(GUIDE.next!=null){const d=curView().doors.find(x=>x.id===GUIDE.next);if(d&&d.wall==="near"){const p=.5+.5*Math.sin(t*5);ctx.fillStyle=`rgba(255,${170+Math.round(60*p)},40,1)`;ctx.font="700 11px system-ui";ctx.textAlign="center";ctx.fillText("↓ lit door behind you: turn round (T)",x0+bw/2,y0+bh-8);ctx.textAlign="left"}}
  ctx.strokeStyle="#c9a55a";ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,bw,bh,10);else ctx.rect(x0,y0,bw,bh);ctx.stroke();ctx.fillStyle="rgba(20,14,8,.7)";ctx.fillRect(x0,y0+bh,bw,16);ctx.fillStyle="#f3e6c4";ctx.font="11px Georgia";
- ctx.fillText(`${hallId<100?"room "+hallId:hostsOf(hallId).length?"locks "+hostsOf(hallId).join(", "):"·"} · ${roomName(hallId)} · tap: this room`,x0+6,y0+bh+12)}
+ ctx.fillText(`room ${roomNo(hallId)}${hostsOf(hallId).length?" · locks "+hostsOf(hallId).join(", "):""} · ${roomName(hallId)} · tap: this room`,x0+6,y0+bh+12)}
 /* the statue shop on maps: a small blue statue on a plinth in a glow (every greenhouse room has one) */
 function shopMark(x,y,r,t){ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createRadialGradient(x,y,0,x,y,r*1.8);g.addColorStop(0,`rgba(90,160,255,${.55+.15*Math.sin(t*2)})`);g.addColorStop(1,"rgba(90,160,255,0)");ctx.fillStyle=g;ctx.fillRect(x-r*1.8,y-r*1.8,r*3.6,r*3.6);ctx.restore();
  ctx.fillStyle="#cfe4ff";ctx.strokeStyle="#2a4a80";ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.arc(x,y-r*.55,r*.28,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-r*.32,y-r*.25);ctx.lineTo(x+r*.32,y-r*.25);ctx.lineTo(x+r*.24,y+r*.45);ctx.lineTo(x-r*.24,y+r*.45);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(x-r*.5,y+r*.45,r,r*.3);ctx.strokeRect(x-r*.5,y+r*.45,r,r*.3)}
