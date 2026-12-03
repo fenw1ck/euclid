@@ -70,7 +70,7 @@ if("serviceWorker"in navigator&&isSecureContext)addEventListener("load",()=>navi
    button downloads all of it now, with progress, and asks the browser to keep it (navigator.storage.persist). An
    installed app on an iPhone keeps its own copy, apart from Safari's, so press it once inside the app. */
 function swAsk(msg,onMsg){return new Promise((res,rej)=>{if(!("serviceWorker"in navigator)||!isSecureContext)return rej("none");
- navigator.serviceWorker.getRegistration().then(r=>r||navigator.serviceWorker.register("sw.js")).then(r=>{const w=r.active||r.waiting||r.installing;if(!w)return rej("none");
+ navigator.serviceWorker.getRegistration().then(r=>r||navigator.serviceWorker.register("sw.js")).then(r=>r.update().catch(()=>{}).then(()=>r)).then(r=>{const w=r.installing||r.waiting||r.active;/* the newest copy first: an older worker still in charge would fill its own old list (2 Dec: it asked for the deleted garden.js) */if(!w)return rej("none");
   const ch=new MessageChannel();ch.port1.onmessage=e=>{if(onMsg)onMsg(e.data);if(e.data.cmd!=="progress")res(e.data)};w.postMessage(msg,[ch.port2])}).catch(rej)})}
 const mb=b=>(b/1048576).toFixed(1)+" MB";
 function offlineSay(t,btn){const p=document.getElementById("stoff"),b=document.getElementById("stoffb");if(p)p.textContent=t;if(b&&btn!==undefined){b.textContent=btn||b.textContent;b.disabled=!btn}}
