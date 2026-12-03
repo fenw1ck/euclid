@@ -29,9 +29,9 @@ const ACH=[
  {id:"dressed",name:"Fully Dressed",desc:"Wear something in every clothing slot at once.",n:()=>SLOTS.filter(([k])=>wornId(k)).length,of:()=>SLOTS.length}];
 const achOf=a=>typeof a.of==="function"?a.of():a.of;
 let ACHT=0,ACHQ=[];
-function achCheck(force){if(scholar()||!S)return;const T=now();if(!force&&T-ACHT<1000)return;ACHT=T;S.ach=S.ach||{};let got=false;
+function achCheck(force){if(scholar()||!S)return;const T=now();if(!force&&T-ACHT<1000)return;ACHT=T;const first=!S.ach;S.ach=S.ach||{};let got=false; /* the first check of a save awards what it already earned without banners */
  for(const a of ACH){if(S.ach[a.id])continue;let ok=false;try{ok=a.n()>=achOf(a)}catch(_){}if(ok){S.ach[a.id]=today();ACHQ.push(a);got=true}}
- if(got){save();achShow()}}
+ if(got){save();if(first)ACHQ=[];else if(ACHQ.length>2){const L=ACHQ;ACHQ=[{name:`${L.length} achievements`,desc:L.map(a=>a.name).join(" · ")}]}achShow()}}
 function achShow(){if(document.getElementById("achb")||!ACHQ.length)return;const a=ACHQ.shift(),b=document.createElement("div");b.id="achb";
  b.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:11;background:linear-gradient(#3a2a12,#22180b);border:2px solid #d9b25e;border-radius:12px;padding:8px 18px;color:#f6e7bf;font:15px Georgia,serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .4s";
  b.innerHTML=`<div style="font:600 12px Georgia,serif;letter-spacing:.12em;color:#d9b25e">ACHIEVEMENT</div><div style="font:600 18px Georgia,serif">${esc(a.name)}</div><div style="color:#d8c8a0">${esc(a.desc)}</div>`;

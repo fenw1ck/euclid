@@ -5,6 +5,11 @@
    drawing in; then a constellation rises for each kind of creature you have killed (S.slain[kind]), brighter the more
    you killed. The sky then turns slowly until you tap, which takes you back to the room. Look again any time. */
 let OBS=null,OBSLEFT=false;const OBSSHELF=[];
+/* the secret statue (2 Dec 2026): solving room 48's trap panel (the knight's tour) opens an alcove in the observatory
+   wall with a broken statue; ten fragments rebuild it (S.statues[48]) and it is Euclid: Discovered Euclid. No portrait
+   of him survives from life, so like every image of Euclid this one is a later imagining. */
+const EUCLID={room:48,n:"Euclid",d:"lived around 300 BC",q:"There is no royal road to geometry.",src:"his reply to King Ptolemy I, as told by Proclus in his commentary on the Elements (5th century AD)",
+ a:"Euclid taught mathematics in Alexandria in the time of Ptolemy I, around 300 BC. His Elements gathered the geometry and number theory of his day into thirteen books, each result proved from a few definitions, postulates and common notions. Almost nothing is known of his life: the little we have comes from writers centuries later. The Elements was copied, translated and taught for more than two thousand years, and every proposition in this game is from its first book.",bronze:false,bust:false};
 /* the Book I relationship map, laid out as on the Constellation tab: columns by depth of reliance */
 function starMap(){const L=PROOFS_ALL(),dep={},d=id=>{if(dep[id]!=null)return dep[id];const p=L.find(x=>x.id===id);return dep[id]=p&&p.uses.length?1+Math.max(...p.uses.map(d)):0};
  const cols={};L.forEach(p=>(cols[d(p.id)]=cols[d(p.id)]||[]).push(p.id));const mx=Math.max(...Object.keys(cols).map(Number)),Wd=Math.max(560,(mx+1)*58+40),Hd=Math.max(...Object.values(cols).map(c=>c.length))*34+50,pos={};
@@ -18,14 +23,14 @@ const CREATURE_STARS={
  basilisk:{s:[[0,.2],[.08,.05],[.16,.2],[.2,.4],[.35,.55],[.5,.45],[.65,.6],[.8,.5],[1,.65]],e:[[0,1],[1,2],[0,3],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]]}};
 const CREATURE_SLOTS={hydra:[.5,.87,.42],harpy:[.16,.17,.2],minotaur:[.84,.17,.17],manticore:[.15,.78,.2],basilisk:[.85,.78,.2]}; /* centre x, y (of the view) and size (of the view's short side) */
 function obsSync(){if(hallId!==48)OBSLEFT=false;if(OBS||OBSLEFT||fade||scene!=="hall"||hallId!==48||scholar())return;obsOpen()}
-function obsOpen(){let o=document.getElementById("obsov");if(!o){o=document.createElement("div");o.id="obsov";o.style.cssText="position:fixed;inset:0;z-index:9;background:#05060f;touch-action:none";document.body.appendChild(o)}
+function obsOpen(){let o=document.getElementById("obsov");if(!o){o=document.createElement("div");o.id="obsov";o.style.cssText="position:fixed;inset:0;z-index:6;background:#05060f;touch-action:none";document.body.appendChild(o)}
  o.innerHTML=`<canvas id="obsc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas><div id="obsm" style="position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#e8dcc0;font:16px Georgia,serif;pointer-events:none;transition:opacity 1s"></div><button class="btn" id="obsx" style="position:absolute;top:12px;left:12px">‹ Leave</button>`;o.style.display="block";
  const cv=document.getElementById("obsc"),g=cv.getContext("2d");OBS={cv,g,mode:"room",t0:now(),hits:[],stars:null};
  const msg=t=>{const m=document.getElementById("obsm");m.textContent=t};msg("Tap the telescope.");
  document.getElementById("obsx").onclick=()=>{if(OBS&&OBS.mode==="sky"){obsBack();return}o.style.display="none";OBS=null;OBSLEFT=true;document.getElementById("back").click()};
  cv.onpointerdown=e=>{if(!OBS)return;const x=e.clientX,y=e.clientY;
   if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<(OBS.end||1e9))OBS.skipped=1,OBS.t0=now()-(OBS.end||0)*1000-50;else obsBack();return}
-  for(const h of OBS.hits)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){if(h.kind==="scope")obsSky();else if(h.kind==="crown"){if(addInv("crown-elements")){S.crown48=1;save();bagIcon();sfxChime(true);toast("You take the Crown of the Elements.")}else toast("Your bag is full. Make room for the crown.")}return}};
+  for(const h of OBS.hits)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){if(h.kind==="scope")obsSky();else if(h.kind==="panel"){panelOpen()}else if(h.kind==="euclid"){statueTap(EUCLID)}else if(h.kind==="crown"){if(addInv("crown-elements")){S.crown48=1;save();bagIcon();sfxChime(true);toast("You take the Crown of the Elements.")}else toast("Your bag is full. Make room for the crown.")}return}};
  obsLoop()}
 function obsBack(){OBS.mode="room";OBS.t0=now();document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Leave"}
 function obsSky(){const M=starMap(),kinds=Object.keys(CREATURE_STARS).filter(k=>(S.slain||{})[k]>0),n=M.L.length;
@@ -57,6 +62,15 @@ function obsRoom(g,W,H,T){const cx=W/2,fy=H*.78,Rx=W*.62,Ry=H*.16,wallH=H*.36,to
  g.fillStyle="#8a6424";g.beginPath();g.arc(hx,hy,s*.03,0,7);g.fill();
  const tx=[hx-len*.36*Math.cos(ang),hx+len*.7*Math.cos(ang)],ty=[hy-len*.36*Math.sin(ang),hy+len*.7*Math.sin(ang)];OBS.hits.push({kind:"scope",x0:Math.min(...tx)-30,x1:Math.max(...tx)+30,y0:Math.min(...ty)-30,y1:py});
  if(T<4&&OBS.mode==="room"){g.strokeStyle=`rgba(255,220,140,${.5+.5*Math.sin(T*4)})`;g.lineWidth=2;g.beginPath();g.arc(hx-len*.33*Math.cos(ang),hy-len*.33*Math.sin(ang),s*.03+4*Math.sin(T*4),0,7);g.stroke()}
+ /* the alcove at the left: a sealed panel until room 48's knight's tour is solved, then Euclid's statue, broken or whole */
+ {const ax0=cx-W*.36,ay=fy+H*.12,as=s*.34;g.fillStyle="#17120d";g.beginPath();g.moveTo(ax0-as*.32,ay);g.lineTo(ax0-as*.32,ay-as*.9);g.quadraticCurveTo(ax0,ay-as*1.25,ax0+as*.32,ay-as*.9);g.lineTo(ax0+as*.32,ay);g.closePath();g.fill();g.strokeStyle="#6b5230";g.lineWidth=3;g.stroke();
+  if(!trapsOff(48)){const pw=as*.42,px0=ax0-pw/2,py0=ay-as*.78;for(let r=0;r<6;r++)for(let c=0;c<6;c++){g.fillStyle=(r+c)%2?"#8a6a3a":"#c9a55a";g.fillRect(px0+c*pw/6,py0+r*pw/6,pw/6,pw/6)}g.strokeStyle=`rgba(255,220,140,${.4+.3*Math.sin(T*3)})`;g.lineWidth=2;g.strokeRect(px0-3,py0-3,pw+6,pw+6);
+   OBS.hits.push({kind:"panel",x0:ax0-as*.32,x1:ax0+as*.32,y0:ay-as*1.1,y1:ay})}
+  else{g.fillStyle="#8a7f70";g.fillRect(ax0-as*.16,ay-as*.28,as*.32,as*.28);g.fillStyle="#a89c8a";g.fillRect(ax0-as*.19,ay-as*.3,as*.38,as*.04);
+   if(statueDone(48)&&window.STATUES)STATUES.draw(g,EUCLID,ax0,ay-as*.3-as*.62,as*.33);
+   else{const got=(S.statues||{})[48]||0;g.fillStyle="#cfc6b4";g.beginPath();g.moveTo(ax0-as*.1,ay-as*.3);g.lineTo(ax0-as*.07,ay-as*.3-as*.25*(.4+got/10));g.lineTo(ax0+as*.03,ay-as*.3-as*.18*(.4+got/10));g.lineTo(ax0+as*.1,ay-as*.3);g.closePath();g.fill();
+    g.fillStyle="#b9b0a0";g.fillRect(ax0+as*.12,ay-as*.06,as*.07,as*.05);g.fillRect(ax0-as*.24,ay-as*.04,as*.05,as*.04)}
+   OBS.hits.push({kind:"euclid",x0:ax0-as*.32,x1:ax0+as*.32,y0:ay-as*1.1,y1:ay})}}
  /* the crown on its cushion, until you take it */
  if(!S.crown48){const kx=cx+W*.3,ky=fy+H*.13,ks=s*.12;g.fillStyle="#4a3a2a";g.fillRect(kx-ks*.25,ky-ks*.1,ks*.5,ks*.6);g.fillStyle="#7a1f2a";g.beginPath();g.ellipse(kx,ky-ks*.12,ks*.42,ks*.14,0,0,7);g.fill();
   ITEMART.draw(g,"crown-elements",kx,ky-ks*.2,ks,{fill:0});OBS.hits.push({kind:"crown",x0:kx-ks*.6,x1:kx+ks*.6,y0:ky-ks*1.1,y1:ky+ks*.5})}
