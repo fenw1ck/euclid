@@ -1,5 +1,5 @@
 /* ---------- the statue shop's game: triangular peg solitaire (2 Dec 2026) ----------
-   At a statue shop, "Play for new stock" opens a peg puzzle; solve it and the shop's ten things are chosen afresh
+   At a statue shop, "Refresh the inventory" opens a peg puzzle; solve it and the shop's ten things are chosen afresh
    (S.shopSeed[room]). (It was the trap panel's puzzle first; the trap panels are now a knight's tour, game/knight.js.)
    The puzzle is triangular peg
    solitaire (George I. Bell, "Solving Triangular Peg Solitaire", Journal of Integer Sequences 11, 2008): gems sit in

@@ -27,16 +27,40 @@ function obsOpen(){let o=document.getElementById("obsov");if(!o){o=document.crea
  o.innerHTML=`<canvas id="obsc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas><div id="obsm" style="position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#e8dcc0;font:16px Georgia,serif;pointer-events:none;transition:opacity 1s"></div><button class="btn" id="obsx" style="position:absolute;top:12px;left:12px">‹ Leave</button>`;o.style.display="block";
  const cv=document.getElementById("obsc"),g=cv.getContext("2d");OBS={cv,g,mode:"room",t0:now(),hits:[],stars:null};
  const msg=t=>{const m=document.getElementById("obsm");m.textContent=t};msg("Tap the telescope.");
- document.getElementById("obsx").onclick=()=>{if(OBS&&OBS.mode==="sky"){obsBack();return}o.style.display="none";OBS=null;if(OBSPREV){OBSPREV=false;return}OBSLEFT=true;document.getElementById("back").click()};
+ document.getElementById("obsx").onclick=()=>{if(OBS&&OBS.mode==="sky"){obsBack();return}obsHush();o.style.display="none";OBS=null;if(OBSPREV){OBSPREV=false;return}OBSLEFT=true;document.getElementById("back").click()};
  cv.onpointerdown=e=>{if(!OBS)return;const x=e.clientX,y=e.clientY;
-  if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<(OBS.end||1e9))OBS.skipped=1,OBS.t0=now()-(OBS.end||0)*1000-50;else obsBack();return}
-  for(const h of OBS.hits)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){if(h.kind==="scope")obsSky();else if(h.kind==="panel"){panelOpen()}else if(h.kind==="euclid"){statueTap(EUCLID)}else if(h.kind==="crown"){if(addInv("crown-elements")){S.crown48=1;save();bagIcon();sfxChime(true);toast("You take the Crown of the Elements.")}else toast("Your bag is full. Make room for the crown.")}return}};
+  if(OBS.mode==="sky"){const T=(now()-OBS.t0)/1000;if(T<(OBS.end||1e9)){OBS.skipped=1;OBS.t0=now()-(OBS.end||0)*1000-50;obsHush(true)}else obsBack();return}
+  for(const h of OBS.hits)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){if(h.kind==="scope")obsSky();else if(OBSPREV&&(h.kind==="panel"||h.kind==="crown"||h.kind==="euclid")){toast("Just watching: nothing here changes your game.")}else if(h.kind==="panel"){panelOpen(48)}else if(h.kind==="euclid"){statueTap(EUCLID)}else if(h.kind==="crown"){if(addInv("crown-elements")){S.crown48=1;save();bagIcon();sfxChime(true);toast("You take the Crown of the Elements.")}else toast("Your bag is full. Make room for the crown.")}return}};
  obsLoop()}
-function obsBack(){OBS.mode="room";OBS.t0=now();document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Leave"}
+function obsBack(){obsHush();OBS.mode="room";OBS.t0=now();document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Leave"}
+/* (2 Dec 2026, second cut) the film: tight on Book I, the camera travels left to right as 1 to 48 light, slowly for
+   1-10 and then faster and faster, each with a little twinkle; then it rushes on to the right past the creatures and
+   Books II-XIII and zooms far out to the Milky Way, with a rising whoosh and rumble that settles, lighter and more
+   distant, into silence. Two seconds on the Milky Way in silence, then back to the observatory. */
 function obsSky(){const M=starMap(),kinds=Object.keys(CREATURE_STARS).filter(k=>(S.slain||{})[k]>0),n=M.L.length;
- OBS.mode="sky";OBS.t0=now();OBS.skipped=0;OBS.map=M;OBS.kinds=kinds;OBS.lightAt=1.5;OBS.step=.22;OBS.rise=OBS.lightAt+n*OBS.step+1;OBS.out=OBS.rise+kinds.length*1.6+1.5;OBS.books=null;
+ OBS.mode="sky";OBS.t0=now();OBS.skipped=0;OBS.map=M;OBS.kinds=kinds;OBS.books=null;OBS.plan=null;
+ const tk=[0];let t=1.6;for(let k=1;k<=n;k++){tk[k]=t;t+=k<10?.7:Math.max(.1,.7*Math.pow(.93,k-9))}OBS.tk=tk;
+ OBS.rushAt=tk[n]+.9;OBS.rushLen=12;OBS.end=OBS.rushAt+OBS.rushLen;OBS.hold=2;
  const R=rng(4801);OBS.field=Array.from({length:420},()=>[R(),R(),R()*R(),R()*6.28]);
- document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Step back";sfxChime(true)}
+ document.getElementById("obsm").textContent="";document.getElementById("obsx").textContent="‹ Step back";obsSound()}
+/* the sounds, all scheduled at once on their own bus (so stepping back or skipping can silence them) */
+function obsSound(){if(typeof ac==="undefined"||!ac)return;obsHush(true);const bus=ac.createGain();bus.gain.value=1;bus.connect(sfxBus);OBS.bus=bus;const b0=ac.currentTime+.05,tk=OBS.tk,n=tk.length-1,PENT=[0,2,4,7,9];
+ try{musicBus.gain.setTargetAtTime(0,ac.currentTime,.4);musicBuf.gain.setTargetAtTime(0,ac.currentTime,.4)}catch(e){}
+ /* a twinkle for each star of Book I: a soft bell, climbing a pentatonic scale over two octaves, with a faint sparkle an octave up */
+ for(let k=1;k<=n;k++){const j=Math.round((k-1)*9/(n-1)),m=79+PENT[j%5]+12*Math.floor(j/5),t=b0+tk[k],v=k<=10?1:.75;
+  tone(mtof(m),t,.02,"sine",.05*v,bus,{a:.003,r:1.2});tone(mtof(m+12),t+.025,.01,"sine",.016*v,bus,{a:.002,r:.6})}
+ /* the rush: air through a falling filter and a low rumble, building, then settling thin and far away, then nothing */
+ const T0=b0+OBS.rushAt,D=OBS.rushLen,at=f=>T0+f*D;
+ const src=ac.createBufferSource();src.buffer=NB;src.loop=true;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=.8;const g=ac.createGain();g.gain.value=0;src.connect(lp);lp.connect(g);g.connect(bus);
+ lp.frequency.setValueAtTime(2400,T0);lp.frequency.exponentialRampToValueAtTime(170,at(.6));lp.frequency.exponentialRampToValueAtTime(1100,at(.85));lp.frequency.exponentialRampToValueAtTime(2600,at(1));
+ g.gain.setValueAtTime(0,T0);g.gain.linearRampToValueAtTime(.05,at(.15));g.gain.linearRampToValueAtTime(.42,at(.6));g.gain.linearRampToValueAtTime(.06,at(.78));g.gain.linearRampToValueAtTime(.015,at(.92));g.gain.linearRampToValueAtTime(0,at(1));
+ src.start(T0);src.stop(at(1)+.1);
+ const rl=ac.createBiquadFilter();rl.type="lowpass";rl.frequency.value=150;const rg=ac.createGain();rg.gain.value=0;rl.connect(rg);rg.connect(bus);const os=[];
+ for(const[f0,ty]of[[46,"sawtooth"],[34.5,"triangle"]]){const o=ac.createOscillator();o.type=ty;o.frequency.setValueAtTime(f0,T0);o.frequency.exponentialRampToValueAtTime(f0*.62,at(.6));o.frequency.exponentialRampToValueAtTime(f0*.8,at(1));o.connect(rl);o.start(T0);o.stop(at(1)+.1);os.push(o)}
+ rg.gain.setValueAtTime(0,T0);rg.gain.linearRampToValueAtTime(.1,at(.3));rg.gain.linearRampToValueAtTime(.55,at(.6));rg.gain.linearRampToValueAtTime(.04,at(.8));rg.gain.linearRampToValueAtTime(0,at(.95));
+ OBS.srcs=[src,...os]}
+function obsHush(keepMusic){if(OBS&&OBS.bus&&typeof ac!=="undefined"&&ac){const b=OBS.bus;b.gain.setTargetAtTime(0,ac.currentTime,.08);for(const x of OBS.srcs||[])try{x.stop(ac.currentTime+.4)}catch(e){}setTimeout(()=>{try{b.disconnect()}catch(e){}},800);OBS.bus=null;OBS.srcs=null}
+ if(!keepMusic&&typeof setVol==="function"&&typeof ac!=="undefined"&&ac)setVol()}
 function obsLoop(){if(!OBS)return;const{cv,g}=OBS,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);const T=(now()-OBS.t0)/1000;OBS.hits=[];if(OBS.mode==="room")obsRoom(g,W,H,T);else obsStars(g,W,H,T);requestAnimationFrame(obsLoop)}
 /* the round room, painted: far wall of bookshelves on an ellipse, dome with ribs and the open slit, the telescope */
@@ -88,27 +112,46 @@ function obsBooks(W,H,M,sx,sy,ox,oy){const D=window.EUCLID_DEPS||{},out=[],key=k
    for(let i=0;i<n;i++){F[i][0]-=P[i][0]*.01;F[i][1]-=P[i][1]*.01;const m=Math.hypot(...F[i]),c=Math.min(m,.5*cool+.02)/(m||1);P[i][0]+=F[i][0]*c;P[i][1]+=F[i][1]*c}}
   const mx=P.reduce((s,p)=>s+p[0],0)/n,my=P.reduce((s,p)=>s+p[1],0)/n,R=Math.max(...P.map(p=>Math.hypot(p[0]-mx,p[1]-my)))||1;
   raw.push({b,ids,P:P.map(p=>[(p[0]-mx),(p[1]-my)]),rad:R})}
- /* scale so neighbouring stars sit about as far apart as in Book I, then set the books along a spiral arm out from Book I */
- let th=-.35,r=Math.hypot(M.Wd*sx,M.Hd*sy)*.62;
- raw.forEach((bk,i)=>{const s=sp*Math.sqrt(bk.ids.length)/bk.rad*.85,R=bk.rad*s;if(i)r+=R*.55;const cx=W/2+r*Math.cos(th)*1.15,cy=H/2+r*Math.sin(th)*.9,pos={};
-  bk.ids.forEach((k,j)=>pos[k]=[cx+bk.P[j][0]*s,cy+bk.P[j][1]*s]);out.push({b:bk.b,ids:bk.ids,pos,cx,cy,w:2*R,h:2*R});const Rn=raw[i+1]?raw[i+1].rad*sp*Math.sqrt(raw[i+1].ids.length)/raw[i+1].rad*.85:R;th+=(R+Rn+sp*2)/r;r+=R*.25})
- const p1={};for(const p of M.L)p1["1."+p.id]=[ox+M.pos[p.id][0]*sx,oy+M.pos[p.id][1]*sy];return{list:out,p1}}
+ /* scale so neighbouring stars sit about as far apart as in Book I, then (2 Dec 2026) set the books in a line running on
+    to the right of Book I, gently up and down, after a stretch of sky for the creatures, so the camera only ever travels
+    left to right */
+ const xr=ox+M.Wd*sx,CRW=Math.max(W*.8,S0w(W,H)*1.2);let x=xr+CRW;
+ raw.forEach((bk,i)=>{const s=sp*Math.sqrt(bk.ids.length)/bk.rad*.85,R=bk.rad*s;x+=R;const cx=x,cy=H/2+Math.sin(i*1.7+.6)*H*.3,pos={};
+  bk.ids.forEach((k,j)=>pos[k]=[cx+bk.P[j][0]*s,cy+bk.P[j][1]*s]);out.push({b:bk.b,ids:bk.ids,pos,cx,cy,w:2*R,h:2*R});x+=R+sp*2.5})
+ const p1={};for(const p of M.L)p1["1."+p.id]=[ox+M.pos[p.id][0]*sx,oy+M.pos[p.id][1]*sy];
+ /* the creatures' places: across that stretch, above and below the middle */
+ const cr={};Object.keys(CREATURE_STARS).forEach((k,i)=>{const sz=CREATURE_SLOTS[k][2]*S0w(W,H)*.9;cr[k]={x:xr+CRW*(i+.6)/5.4-sz/2,y:H/2+(i%2?-1:1)*H*.2-sz/2,sz}});
+ return{list:out,p1,xr,CRW,cr,x0:ox,y0:oy}}
+const S0w=(W,H)=>Math.min(W,H);
 const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
-function obsCam(W,H,T){const B=OBS.books.list,k0=OBS.out,per=3.2,cams=[{t:k0,x:W/2,y:H/2,z:1}];
- B.forEach((bk,i)=>cams.push({t:k0+4+i*per,x:bk.cx,y:bk.cy,z:Math.min(1.8,.5*Math.min(W,H)/bk.w)}));
- let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const bk of B){x0=Math.min(x0,bk.cx-bk.w/2);x1=Math.max(x1,bk.cx+bk.w/2);y0=Math.min(y0,bk.cy-bk.h/2);y1=Math.max(y1,bk.cy+bk.h/2)}
- const zAll=Math.min(W*.92/(x1-x0),H*.92/(y1-y0)),ex=(x0+x1)/2,ey=(y0+y1)/2,Es=Math.max(x1-x0,y1-y0);cams.push({t:cams[cams.length-1].t+5,x:ex,y:ey,z:zAll});
+/* the camera (2 Dec 2026, second cut). Book I: tight at first (2.4 times), following the newest lit star from the left,
+   never moving back; by 48 the whole of Book I is in view. Then the rush: on to the right across the creatures and Books
+   II-XIII, and far out to the Milky Way, slow to start, fastest in the middle, settling at the end. */
+function obsPlan(W,H){const BK=OBS.books,M=OBS.map,n=M.L.length,tk=OBS.tk,keys=[];let mx=-1e9,px=-1e9;const zT=2.4;
+ for(let k=1;k<=n;k++){const p=BK.p1["1."+k];if(!p)continue;mx=Math.max(mx,p[0]);const f=(k-1)/(n-1),z=Math.exp(Math.log(zT)*Math.pow(1-f,1.3)),xc=Math.max(px,mx-.22*W/z,BK.x0+.5*W/z);px=xc;
+  let ys=0,c=0;for(let j=Math.max(1,k-4);j<=k;j++){const q=BK.p1["1."+j];if(q){ys+=q[1];c++}}keys.push({t:tk[k],x:xc,y:.5*H/2+.5*ys/c,z})}
+ keys.unshift(Object.assign({},keys[0],{t:0}));
+ const B=BK.list;let x0=BK.x0,y0=1e9,x1=-1e9,y1=-1e9;for(const bk of B){x1=Math.max(x1,bk.cx+bk.w/2);y0=Math.min(y0,bk.cy-bk.h/2);y1=Math.max(y1,bk.cy+bk.h/2)}y0=Math.min(y0,BK.y0);y1=Math.max(y1,H-BK.y0);
+ const zAll=Math.min(W*.92/(x1-x0),H*.92/(y1-y0)),ex=(x0+x1)/2,ey=(y0+y1)/2,Es=Math.max(x1-x0,y1-y0);
  if(!OBS.galaxy)OBS.galaxy=obsGalaxy(ex,ey,Es);const G=OBS.galaxy;OBS.zAll=zAll;
- cams.push({t:cams[cams.length-1].t+3,x:ex,y:ey,z:zAll});cams.push({t:cams[cams.length-1].t+14,x:G.cx,y:G.cy,z:Math.min(W/G.L*1.05,H/(G.s*7))});OBS.end=cams[cams.length-1].t+1;
- if(T<=cams[0].t)return cams[0];for(let i=1;i<cams.length;i++)if(T<=cams[i].t){const a=cams[i-1],b=cams[i],u=smooth((T-a.t)/(b.t-a.t)),lz=Math.log(a.z)+(Math.log(b.z)-Math.log(a.z))*u;return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:Math.exp(lz)}}return cams[cams.length-1]}
+ const last=keys[keys.length-1],P=[{x:last.x,y:last.y,z:last.z},{x:Math.max(ex,last.x+W*.5),y:ey,z:zAll},{x:Math.max(G.cx,ex+W),y:G.cy,z:Math.min(W/G.L*1.05,H/(G.s*7))}];
+ OBS.plan={keys,P,s1:.45};
+ /* when the camera reaches each book and each creature's place, it lights (sampled once) */
+ const seen=x=>{for(let T=0;T<=OBS.end;T+=.05){const c=obsCam(W,H,T);if(c.x+W/(2*c.z)>=x)return T}return OBS.end};
+ for(const bk of B)bk.t0=seen(bk.cx-bk.w/2);OBS.crT={};for(const k in BK.cr)OBS.crT[k]=seen(BK.cr[k].x+BK.cr[k].sz*.3)}
+const easeRush=u=>u<=0?0:u>=1?1:(1-Math.cos(Math.PI*Math.pow(u,1.45)))/2;
+function obsCam(W,H,T){const{keys,P,s1}=OBS.plan;
+ if(T<OBS.rushAt){if(T<=keys[0].t)return keys[0];for(let i=1;i<keys.length;i++)if(T<=keys[i].t){const a=keys[i-1],b=keys[i],u=smooth((T-a.t)/(b.t-a.t));return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:Math.exp(Math.log(a.z)+(Math.log(b.z)-Math.log(a.z))*u)}}return keys[keys.length-1]}
+ const s=easeRush((T-OBS.rushAt)/OBS.rushLen),[a,b,u]=s<s1?[P[0],P[1],s/s1]:[P[1],P[2],(s-s1)/(1-s1)];
+ return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:Math.exp(Math.log(a.z)+(Math.log(b.z)-Math.log(a.z))*u)}}
 /* through the eyepiece: the Book I map lights up, the creatures rise, then the view pans out across the rest of Euclid */
 function obsStars(g,W,H,T){const M=OBS.map,cx=W/2,cy=H/2,S0=Math.min(W,H),open=Math.min(1,T/1.2);
  const sx=Math.min(W*.66/M.Wd,H*.58/M.Hd),sy=Math.min(H*.5/M.Hd,sx*2.2),ox=cx-M.Wd*sx/2,oy=cy-M.Hd*sy/2;
- if(!OBS.books||OBS.books.W!==W||OBS.books.H!==H){OBS.books=obsBooks(W,H,M,sx,sy,ox,oy);OBS.books.W=W;OBS.books.H=H;OBS.galaxy=null}
- const cam=obsCam(W,H,T),z=cam.z,V=([x,y])=>[(x-cam.x)*z+cx,(y-cam.y)*z+cy],per=3.2;
+ if(!OBS.books||OBS.books.W!==W||OBS.books.H!==H){OBS.books=obsBooks(W,H,M,sx,sy,ox,oy);OBS.books.W=W;OBS.books.H=H;OBS.galaxy=null;obsPlan(W,H)}
+ const cam=obsCam(W,H,T),z=cam.z,V=([x,y])=>[(x-cam.x)*z+cx,(y-cam.y)*z+cy];
  g.fillStyle="#000";g.fillRect(0,0,W,H);g.save();g.beginPath();g.arc(cx,cy,Math.hypot(W,H)/2*open,0,7);g.clip();
  const bg=g.createRadialGradient(cx,cy,10,cx,cy,Math.hypot(W,H)/2);bg.addColorStop(0,"#141a38");bg.addColorStop(1,"#03040c");g.fillStyle=bg;g.fillRect(0,0,W,H);
- const after=Math.max(0,T-OBS.end);if(after>0&&!OBS.skipped&&!S.stargazer){S.stargazer=1;save();achCheck(true)}g.save();g.translate(cx,cy);g.rotate(after*.02);g.translate(-cx,-cy);
+ const after=Math.max(0,T-OBS.end);if(after>0&&!OBS.skipped&&!S.stargazer&&!OBSPREV){S.stargazer=1;save();achCheck(true)}if(after>OBS.hold&&!OBS.released){OBS.released=1;setTimeout(()=>{if(OBS&&OBS.mode==="sky")obsBack()},0)}g.save();g.translate(cx,cy);g.rotate(after*.02);g.translate(-cx,-cy);
  for(const[x,y,b,ph]of OBS.field){const tw=.6+.4*Math.sin(T*1.3+ph);g.fillStyle=`rgba(225,232,255,${(.15+b*.7)*tw})`;const X=(x-.5)*Math.hypot(W,H)*1.1+cx,Y=(y-.5)*Math.hypot(W,H)*1.1+cy;g.fillRect(X,Y,1+b*1.5,1+b*1.5)}
  g.restore();const sway=Math.sin(after*.15)*.025;g.translate(cx,cy);g.rotate(sway);g.translate(-cx,-cy);
  const ga=OBS.galaxy&&z<OBS.zAll*.98?Math.min(1,Math.log(OBS.zAll/z)/Math.log(3)):0;if(ga>0)obsDrawGalaxy(g,W,H,V,z,ga);g.globalAlpha=1-.45*ga;
@@ -116,17 +159,17 @@ function obsStars(g,W,H,T){const M=OBS.map,cx=W/2,cy=H/2,S0=Math.min(W,H),open=M
   g.fillStyle=l>0?`rgb(${125+130*l},${132+123*l},${148+107*l})`:"#5d6474";g.beginPath();g.arc(x,y,r,0,7);g.fill()};
  const line=(a,b,al,u=1)=>{const A=V(a),B=V(b);g.strokeStyle=al;g.beginPath();g.moveTo(...A);g.lineTo(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u);g.stroke()};
  /* Books II–XIII: each lights as the view reaches it */
- const D=window.EUCLID_DEPS||{},BK=OBS.books,litB=(b,k)=>{if(b===1)return Math.max(0,Math.min(1,(T-(OBS.lightAt+(+k.split(".")[1]-1)*OBS.step))/.6));const bk=BK.list[b-2],t0=OBS.out+4+(b-2)*per-1.6,i=bk.ids.indexOf(k);return Math.max(0,Math.min(1,(T-t0-i/bk.ids.length*2.4)/.6))},P=k=>{const b=+k.split(".")[0];return b===1?BK.p1[k]:BK.list[b-2]&&BK.list[b-2].pos[k]};
+ const D=window.EUCLID_DEPS||{},BK=OBS.books,litB=(b,k)=>{if(b===1)return Math.max(0,Math.min(1,(T-OBS.tk[+k.split(".")[1]])/.5));const bk=BK.list[b-2],i=bk.ids.indexOf(k);return Math.max(0,Math.min(1,(T-bk.t0-i/bk.ids.length*1.2)/.5))},P=k=>{const b=+k.split(".")[0];return b===1?BK.p1[k]:BK.list[b-2]&&BK.list[b-2].pos[k]};
  g.lineWidth=Math.max(.5,1.1*Math.sqrt(z));
- if(T>OBS.out)for(const bk of BK.list)for(const k of bk.ids)for(const q of D[k]||[]){const a=P(q),b=P(k);if(!a||!b)continue;const same=+q.split(".")[0]===bk.b,l=Math.min(litB(bk.b,k),litB(+q.split(".")[0],q));
+ if(T>OBS.rushAt-1)for(const bk of BK.list)for(const k of bk.ids)for(const q of D[k]||[]){const a=P(q),b=P(k);if(!a||!b)continue;const same=+q.split(".")[0]===bk.b,l=Math.min(litB(bk.b,k),litB(+q.split(".")[0],q));
   if(same)line(a,b,"rgba(140,150,170,.1)");if(l>0)line(a,b,same?`rgba(220,232,255,${.45*l})`:`rgba(200,214,255,${.045*l})`)}
- if(T>OBS.out)for(const bk of BK.list)for(const k of bk.ids)star(bk.pos[k],litB(bk.b,k),1.6);
+ if(T>OBS.rushAt-1)for(const bk of BK.list)for(const k of bk.ids)star(bk.pos[k],litB(bk.b,k),1.6);
  /* Book I */
- const litAt=id=>OBS.lightAt+(id-1)*OBS.step,lit=id=>Math.max(0,Math.min(1,(T-litAt(id))/.6)),P1=id=>BK.p1["1."+id];
+ const litAt=id=>OBS.tk[id],lit=id=>Math.max(0,Math.min(1,(T-litAt(id))/.5)),P1=id=>BK.p1["1."+id];
  for(const p of M.L)for(const q of p.uses)if(M.pos[q]){const u=Math.max(0,Math.min(1,(T-litAt(p.id))/.8));line(P1(q),P1(p.id),"rgba(140,150,170,.14)");if(u>0)line(P1(q),P1(p.id),`rgba(220,232,255,${.5*u})`,u)}
  for(const p of M.L)star(P1(p.id),lit(p.id),2);
  /* the creatures rise into the sky around the map, brighter the more of that kind you killed */
- OBS.kinds.forEach((k,i)=>{const u=Math.max(0,Math.min(1,(T-OBS.rise-i*1.6)/2.4));if(!u)return;const C=CREATURE_STARS[k],[sx2,sy2,ss]=CREATURE_SLOTS[k],n=(S.slain||{})[k]||0,br=(.35+.65*Math.min(1,n/6))*u,sz=ss*S0,bx=sx2*W-sz/2,by=sy2*H-sz/2+(1-u)*S0*.08,pt=j=>[bx+C.s[j][0]*sz,by+C.s[j][1]*sz*.7];
+ OBS.kinds.forEach((k,i)=>{const u=Math.max(0,Math.min(1,(T-OBS.crT[k])/1.6));if(!u)return;const C=CREATURE_STARS[k],cp=BK.cr[k],n=(S.slain||{})[k]||0,br=(.35+.65*Math.min(1,n/6))*u,sz=cp.sz,bx=cp.x,by=cp.y+(1-u)*sz*.25,pt=j=>[bx+C.s[j][0]*sz,by+C.s[j][1]*sz*.7];
   g.lineWidth=1;for(const[a,b]of C.e)line(pt(a),pt(b),`rgba(200,214,255,${.35*br})`);
   C.s.forEach((_,j)=>{const[x,y]=V(pt(j)),tw=.8+.2*Math.sin(T*2+j);g.fillStyle=`rgba(240,236,255,${br*tw})`;g.beginPath();g.arc(x,y,Math.max(.8,(1.6+1.6*br)*Math.sqrt(z)),0,7);g.fill()})});
  g.restore();const vg=g.createRadialGradient(cx,cy,Math.min(W,H)*.35,cx,cy,Math.hypot(W,H)/2);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");g.fillStyle=vg;g.fillRect(0,0,W,H)}
@@ -152,4 +195,4 @@ function obsDrawGalaxy(g,W,H,V,z,a){const G=OBS.galaxy;if(a<=0)return;
   if(c.rc*z>3){g.strokeStyle=`rgba(190,204,255,${.16*a*c.b})`;g.beginPath();for(const[i,j]of c.E){g.moveTo(...V(c.P[i]));g.lineTo(...V(c.P[j]))}g.stroke()}
   const sz=Math.max(.9,Math.min(2.4,c.rc*z*.08+.9));g.fillStyle=`rgba(236,240,255,${.75*a*c.b})`;for(const p of c.P){const[px,py]=V(p);g.fillRect(px-sz/2,py-sz/2,sz,sz)}}}
 /* Settings → Testing: watch the ending from anywhere (the observatory and its telescope; nothing is changed) */
-function obsPreview(){if(OBS)return;OBSPREV=true;if(typeof menuClose==="function")menuClose();obsOpen()}
+function obsPreview(){if(OBS)return;OBSPREV=true;if(typeof menuClose==="function")menuClose();if(typeof hideDlgs==="function")hideDlgs();obsOpen()}

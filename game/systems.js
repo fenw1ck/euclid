@@ -242,7 +242,7 @@ function drawMinimap(){const RT=roomType(hallId),RW=CURG.RW,RL=CURG.RL,s=Math.mi
 let LT=null;
 function lockGate(id){if(solved(id))return true;if(scholar()){LT=null;return true}if(EN.locks.cooling(S,id)){toast(`This lock has sealed itself. It opens again in ${Math.ceil(EN.locks.left(S,id))} game minutes.`);sfxRattle();return false}
  const pf=PROOF(id),steps=(pf&&pf.steps&&pf.steps.length)||(FIGS[id]&&FIGS[id].steps&&FIGS[id].steps.length)||6;let lim=EN.locks.limit(steps);
- /* a turned Glass Hourglass (2 Dec 2026) doubles the next lock's time */if(S.ready&&S.ready.hourglass){S.ready.hourglass=0;lim*=2;save();setTimeout(()=>toast("The hourglass runs slow: this lock gives you double the time."),900)}LT={n:id,t0:now(),limit:lim};return true}
+ /* an hourglass readied the old way (before 2 Dec 2026, second round) goes back in the bag, to turn inside the lock */if(S.ready&&S.ready.hourglass){S.ready.hourglass=0;addInv("hourglass");save()}LT={n:id,t0:now(),limit:lim};return true}
 /* the lock timer is a page element (#ltimer) under the buttons, not canvas pixels, so the canvas can stay still while a
    proof is on the plate. Its bar shrinks by transform (the graphics chip does it) and its words change once a second. */
 const LTE=document.getElementById("ltimer");let LTW="";

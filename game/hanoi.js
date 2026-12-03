@@ -29,4 +29,22 @@ function hanoiOpen(){const room=hallId;if(hanoiDone(room)){toast("You freed the 
  document.getElementById("hanr").onclick=()=>{if(HAN){HAN.posts=[[...Array(nd).keys()].map(i=>nd-i),[],[]];HAN.moves=0;status();draw()}};
  document.getElementById("hanx").onclick=()=>{o.style.display="none";HAN=null};
  status();draw()}
-function hanoiSync(){const b=document.getElementById("hanb");if(!b)return;const on=scene==="hall"&&!scholar()&&roomType(hallId)==="kitchen"&&!hanoiDone(hallId);const v=on?"":"none";if(b.style.display!==v)b.style.display=v}
+function hanoiSync(){} /* (2 Dec 2026) no HUD button now: the dish shelf beside the stove opens it (dishShelf below) */
+/* the dish shelf beside every kitchen's stove (2 Dec 2026): a wall shelf, its dishes in crooked piles with the blue china
+   trapped at the bottom of one until the puzzle is solved today; then tidy, one neat stack and the blue china stood
+   upright on its stand. Tap it to play. x, y: the middle of the plank on screen; s: pixels per metre. */
+function dishShelf(g,x,y,s,tidy,seed,t,cue){const R=rng(seed*13+7),W=1.25*s,dish=(cx,cy,w,blue,rot)=>{g.save();g.translate(cx,cy);g.rotate(rot||0);const h=w*.16;
+  g.fillStyle=blue?"#dfe8fb":"#f6f1e4";g.strokeStyle=blue?"#2c4f9e":"rgba(110,96,74,.8)";g.lineWidth=Math.max(1,s*.006);g.beginPath();g.ellipse(0,0,w/2,h/2,0,0,7);g.fill();g.stroke();
+  if(blue){g.strokeStyle="#2c4f9e";g.beginPath();g.ellipse(0,0,w*.34,h*.3,0,0,7);g.stroke()}g.restore()};
+ g.fillStyle="#7a4f2c";g.fillRect(x-W/2,y,W,s*.05);g.fillStyle="#4e321c";for(const dx of[-.38,.38]){g.beginPath();g.moveTo(x+dx*W,y+s*.05);g.lineTo(x+dx*W,y+s*.2);g.lineTo(x+dx*W-s*.07*Math.sign(dx),y+s*.05);g.fill()}
+ const dw=s*.3,dh=dw*.16*.9;
+ if(tidy){for(let i=0;i<5;i++)dish(x+W*.25,y-dh*(i+.5),dw*(1-i*.1),false,0);
+  g.strokeStyle="#5a3a24";g.lineWidth=Math.max(1,s*.012);g.beginPath();g.moveTo(x-W*.18,y);g.lineTo(x-W*.12,y-s*.08);g.lineTo(x-W*.06,y);g.stroke();
+  g.save();g.translate(x-W*.12,y-s*.2);g.fillStyle="#dfe8fb";g.strokeStyle="#2c4f9e";g.lineWidth=Math.max(1,s*.008);g.beginPath();g.arc(0,0,s*.15,0,7);g.fill();g.stroke();g.beginPath();g.arc(0,0,s*.1,0,7);g.stroke();
+  for(let k=0;k<8;k++){const a=k/8*6.283;g.beginPath();g.arc(Math.cos(a)*s*.125,Math.sin(a)*s*.125,s*.012,0,7);g.fillStyle="#2c4f9e";g.fill()}g.restore();
+  g.fillStyle="#6a3a2a";g.fillRect(x-W*.44,y-s*.1,s*.07,s*.1);g.fillStyle="#c8b89a";g.fillRect(x+W*.04,y-s*.08,s*.06,s*.08)}
+ else{const pile=(px,n,blue)=>{let yy=y;for(let i=0;i<n;i++){const w=dw*(blue&&!i?1.02:.75+R()*.3);dish(px+(R()-.5)*s*.04,yy-dh*.5,w,blue&&!i,(R()-.5)*.22);yy-=dh*(.85+R()*.2)}};
+  pile(x-W*.28,5,true);pile(x+W*.05,3,false);
+  g.save();g.translate(x+W*.33,y-dw*.45);g.rotate(.35);g.fillStyle="#f6f1e4";g.strokeStyle="rgba(110,96,74,.8)";g.lineWidth=Math.max(1,s*.006);g.beginPath();g.ellipse(0,0,dw*.16,dw*.48,0,0,7);g.fill();g.stroke();g.restore();
+  g.save();g.translate(x+W*.18,y-s*.035);g.rotate(1.45);g.fillStyle="#c8b89a";g.fillRect(-s*.035,-s*.03,s*.07,s*.06);g.restore();
+  if(cue){const a=.35+.3*Math.sin(t*3);g.strokeStyle=`rgba(255,214,120,${a})`;g.lineWidth=Math.max(1.5,s*.01);g.beginPath();g.ellipse(x-W*.28,y-dh*2.4,dw*.75,dh*4,0,0,7);g.stroke()}}}

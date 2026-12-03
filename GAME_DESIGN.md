@@ -205,6 +205,14 @@ About 38 seconds; skippable at any moment with any key, click or tap. The four l
 - **Continue** puts you back in the room you stopped in, facing the same way and standing where you were, with the same bag and health.
 - **Wardrobe:** a Sword hollow (the weapon in your hand) and a Shield hollow sit either side of the Necklace.
 
+### The minigames' places, and the lock's own items (2 Dec 2026, evening)
+- **Kitchen shelf → Tower of Hanoi.** Every kitchen's stove has a dish shelf to its left (`dishShelf`, game/hanoi.js): messy until today's puzzle is solved there, tidy after. Tap it. (The stove's clear-of-doors footprint includes it.)
+- **The back of the door → knight's tour.** `trapDoorAsk` (game/knight.js) runs before `enterHall` and Back whenever stepping through would set a trap (a doorway already walked today) or the room beyond is already armed: Walk on in / Disarm the traps / Stay here.
+- **Shop → peg solitaire**, as "Refresh the inventory".
+- **Beside the plate:** scrolls (one button per kind, with a count) and the Glass Hourglass, bottom right of the lock view (`lockItemsSync`, game/rooms.js). Bright = usable for this proposition now; faint = not.
+- **Clothes tab:** a tapped hollow lists the bag's things that fit it, the most valuable bordered in gold.
+- **Title screen:** the five saved-game slots sit under Continue and New game.
+
 ### HUD, menu and the marker
 - **The HUD** is the minimap, the health bar (Dungeon Crawler) and the compass heading. The clock, firewood and weapon moved to the Inventory tab; the keys to Settings.
 - **Refresh** (⟳, next to ⚙, 2 Dec 2026): an installed app has no browser reload. It saves, asks for the newest offline copy, reloads, and carries straight on if you were playing.
