@@ -58,7 +58,7 @@ Projects that are not a priority for Euclid but are wanted.
 ### Proof engine
 
 ### Game
-- [ ] Lock order (3 Dec 2026 request): measure how much walking back and forth the recommended order makes from 1 to 48, then propose a smoother order with before-and-after numbers, before changing the house.
+- [ ] Lock order (3 Dec 2026 request). Measured 3 Dec 2026: solving 1 to 48 in order crosses 40 doorways between the rooms that hold the locks, with 5 walks of 3 or more doorways (the longest 6), because tools/make-world.py hands out each room's three locks in breadth-first order, so the next room with locks is often a cousin across the house. Walking to the nearest ready lock instead is worse (52). Proposal, waiting for the owner's yes: hand the next three locks to the room behind the last lock just handed out (a spine), so the next room with locks is always one doorway on: 16 doorways in all, none longer than 1 (same 48 rooms; kitchens 5, greenhouses 7). It rebuilds the house for everyone, so saved positions and things dropped on floors need moving with it.
 - [ ] Report button, later: a short video of the last few seconds of play.
 
 ## Completed
