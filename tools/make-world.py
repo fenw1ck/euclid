@@ -6,7 +6,9 @@ The house is the book, room by room:
   - A lock whose number is prime (2, 3, 5, 7, ... 47) opens no room: behind it is an alcove one cell deep, and when it
     is solved its door gives way to that proposition's statue (game: STATUE doors). Every other lock opens a room of
     its own, named by the lock (room ids are lock numbers; the game shows them numbered in the order you reach them).
-  - Rooms are filled in the order of the locks that open them: the room behind 4 takes 5, 6, 7; behind 6, 8, 9, 10; ...
+  - The spine (3 Dec 2026): the next three locks go to the room behind the last lock just handed out, so solving 1 to 48
+    in order never walks more than one doorway from one lock room to the next (16 doorways in all; it was 40, with walks
+    of up to 6, when rooms were filled breadth-first, in the order of the locks that open them).
     Once lock 48 is handed out, the rooms opened after that hold no locks: they are the house's kitchens, greenhouses
     (shops) and bedrooms to explore.
   - 48 opens the observatory, the last room.
@@ -77,9 +79,9 @@ def build(seed):
     put(1, 1, 0, 2, 3, "library")
     doors["1>0"] = {"c": [1, 1], "d": [-1, 0]}; ways.add((0, 1)); used.add(((1, 1), (-1, 0)))
     order, nxt = [1], 2          # rooms in the order their locks open them; the next lock to hand out
-    i = 0
-    while i < len(order):
-        r = order[i]; i += 1
+    spine, last_room = [1], 1    # the room that takes the next three locks: behind the last lock just handed out
+    while spine:
+        r = spine.pop()
         for _ in range(3):
             if nxt > LAST: break
             n = nxt; nxt += 1
@@ -91,7 +93,10 @@ def build(seed):
                 ok = attach(r, n, pick(W_LOCK), SIZES["library"])
             if not ok: return None
             rooms[r]["hosts"].append(n)
-            if n not in PRIMES and n != LAST: order.append(n)
+            if n not in PRIMES and n != LAST: order.append(n); last_room = n
+        if nxt <= LAST:
+            if last_room == r: return None
+            spine.append(last_room)
     # the rooms opened after the book was handed out take the house's other kinds
     for r in order:
         if not rooms[r]["hosts"] and r != LAST: rooms[r]["kind"] = pick(W_FREE)
