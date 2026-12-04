@@ -13,6 +13,14 @@ if(S.wv!==3&&WORLD.v===3){ /* house v3: room numbers mean new rooms, so what was
  const mv={1:2,2:3,3:5,5:7,7:11,11:13,13:17,17:19,19:23,23:29,29:31,31:37,37:41,41:43,43:47,48:1},st={},sm={};
  for(const k in S.statues||{}){const t=mv[k];if(t!=null)st[t]=S.statues[k];else S.frags=(S.frags||0)+S.statues[k]} /* Ramanujan's pieces come back */
  for(const k in S.statueM||{}){const t=mv[k];if(t!=null)sm[t]=S.statueM[k]}S.statues=st;S.statueM=sm;S.wv=3} /* growing plants used to wait for the next lock; now they wait for the clock */
+/* the spine (3 Dec 2026): the house was rebuilt (WORLD.seed changed) so that one lock room leads to the next. Rooms keep
+   their numbers and everything kept room by room stays; only places on a floor move: you stand at your room's door
+   (the path back follows the new house), and things lying on floors and creatures are moved inside the new walls. */
+if(S.ws!==WORLD.seed){if(S.ws!=null||S.at){const fit=n=>{if(!WR(n))return null;const A=roomGeo(n,[1,0]),B=roomGeo(n,[0,1]);return{w:Math.min(A.RW,B.RW)*.8,l:Math.min(A.RL,B.RL)}},
+  pin=(o,f)=>{if(o&&typeof o.x==="number")o.x=clamp(o.x,-f.w,f.w);if(o&&typeof o.z==="number")o.z=clamp(o.z,.6,f.l-.6)};
+  if(S.at&&WR(S.at.id)){const ch=[];let r=S.at.id;while(r!=null&&r!==0){ch.unshift(r);r=WR(r)?WR(r).host:null}S.at={id:S.at.id,F:canonF(S.at.id),x:0,z:1,stack:ch}}else delete S.at;
+  for(const k of["drops","mob"])for(const n in S[k]||{}){const f=fit(+n);if(!f){delete S[k][n];continue}const v=S[k][n];(Array.isArray(v)?v:[v]).forEach(o=>pin(o,f))}}
+ S.ws=WORLD.seed}
 const PZ=()=>CAM.z+1.25; /* where you stand: a little ahead of the camera */
 /* --- time and health --- */
 let saveT=0,HURT=0;
