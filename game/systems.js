@@ -48,7 +48,7 @@ function hudUpdate(){if(!document.getElementById("shud"))return;const on=!schola
 function keyHelp(){const box=document.getElementById("keys");if(box.style.display==="block"){box.style.display="none";return}
  box.innerHTML=`<div class="bh"><b>Keys</b><span></span><button class="btn" id="keysx">✕</button></div><table>${EN.keys.list().map(([a,l,k])=>`<tr><td>${k.map(x=>`<kbd>${esc(x)}</kbd>`).join(" ")}</td><td>${esc(l)}</td></tr>`).join("")}</table>`;box.style.display="block";document.getElementById("keysx").onclick=()=>box.style.display="none"}
 addEventListener("keydown",e=>{if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA"))return;if(scene==="title"||scene==="intro")return;
- const a=EN.keys.action(e.key);if(!a&&!MENU&&scene==="hall"&&!e.repeat){const k=e.key.toLowerCase();if(k==="t"){turnRound();return}if(k==="n"){S.mini=S.mini==="room"?"house":"room";save();return}}if(a==="heal"&&scene==="hall"&&!MENU){quickHeal();return}if(!a)return;const bagOpenNow=document.getElementById("bag").style.display==="block";
+ const a=EN.keys.action(e.key);if(!a&&!MENU&&scene==="hall"&&!e.repeat){const k=e.key.toLowerCase();if(k==="t"){turnRound();return}if(k==="n"){S.mini=S.mini==="room"?"house":"room";save();return}}if(a==="heal"&&scene==="hall"&&!MENU){quickHeal();return}if(a==="dodge"&&scene==="hall"&&!MENU){dodge();return}if(!a)return;const bagOpenNow=document.getElementById("bag").style.display==="block";
  if(COOK&&COOK.run&&!COOK.run.res&&(a==="jump"||a==="interact")){e.preventDefault();cookStop();return}
  if(REBIND)return;if(a==="close"&&MENU){menuClose();return}if(a==="map"&&(scene==="doors"||scene==="hall"||scene==="map")){if(MENU==="map")menuClose();else menuOpen("map");return}if(a==="bag"&&!scholar()&&(scene==="doors"||scene==="hall"||scene==="map")){e.preventDefault();if(MENU==="inv")menuClose();else menuOpen("inv");return}if(MENU)return;
  if(a==="close"){if(COOK){cookClose();return}if(bagOpenNow){bagClose();return}if(document.getElementById("keys").style.display==="block"){document.getElementById("keys").style.display="none";return}if(HOLD){HOLD=null;toast("You put it away.");return}if(scene==="map"){if(MENU)menuClose();else{REVEAL=false;fadeTo(mapPrev,400)}return}if(scene!=="doors")document.getElementById("back").click();return}
@@ -169,10 +169,15 @@ function mobsOf(n){if(scholar()||n===48)return[];let L=S.mob[n];if(L&&!Array.isA
  return L.map(c=>{const m=fitView(n,c);m.x=clamp(m.x,-(G.RW-.5),G.RW-.5);m.z=clamp(m.z,.8,Math.max(.8,G.RL-1));return m})}
 function mobOf(n){const L=mobsOf(n).filter(m=>m.hp>0);if(!L.length)return mobsOf(n)[0]||null;const pz=n===hallId?PZ():0,px=n===hallId?CAM.x:0;return L.reduce((a,m)=>Math.hypot(m.x-px,m.z-pz)<Math.hypot(a.x-px,a.z-pz)?m:a)}
 let SWING=null;
+const COMBO={n:0,t:0,show:0};
 function attack(target){const m=mobOf(hallId);const w=S.wield&&EN.combat.weapon(S.wield.id),broken=S.wield&&S.wield.left<=0,W0=w&&!broken?w:EN.combat.FIST;
  if(SWING&&now()-SWING.t0<W0.rate*1000)return;SWING={t0:now(),id:w&&!broken?S.wield.id:null};if(broken)toast("Your weapon is broken: fists only. Sell it or buy another at the statue.");
  if(!m||m.hp<=0){return}const d=Math.hypot(m.x-CAM.x,m.z-PZ());if(d>W0.reach+.35){if(target)toast("Too far: walk closer.");return}
- m.hp-=W0.dmg;m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
+ /* (3 Dec 2026) from room 20 a creature sometimes steps aside (one blow in five); the swing still costs its time */
+ if(lvl(hallId)>=20&&!m.friendly&&Math.random()<.2){m.friendly=false;m.struck=1;m.dodgeT=now();COMBO.n=0;sfxRustle&&sfxRustle();toast(`The ${EN.combat.CREATURES[m.kind].name.toLowerCase()} dodges!`);return}
+ /* combos: a blow that lands soon after the last one hits harder, ×1, ×1.5, ×2 */
+ const tq=now();COMBO.n=tq-COMBO.t<W0.rate*1000+800?Math.min(3,COMBO.n+1):1;COMBO.t=tq;const mul=[1,1.5,2][COMBO.n-1];if(COMBO.n>1)COMBO.show=tq;
+ m.hp-=Math.round(W0.dmg*mul);m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
  if(m.hp<=0){S.slain=S.slain||{};S.slain[m.kind]=(S.slain[m.kind]||0)+1;const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round((m.hpMax||C.hp)*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);mobDrop(m)}
  save();hudUpdate()}
 /* what a creature drops (2 Dec 2026): mostly healing (a potion or food of the room's strength) or a weapon of the room's
@@ -184,11 +189,15 @@ function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Mat
 function mobTick(dt){for(const m of mobsOf(hallId))mobTick1(m,dt)}
 function mobTick1(m,dt){if(!m||m.hp<=0||now()-FAINTT<6000)return; /* just after you come round they keep their distance */const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
  if(m.friendly||(capeHidden()&&!m.struck))return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d;m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
- if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}hurt(m.dmg||C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}
+ /* (3 Dec 2026) from room 40 a badly hurt creature heals itself, once */
+ if(lvl(hallId)>=40&&!m.healed&&m.hp<(m.hpMax||C.hp)*.35){m.healed=1;m.hp=Math.min(m.hpMax||C.hp,m.hp+(m.hpMax||C.hp)*.35);m.healT=now();toast(`The ${C.name.toLowerCase()} heals itself!`)}
+ if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}if(now()-DODGE.t<500){toast(`You dodge the ${C.name.toLowerCase()}'s blow.`);return}hurt(m.dmg||C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}
 function drawMob(addR,P,f,CZ,t){for(const m of mobsOf(hallId))drawMob1(m,addR,P,f,CZ,t)}
 function drawMob1(m,addR,P,f,CZ,t){if(!m)return;const r=m.z-CZ,fw=fwd3(m.x,r);if(fw<.6)return;addR(m.z,()=>{const st=EN.combat.state(m),C=EN.combat.CREATURES[m.kind],b=P(m.x,1.1,r),h=(m.kind==="hydra"?1.7:m.kind==="minotaur"?2.1:1.5)*f/fw;
  const hov=C.flies&&st!=="dead"?.25*f/fw*(1+.2*Math.sin(t*4)):0;ctx.save();if(m.hitT&&now()-m.hitT<200)ctx.filter="brightness(1.8)";CREATURES.draw(ctx,m.kind,b[0],b[1]-hov,h,st,{seed:hallId,mirror:m.face>0});ctx.restore();
- if(st!=="dead"&&!m.friendly){const w=.6*f/fw,hp=m.hp/(m.hpMax||C.hp),ty=b[1]-hov-h*1.12;ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(b[0]-w/2,ty,w,5);ctx.fillStyle="#e0402a";ctx.fillRect(b[0]-w/2,ty,w*hp,5)}
+ if(st!=="dead"&&!m.friendly){const w=.6*f/fw,hp=m.hp/(m.hpMax||C.hp),ty=b[1]-hov-h*1.12;ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(b[0]-w/2,ty,w,5);ctx.fillStyle=m.healT&&now()-m.healT<900?"#5fd46a":"#e0402a";ctx.fillRect(b[0]-w/2,ty,w*hp,5);
+  /* about to strike: a red "!" (dodge now) */if(m.t>C.rate-.5&&Math.hypot(m.x-CAM.x,m.z-PZ())<=EN.combat.BITE_M){ctx.fillStyle="#ff5040";ctx.font=`700 ${Math.max(14,w*.35)}px system-ui`;ctx.textAlign="center";ctx.fillText("!",b[0],ty-6)}
+  if(m.dodgeT&&now()-m.dodgeT<700){ctx.fillStyle="#f3e6c4";ctx.font=`600 ${Math.max(12,w*.22)}px Georgia`;ctx.textAlign="center";ctx.fillText("dodged",b[0],ty-6)}}
  /* (3 Dec 2026) a dead creature lying on the floor no longer catches taps meant for what stands behind it (the dish shelf) */if(st!=="dead")hallHits.push({kind:"mob",m,poly:[[b[0]-h*.4,b[1]-h],[b[0]+h*.4,b[1]-h],[b[0]+h*.4,b[1]],[b[0]-h*.4,b[1]]]})})}
 function drawSwingFP(){if(!SWING)return;const u=(now()-SWING.t0)/350;if(u>1){SWING=null;return}const s=Math.min(W,H)*.45,a=-1.2+u*1.6;ctx.save();ctx.translate(W*.72,H+s*.1);ctx.rotate(a);
  if(SWING.id)ITEMART.draw(ctx,SWING.id,0,0,s,{state:EN.combat.wear(S.wield?S.wield.left:1,(itemById(S.wield&&S.wield.id)||{dur:1}).dur)});else{ctx.fillStyle="#d8b090";ctx.beginPath();ctx.ellipse(0,-s*.4,s*.12,s*.16,0,0,7);ctx.fill()}ctx.restore()}
@@ -257,3 +266,11 @@ function treeTap(h){if(scholar())return;const P=h.pl,ready=!S.fruit[h.key]||EN.c
  if(!S.ax){toast("Fruit comes again tomorrow. With an ax you could cut the tree down for firewood.");return}const need=EN.fuel.TREE_STRIKES[S.ax-1]||8;S.chop[h.key]=(S.chop[h.key]||0)+1;sfxChop(S.chop[h.key]>=need);
  if(S.chop[h.key]>=need){S.picked[h.key]=1;S.wood=(S.wood||0)+EN.fuel.WOOD_PER_TREE;toast(`Timber! +${EN.fuel.WOOD_PER_TREE} firewood.`);hudUpdate()}else toast(`Chop ${S.chop[h.key]} of ${need}`);save()}
 
+
+/* ---------- dodge (3 Dec 2026): X, or the ⤳ button ----------
+   A quick side-step: a creature's blow that lands within half a second of it misses. A creature about to strike shows
+   a red "!" over its health bar, so the dodge can be timed. Half a second's rest between dodges. */
+const DODGE={t:0,side:1};
+function dodge(){if(scene!=="hall"||now()-DODGE.t<1000)return;DODGE.t=now();DODGE.side=-DODGE.side;const nx=clamp(CAM.x+DODGE.side*.45,-CURG.RW+.5,CURG.RW-.5);CAM.x=nx;if(CAM.target)CAM.target=null;sfxRustle&&sfxRustle()}
+function dodgeBtnSync(){let b=document.getElementById("dodgeb");if(!b){b=document.createElement("button");b.id="dodgeb";b.className="btn";b.title="Dodge (X): a blow landing in the next half second misses";b.setAttribute("aria-label","Dodge");b.textContent="⤳";b.onclick=dodge;document.body.appendChild(b)}
+ const on=scene==="hall"&&!scholar()&&!MENU&&mobsOf(hallId).some(m=>m&&m.hp>0&&!m.friendly&&Math.hypot(m.x-CAM.x,m.z-PZ())<EN.combat.AGGRO_M);const v=on?"":"none";if(b.style.display!==v)b.style.display=v}

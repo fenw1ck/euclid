@@ -8,7 +8,9 @@ const MATHS=[
  {name:"Triangular Peg Solitaire",where:"the shop's game"},
  {name:"Knight's Tour",where:"the trap panel by the doors"},
  {name:"Tower of Hanoi",where:"the stacked dishes in kitchens"}];
-/* the pieces, in the order they are revealed: [game, title, text] */
+/* the pieces, in the order they are revealed: [game, title, text]. Three tiers of four (3 Dec 2026: named on screen):
+   the basic idea of every game, then the reasons, then the deeper results; no piece twice. */
+const MATHTIER=i=>["Basic","Middle","Deeper"][Math.min(2,Math.floor(i/4))];
 const MATHBITS=[
  [0,"Every edge once","A walk that crosses every line of a drawing exactly once is called an Euler path. Before you start, count how many lines meet at each junction."],
  [1,"One jump, one peg","A peg jumps over a neighbour in a straight line into an empty hole, and the peg it jumped is taken away. Each jump removes exactly one peg, so going from N pegs to one peg always takes N − 1 jumps."],
@@ -24,9 +26,9 @@ const MATHBITS=[
  [1,"Pagoda weights","Give every hole a weight so that, for any jump, the hole landed in weighs no more than the two holes emptied. Then the total weight of the pegs can never go up. If the pegs you start with weigh less than the finish you want, it cannot be done."]];
 function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};if(S.shelvesRead[seed]){toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the bag's Mathematics tab.");return}
  S.shelvesRead[seed]=1;let msg="You read the shelf and stand the books back up.";
- if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the bag's Mathematics tab: ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
+ if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the bag's Mathematics tab (${MATHTIER(S.maths-1).toLowerCase()}): ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
  save();toast(msg)}
 function renderMaths(){const box=document.getElementById("solved");box.style.display="block";const k=S.maths||0;
- box.innerHTML=`<div class="bh"><b>Mathematics</b><span>${k} of ${MATHBITS.length} read · read a bookshelf to learn more</span><button class="btn" id="svx">✕</button></div>`+
-  MATHS.map((m,i)=>{const bits=MATHBITS.slice(0,k).filter(b=>b[0]===i);return `<div style="margin:10px 0 14px"><div style="font:600 17px Georgia,serif;color:#f3e6c4">${esc(m.name)}</div><div style="color:#bfa97e;font-size:13px;margin-bottom:4px">${esc(m.where)}</div>${bits.map(b=>`<p style="margin:6px 0;line-height:1.45"><b style="color:#e8cf95">${esc(b[1])}.</b> ${esc(b[2])}</p>`).join("")||`<p style="margin:6px 0;color:#8f7d5c;font-style:italic">Not read yet.</p>`}</div>`}).join("");
+ box.innerHTML=`<div class="bh"><b>Mathematics</b><span>${k} of ${MATHBITS.length} read · ${k<MATHBITS.length?`next: ${MATHTIER(k).toLowerCase()}, `:""}read a bookshelf to learn more</span><button class="btn" id="svx">✕</button></div>`+
+  MATHS.map((m,i)=>{const bits=MATHBITS.slice(0,k).map((b,j)=>b.concat([MATHTIER(j)])).filter(b=>b[0]===i);return `<div style="margin:10px 0 14px"><div style="font:600 17px Georgia,serif;color:#f3e6c4">${esc(m.name)}</div><div style="color:#bfa97e;font-size:13px;margin-bottom:4px">${esc(m.where)}</div>${bits.map(b=>`<p style="margin:6px 0;line-height:1.45"><span style="font:600 11px system-ui;color:#9fc7a0;letter-spacing:.04em;text-transform:uppercase;margin-right:6px">${b[3]}</span><b style="color:#e8cf95">${esc(b[1])}.</b> ${esc(b[2])}</p>`).join("")||`<p style="margin:6px 0;color:#8f7d5c;font-style:italic">Not read yet.</p>`}</div>`}).join("");
  document.getElementById("svx").onclick=menuClose}
