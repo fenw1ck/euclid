@@ -3,7 +3,8 @@
 "use strict";
 /* the build stamp (27 Nov 2026): every script above is loaded as name.js?v=BUILD, so after a deploy the browser never mixes
    cached old files with new ones (GitHub Pages lets browsers keep files for 10 minutes). Change it whenever any .js file changes. */
-const BUILD="20261204p";
+if(window.ENGINE&&!ENGINE.keys.MAP.heal){ENGINE.keys.MAP.heal=["q"];ENGINE.keys.LABEL.heal="Heal (the weakest healing thing first)"}
+const BUILD="20261204q";
 /* ============================================================
    Elemental Geometry: the game. Phase 1.
    Title, opening scene, front doors, the Proposition 1 lock,

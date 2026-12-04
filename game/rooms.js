@@ -320,11 +320,15 @@ function roomItems(n){if(scholar()||n===48)return[]; /* 48 is the observatory: i
  if(RT==="kitchen")L.push(...kitchenStock(n,G));
  for(const it of L)it.vf=fkey(Fc);RITEMS[ik]=L;return roomItems(n)}
 S.taken=S.taken||{};S.opened=S.opened||{};S.drops=S.drops||{};
-const bagCount=()=>S.inv.filter(id=>!(S.worn&&Object.values(S.worn).includes(id))).length;
+/* (3 Dec 2026) stacks: food stacks up to 40 in one slot, anything else up to 5; the bag's size counts slots (stacks).
+   Things with their own state (a weapon's uses, "@n") are told apart by their ids, so they never stack. */
+const stackMax=id=>{const it=itemById(id);return it&&it.kind==="food"?40:5};
+function bagStacks(ids){const out=[],open={};ids.forEach((id,i)=>{if(S.worn&&Object.values(S.worn).includes(id))return;let st=open[id];if(!st||st.idx.length>=stackMax(id)){st={id,idx:[]};out.push(st);open[id]=st}st.idx.push(i)});return out}
+const bagCount=()=>bagStacks(S.inv).length,bagFits=id=>bagStacks(S.inv.concat([id])).length<=bagSize();
 function addInv(id){const fm=/^bust(?:-(\d+))?$/.exec(id);if(fm){const k=+(fm[1]||1);S.frags=(S.frags||0)+k;save();toast(`${k} statue fragment${k===1?"":"s"} · you carry ${S.frags}`);return true}if(/^(iron|starmetal)-ax$/.test(id)&&window.TOOLS){const t=TOOLS.AXES.findIndex(a=>a.id===id)+1;
   if(t>(S.ax||0)){S.ax=t;save();axIcon();toast(`${TOOLS.AXES[t-1].name}: vines come down in fewer blows`);return true}
   const c=Math.floor((itemById(id).price||0)/2);S.coins=(S.coins||0)+c;save();toast(`Your ax is as good already: the ${itemById(id).name} is worth ${c} coins.`);return true}
- if(bagCount()>=bagSize()){toast("Your bag is full. Drop or sell something first.");return false}S.inv.push(id);if((itemById(id)||{}).speed)S.got[id]=1;save();bagIcon();return true}
+ if(!bagFits(id)){toast("Your bag is full. Drop or sell something first.");return false}S.inv.push(id);if((itemById(id)||{}).speed)S.got[id]=1;save();bagIcon();return true}
 /* items lying in this room: the room's own (not yet taken) and anything dropped here */
 function roomFloorItems(n){if(scholar())return[];for(const d of S.drops[n]||[])fitView(n,d);return roomItems(n).filter(it=>!S.taken[it.uid]).concat(bootFind(n),S.drops[n]||[])}
 /* boots: three speed upgrades, each found once, hidden at the far end of a set hall, in order (the next only appears
@@ -356,7 +360,7 @@ const slotOf=it=>!it?null:it.kind==="weapon"?"sword":it.kind==="shield"?"shield"
 const wornId=k=>k==="sword"?(S.wield?weaponId(S.wield):null):S.worn[k];
 function wear(i){const id=S.inv[i],sl=slotOf(itemById(id));if(!sl)return;if(sl==="sword")return wieldItem(i);S.inv.splice(i,1);if(S.worn[sl])S.inv.push(S.worn[sl]);S.worn[sl]=id;wornMaxSync();save();sfxChime(false);BAGSEL=-1;bagIcon();renderBag();
  const sp=itemById(id).speed;if(sp)toast(`Walking speed ×${sp}`)}
-function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(S.inv.length>=bagSize()){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];wornMaxSync();save();BAGSEL=-1;bagIcon();renderBag()}
+function unwear(sl){if(sl==="sword")return unwield();if(!S.worn[sl])return;if(!bagFits(S.worn[sl])){toast("Your bag is full.");return}S.inv.push(S.worn[sl]);delete S.worn[sl];wornMaxSync();save();BAGSEL=-1;bagIcon();renderBag()}
 let BDRAG=null;
 /* on a touch screen (1 Dec 2026) a quick swipe over the bag scrolls it, and holding an item for a moment picks it up
    (it lifts, and the bag stops scrolling while it is carried); with a mouse, dragging picks it up at once */
@@ -377,13 +381,15 @@ const owns=id=>S.inv.includes(id)||Object.values(S.worn).includes(id);
 function shopStock(){const n=lvl(hallId),R=rng(hallId*131+7+((S.shopSeed||{})[hallId]||0)*1013),ok=id=>{const it=itemById(id);return it&&tierOK(it,n)},T=n<=24?"bronze":n<=38?"iron":"starmetal";
  const potion=["health-supreme","health-greater","health-minor"].find(ok)||"health-minor",
   foods=["burnt","potato-baked","dish-squash-roast","dish-rhubarb-crumble","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(id=>itemById(id)),fi=Math.min(foods.length-2,Math.max(1,Math.round((n-1)/47*(foods.length-2)))),
-  must=[potion,...(nextPack()?[nextPack()[0]]:[]),...ITEMS.filter(it=>it.speed&&!owns(it.id)).sort((a,b)=>(a.find||0)-(b.find||0)).slice(0,1).map(it=>it.id)],
+  must=[potion,...ITEMS.filter(it=>it.speed&&!owns(it.id)).sort((a,b)=>(a.find||0)-(b.find||0)).slice(0,1).map(it=>it.id)],
   pool=[...ITEMS.filter(it=>it.kind==="necklace"&&it.tier&&ok(it.id)).map(it=>it.id),...EN.combat.allWeapons().filter(w=>w.endsWith("-"+T)),foods[fi],foods[fi+1],
    ...ITEMS.filter(it=>it.kind==="scroll"&&Object.keys(SCROLLFOR).includes(it.id)&&[0,3,6,9].some(d=>scrollFits(it.id,Math.min(48,n+d)))).map(it=>it.id),
    ...["potion-weak","potion-strong","potion-strongest","potion-ghost","shield-bronze","soil","firewood"].filter(ok)];
  for(let k=pool.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
  const out=[];for(const id of[...must,...pool])if(!out.includes(id)&&out.length<10)out.push(id);
- for(const id of S.sold)if(!out.includes(id)&&!itemById(id).speed&&itemById(id).kind!=="scroll")out.push(id);return out}
+ for(const id of S.sold)if(!out.includes(id)&&!itemById(id).speed&&itemById(id).kind!=="scroll")out.push(id);
+ /* (3 Dec 2026) every bigger bag is for sale at every shop, beyond the ten (a refresh does not change them) */
+ for(const[pid,n0]of PACKS)if(n0>bagSize()&&itemById(pid)&&!out.includes(pid))out.push(pid);return out}
 /* the Silver Chalice (2 Dec 2026): each one drunk takes 10% off every shop price, for good */
 const buyP=it=>it.price>0?Math.max(1,Math.round(it.price*(1-(S.discount||0)))):it.price;
 function shopBuy(id){const it=itemById(id),p=buyP(it);if((S.coins||0)<p){toast(`You need ${p-(S.coins||0)} more coin${p-(S.coins||0)===1?"":"s"}.`);return}if(it.kind==="pack"){S.coins-=p;S.pack=id;save();sfxChime(true);toast(`${it.name}: your bag now holds ${it.slots}.`);SHOPSEL=null;bagIcon();renderBag();return}if(id==="firewood"){S.coins-=p;S.wood=(S.wood||0)+1;save();sfxChime(false);toast(`Bought a log: firewood ${S.wood}.`);hudUpdate();renderBag();return}if(!addInv(id))return;S.coins-=p;const k=S.sold.indexOf(id);if(k>=0)S.sold.splice(k,1);save();sfxChime(true);toast(`Bought: ${it.name}`);SHOPSEL=null;renderBag()}
@@ -460,7 +466,7 @@ function plantTap(h){if(scholar()){sfxChime(false);toast(h.pl.name||"A plant.");
  if(st==="young"){toast(pot?`A growing potato${hill?` (earthed up ${hill}×)`:""}. Pour soil on it for a bigger harvest; it's ready in a few game hours.`:`The ${P.common_name.toLowerCase()} is still growing. It's ready after your next lock.`);return}
  const H=PLANTS.harvest(P,{hill,seed:h.seed});if(!H){toast(`The ${P.common_name.toLowerCase()} has nothing to harvest.`);return}
  const skin=pot?PLANTS.potatoSkin(h.seed):"",id=pot?"potato-"+skin:H.item;let got=0;
- for(let k=0;k<H.count;k++){if(bagCount()>=bagSize()){(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now()+k,id,x:h.x*(CURG.RW/1.5)*.85,z:h.z*(CURG.RL/13)});continue}S.inv.push(id);got++}
+ for(let k=0;k<H.count;k++){if(!bagFits(id)){(S.drops[hallId]=S.drops[hallId]||[]).push({uid:"d"+Date.now()+k,id,x:h.x*(CURG.RW/1.5)*.85,z:h.z*(CURG.RL/13)});continue}S.inv.push(id);got++}
  S.picked[h.key]=1;save();bagIcon();sfxChime(true);const nm=itemById(id).name;
  toast(`Harvested: ${H.count} × ${nm}${got<H.count?` (${H.count-got} left on the floor: bag full)`:""}`)}
 function pourSoil(h){if(h.pl.id!=="potato"){toast("Only potatoes want earthing up.");HOLD=null;return}const st=plantStage(h.key,h.seed),n=S.hill[h.key]||0;
@@ -489,8 +495,8 @@ function renderBag(){const box=document.getElementById("bag"),inv=S.inv;if(SHOP)
   const it=itemById(id);d.innerHTML=`<h3>${esc(it.name)}</h3><p class="bn">${BAGSEL==="sword"?`in hand, ${S.wield.left} of ${it.dur} uses left`:BAGSEL==="shield"?`worn, ${3-((S.shieldHits||{})[id]||0)} blows left`:"worn"}${it.speed?` · walking speed ×${it.speed}`:""}${neckLine(it)}</p><p>${esc(it.desc)}</p><div class="bbtn"><button class="btn" id="boff">Take off</button></div>`+fitHtml();fitWire();document.getElementById("boff").onclick=()=>{unwear(BAGSEL);BAGSEL=-1;renderBag()};return}
  if(typeof BAGSEL==="string")BAGSEL=-1;
  box.innerHTML=`<div class="bh"><b>Inventory</b><span>${bagCount()} / ${bagSize()} · ${coinsTxt(S.coins||0)} · firewood ${S.wood||0}, kindling ${S.kindling||0} · statue fragments ${S.frags||0} · ${EN.clock.isNight(S.time)?"☾":"☀"} ${EN.clock.fmt(S.time)}</span><button class="btn" id="bagx">✕</button></div><p class="bn">Tools: ${S.ax?esc(axT().name)+" (tap the ax at the bottom left for its card)":"none"}</p><p class="bn">In hand: ${S.wield?`${esc(itemById(S.wield.id).name)}, ${S.wield.left} of ${itemById(S.wield.id).dur} uses left <button class="btn" id="bunw">Put away</button>`:"nothing (fists). Wield a knife, sword or staff from the bag."}</p>
- <div class="bgrid">${Array.from({length:bagSize()},(_,i)=>`<button class="bslot${i===BAGSEL?" sel":""}" data-i="${i}" ${i<inv.length?"":"disabled"}>${i<inv.length?`<canvas width="96" height="96"></canvas>`:""}</button>`).join("")}</div><div class="bdet" id="bdet"></div>`;
- itemCanvas("#bag .bslot canvas",inv);
+ <div class="bgrid">${(()=>{const st=bagStacks(inv);return Array.from({length:bagSize()},(_,k)=>{const s=st[k];return s?`<button class="bslot${s.idx.includes(BAGSEL)?" sel":""}" data-i="${s.idx[0]}"><canvas width="96" height="96"></canvas>${s.idx.length>1?`<b class="bct">${s.idx.length}</b>`:""}</button>`:`<button class="bslot" disabled></button>`}).join("")})()}</div><div class="bdet" id="bdet"></div>`;
+ itemCanvas("#bag .bslot canvas",bagStacks(inv).map(s=>s.id));
  box.querySelectorAll(".bslot").forEach(b=>b.onclick=()=>{BAGSEL=+b.dataset.i;renderBag()});document.getElementById("bagx").onclick=bagClose;
  const d=document.getElementById("bdet");
  if(BAGSEL<0||BAGSEL>=inv.length){d.innerHTML=`<p class="bn">Tap an item to see it. Clothes, a shield or a weapon can be worn or held: they move into their hollows in the Clothes tab.${inv.length?"":" Items lie in every room: tap one to pick it up."}</p>`;return}
@@ -537,3 +543,12 @@ function lockItemUse(id){const it=itemById(id),i=S.inv.indexOf(id);if(i<0)return
   S.inv.splice(i,1);LT.limit*=2;LT.turned=1;save();bagIcon();sfxChime(true);toast("You turn the hourglass: this lock's time is doubled.");LIKEY="";return}
  if(!scrollFits(id,lockId)){toast(`${it.name}: not for this proposition.`);return}if(solved(lockId)){toast("This lock is already open.");return}
  S.inv.splice(i,1);save();bagIcon();document.getElementById("help").click();sfxChime(false);toast(`${it.name}: the next step glows.`);LIKEY=""}
+
+/* ---------- heal with one key (3 Dec 2026): Q, or the ♥ button ----------
+   Uses the weakest healing thing in the bag first (food before a small potion before a big one), so a scratch does not
+   spend the best potion. Nothing happens at full health. */
+function quickHeal(){const mx=EN.health.MAX,hp=EN.health.hp(S);if(hp>=mx){toast("You're at full health.");return}
+ const c=S.inv.map((id,i)=>({i,it:itemById(id)})).filter(o=>o.it&&itemHp(o.it)>0);if(!c.length){toast("Nothing in your bag heals: food or a health potion does.");return}
+ c.sort((a,b)=>itemHp(a.it)-itemHp(b.it));useItem(c[0].i);healBtnSync()}
+function healBtnSync(){let b=document.getElementById("healb");if(!b){b=document.createElement("button");b.id="healb";b.className="btn";b.title="Heal (Q): the weakest healing thing in your bag";b.setAttribute("aria-label","Heal");b.textContent="♥";b.onclick=quickHeal;document.body.appendChild(b)}
+ const on=scene==="hall"&&!scholar()&&!MENU&&EN.health.hp(S)<EN.health.MAX&&S.inv.some(id=>{const it=itemById(id);return it&&itemHp(it)>0});const v=on?"":"none";if(b.style.display!==v)b.style.display=v}
