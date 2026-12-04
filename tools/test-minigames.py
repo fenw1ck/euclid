@@ -50,7 +50,7 @@ T.rooms=()=>Object.keys(WBOX).map(Number).filter(n=>WR(n));
 T.sweep=()=>{const out={kitchens:[],traps:[],shops:[],fail:[]};
  for(const n of T.rooms()){const RT=roomType(n),lv=lvl(n);
   if(RT==="kitchen"){const nd=lv<15?4:lv<30?5:6;out.kitchens.push([n,nd,2**(nd-1)-1])}
-  if(!noTrapsBase(n)&&!statueDoor(n)&&(WNB[n]||[]).some(m=>m>0)){const pz=knPuzzle(n),p=T.knTourPath(pz.R,pz.C,pz.start[0],pz.start[1]);if(p&&p.length===pz.R*pz.C)out.traps.push([n,pz.R+"x"+pz.C]);else out.fail.push("knight room "+n+" "+pz.R+"x"+pz.C+" start "+pz.start)}
+  if(!noTrapsBase(n)&&!statueDoor(n)&&(WNB[n]||[]).some(m=>m>0)){const was=S.knPlays;for(const np of[0,3,6,10,15]){S.knPlays=np;const pz=knPuzzle(n),p=T.knTourPath(pz.R,pz.C,pz.start[0],pz.start[1]);if(p&&p.length===pz.R*pz.C)out.traps.push([n,pz.R+"x"+pz.C,np]);else out.fail.push("knight room "+n+" "+pz.R+"x"+pz.C+" start "+pz.start)}S.knPlays=was}
   if(RT==="greenhouse"&&fixturesOf(n).some(o=>o.kind==="shop")){let ok=0;for(let k=0;k<10;k++){const pz=pegPuzzle(n*97+k+1,lv),m=T.pegSolve(pz.n,pz.pegs);if(m)ok++;else out.fail.push("gems room "+n+" refresh "+k)}out.shops.push([n,pegSpec(lv).n+" rows, "+(pegSpec(lv).k+1)+" gems",ok+"/10"])}}
  return out};
 """
@@ -91,7 +91,7 @@ async def main():
         async def start_in(room, F=None, extra=""):
             await pg.goto(url); await pg.wait_for_timeout(1200)
             await pg.evaluate("""([room,extra])=>{localStorage.clear();S.mode='crawler';S.seenIntro=true;S.solved=[...Array(Math.min(47,lvl(room)+3)).keys()].map(i=>i+1);
-              S.inv=[];S.walk=null;S.arm={};S.trapsOff={};S.hanoi={};S.shopSeed={};S.coins=0;S.at={id:room,F:canonF(room),x:0,z:1,stack:[room]};eval(extra);save()}""", [room, extra])
+              S.inv=[];S.walk=null;S.arm={};S.trapsOff={};S.hanoi={};S.shopSeed={};S.coins=0;S.knPlays=0;S.at={id:room,F:canonF(room),x:0,z:1,stack:[room]};eval(extra);save()}""", [room, extra])
             await pg.reload(); await pg.wait_for_timeout(1200)
             await pg.evaluate("document.getElementById('cont').click()")
             await pg.wait_for_function("typeof scene!=='undefined'&&scene==='hall'", timeout=20000)
@@ -104,7 +104,7 @@ async def main():
         say("part 1: every room");sw = await pg.evaluate("T.sweep()")
         ok(not sw["fail"], f"every puzzle solvable: {len(sw['kitchens'])} kitchens, {len(sw['traps'])} trap rooms, {len(sw['shops'])} shops x 10 refreshes" + ("" if not sw["fail"] else "; " + "; ".join(sw["fail"][:8])))
         notes.append("      kitchens (room, dishes, fewest moves): " + json.dumps(sw["kitchens"]))
-        notes.append("      knight boards: " + json.dumps(sorted(set(t[1] for t in sw["traps"]))))
+        notes.append("      knight boards by tours finished: " + json.dumps(sorted(set((t[2], t[1]) for t in sw["traps"]))))
         notes.append("      shops: " + json.dumps(sw["shops"]))
 
         say("part 2a: dishes")
@@ -152,10 +152,11 @@ async def main():
 
         say("part 2b: knight")
         by_b = {}
-        for r, bd in sw["traps"]:
-            by_b.setdefault(bd, r)
-        for bd, room in sorted(by_b.items()):
-            await start_in(room)
+        # (3 Dec 2026) the board follows the number of tours finished (S.knPlays), not the room
+        for r, bd, np in sw["traps"]:
+            by_b.setdefault(bd, (r, np))
+        for bd, (room, np) in sorted(by_b.items()):
+            await start_in(room, extra=f"S.knPlays={np}")
             nb = await pg.evaluate(f"(WNB[{room}]||[]).find(m=>m>0&&doorState(m)==='open'&&!statueDoor(m))")
             if nb is None:
                 nb = await pg.evaluate(f"(WNB[{room}]||[]).find(m=>m>0)")
@@ -188,6 +189,7 @@ async def main():
             await pg.screenshot(path=str(OUT / f"knight-{bd}.png"))
             await pg.wait_for_timeout(1600)
             ok(await pg.evaluate(f"trapsOff({room})"), f"board {bd}: all {R*C} squares visited, room {room}'s traps are off")
+            ok(await pg.evaluate("S.knPlays") == np + 1, f"board {bd}: the tour is counted ({np} -> {np + 1}), so the next board can grow")
             await pg.wait_for_timeout(1200)
             ok(await pg.evaluate(f"hallId==={room}&&!S.arm[{room}]"), f"board {bd}: you walk into room {room} with no trap set")
 

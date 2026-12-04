@@ -28,7 +28,14 @@ function pegOpen(o0){const room=o0.room,pz=pegPuzzle(o0.seed,o0.lv);PEG={room,n:
   for(const[r,c]of holes){const[x,y]=pos(r,c);g.fillStyle="#1a120a";g.beginPath();g.arc(x,y,step*.2,0,7);g.fill()}
   for(const[r,c]of holes){const k=key(r,c);if(!PEG.pegs.has(k)||(PEG.drag&&PEG.drag.k===k))continue;gem(...pos(r,c),false)}
   if(PEG.drag)gem(PEG.drag.x,PEG.drag.y,true)};
- const gem=(x,y,lift)=>{const rr=step*.27;const G=g.createRadialGradient(x-rr*.35,y-rr*.4,rr*.1,x,y,rr);G.addColorStop(0,"#bff3ff");G.addColorStop(.5,"#2f9fd0");G.addColorStop(1,"#0b3c66");g.fillStyle=G;g.beginPath();g.arc(x,y,rr*(lift?1.15:1),0,7);g.fill();g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=1;g.stroke()};
+ /* (3 Dec 2026) a cut gem seen from above: an eight-sided table in the middle, kite facets round it, light from the top left */
+ const gem=(x,y,lift)=>{const rr=step*.29*(lift?1.15:1),N=8,O=[],I=[];for(let k=0;k<N;k++){const a=k/N*6.2832+Math.PI/8;O.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr]);I.push([x+Math.cos(a)*rr*.52,y+Math.sin(a)*rr*.52])}
+  g.save();if(lift){g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=rr*.6;g.shadowOffsetY=rr*.25}g.fillStyle="#0b3c66";g.beginPath();O.forEach(([px,py],k)=>k?g.lineTo(px,py):g.moveTo(px,py));g.closePath();g.fill();g.restore();
+  for(let k=0;k<N;k++){const a=O[k],b=O[(k+1)%N],c=I[(k+1)%N],d=I[k],mid=(k+.5)/N*6.2832+Math.PI/8,l=.5+.5*Math.cos(mid-3.93);
+   g.fillStyle=`rgb(${Math.round(20+120*l)},${Math.round(90+120*l)},${Math.round(150+100*l)})`;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineTo(...d);g.closePath();g.fill()}
+  const T=g.createLinearGradient(x-rr*.5,y-rr*.5,x+rr*.5,y+rr*.5);T.addColorStop(0,"#d9f7ff");T.addColorStop(1,"#3aa6d8");g.fillStyle=T;g.beginPath();I.forEach(([px,py],k)=>k?g.lineTo(px,py):g.moveTo(px,py));g.closePath();g.fill();
+  g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=1;g.beginPath();O.forEach(([px,py],k)=>k?g.lineTo(px,py):g.moveTo(px,py));g.closePath();g.stroke();
+  g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(x-rr*.22,y-rr*.24,rr*.09,0,7);g.fill()};
  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*S0/r.width,(e.clientY-r.top)*S0*.92/r.height]};
  const hole=p=>{let best=null,bd=1e9;for(const[r,c]of holes){const q=pos(r,c),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=[r,c]}}return bd<step*.5?best:null};
  const movesLeft=()=>{for(const k of PEG.pegs){const r=k>>4,c=k&15;for(const[dr,dc]of PEG_DIRS){const b=[r+dr,c+dc],t=[r+2*dr,c+2*dc];if(t[0]<n&&t[0]>=0&&t[1]>=0&&t[1]<=t[0]&&PEG.pegs.has(key(...b))&&!PEG.pegs.has(key(...t)))return true}}return false};

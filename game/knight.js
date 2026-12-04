@@ -17,7 +17,9 @@ function knTour(R,C,r0,c0,budget=200000){const seen=new Uint8Array(R*C),N=R*C;le
  const nb=(r,c)=>KN_MOVES.map(([a,b])=>[r+a,c+b]).filter(([y,x])=>y>=0&&y<R&&x>=0&&x<C&&!seen[y*C+x]);
  const go=(r,c,k)=>{seen[r*C+c]=1;if(k===N)return true;if(++steps>budget)return false;const L=nb(r,c).sort((p,q)=>nb(...p).length-nb(...q).length);for(const[y,x]of L)if(go(y,x,k+1))return true;seen[r*C+c]=0;return false};
  return go(r0,c0,1)}
-function knPuzzle(room){const[R,C]=knSpec(lvl(room)),rnd=rng(room*911+5),cells=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)cells.push([r,c]);
+/* (3 Dec 2026) the board grows with the tours you have finished (S.knPlays), not with the door: always easiest to hardest */
+const knSpecPlays=n=>n<3?[3,4]:n<6?[4,5]:n<10?[5,5]:n<15?[5,6]:[6,6];
+function knPuzzle(room){const np=S.knPlays||0,[R,C]=knSpecPlays(np),rnd=rng(room*911+5+np*7919),cells=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)cells.push([r,c]);
  for(let k=cells.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}
  for(const[r,c]of cells)if(knTour(R,C,r,c))return{R,C,start:[r,c]};return{R,C,start:[0,0]}}
 let KN=null;
@@ -37,7 +39,7 @@ function panelOpen(room0,after){const room=room0!=null?room0:hallId;if(trapsOff(
   const[h0,h1]=here();if(KN.drag)knight(KN.drag.x,KN.drag.y,cs*.8);else knight(10+h1*cs+cs/2,10+h0*cs+cs/2,cs*.8)};
  const status=()=>{const left=R*C-KN.path.length;if(!left)return;msg(movesLeft()?`${left} square${left===1?"":"s"} still to visit.`:`The knight is stuck with ${left} square${left===1?"":"s"} unvisited. Undo, or start again.`)};
  const moveTo=(r,c)=>{if(!legal(r,c)){if(visited(r,c)<0)msg("A knight moves two squares one way and one to the side, onto a square not yet visited.");return}KN.path.push([r,c]);sfxChime(false);
-  if(KN.path.length===R*C){draw();msg(room===48?"Every square visited once: the panel slides away, and an alcove opens in the wall.":"Every square visited once: the traps in this room switch off.");S.trapsOff[room]=1;achAdd("kn",room);save();sfxChime(true);setTimeout(()=>{o.style.display="none";KN=null;if(after){after(true);return}toast(room===48?"Behind the panel, an alcove: a broken statue on its plinth.":"The panel clicks: this room's traps are off for good.")},1300);return}status()};
+  if(KN.path.length===R*C){draw();msg(room===48?"Every square visited once: the panel slides away, and an alcove opens in the wall.":"Every square visited once: the traps in this room switch off.");S.trapsOff[room]=1;S.knPlays=(S.knPlays||0)+1;achAdd("kn",room);save();sfxChime(true);setTimeout(()=>{o.style.display="none";KN=null;if(after){after(true);return}toast(room===48?"Behind the panel, an alcove: a broken statue on its plinth.":"The panel clicks: this room's traps are off for good.")},1300);return}status()};
  cv.onpointerdown=e=>{const p=at(e),s=sq(p);if(!s)return;const[h0,h1]=here();if(s[0]===h0&&s[1]===h1){KN.drag={x:p[0],y:p[1]};cv.setPointerCapture(e.pointerId);draw();return}moveTo(...s);draw()};
  cv.onpointermove=e=>{if(!KN||!KN.drag)return;const p=at(e);KN.drag.x=p[0];KN.drag.y=p[1];draw()};
  cv.onpointerup=e=>{if(!KN||!KN.drag)return;KN.drag=null;const s=sq(at(e));if(s)moveTo(...s);if(KN)draw()};
