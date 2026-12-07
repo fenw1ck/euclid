@@ -12,7 +12,7 @@ ctx.font=`italic ${Math.min(20,W*.045)}px Georgia,serif`;ctx.fillStyle=`rgba(243
    20–31 s  the sun and its planets; the Earth swings across our path; the atmosphere; a continent; a mountain
    31–38 s  the temple at dusk, up the great stairs to the doors
    The four lines of text are spread across the whole journey. */
-const LINES=[[1.2,8.2,"When things are too big, too complex to be understood,"],[9.6,16.6,"we make connections, we simplify,"],[18,24.8,"we go back…"],[26.4,34.2,"to the beginning."]];
+const LINES=[[1.2,8.2,"When things are too complex to be understood,"],[9.6,16.6,"we make connections, we simplify,"],[18,24.8,"we go back…"],[26.4,34.2,"to the beginning."]];
 const T_SUN=20,T_RUIN=31,T_END=37.8;
 function drawIntro(t){if(t<T_SUN)introSky(t);else if(t<T_RUIN)introFall(t-T_SUN);else introRuin(t-T_RUIN);introText(t);if(t>=T_END)endIntro()}
 function endIntro(){if(scene!=="intro"||fade)return;S.seenIntro=true;save();fadeTo("doors",1000)}
