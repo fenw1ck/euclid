@@ -4,7 +4,7 @@
 /* ---- title ---- */
 function skyBack(t,a=1){ctx.fillStyle="#04050b";ctx.fillRect(0,0,W,H);const s=Math.max(W/MAP.Wd,H/MAP.Hd)*.6;for(const st of SKY){const x=W/2+st[0]*s*.5,y=H/2+st[1]*s*.5;if(x<0||y<0||x>W||y>H)continue;ctx.fillStyle=`rgba(255,250,235,${a*st[4]*(.45+.35*Math.sin(t*1.5+st[3]))})`;ctx.fillRect(x,y,st[2],st[2])}}
 function drawTitle(t){skyBack(t);ctx.textAlign="center";ctx.fillStyle="#f3e2b4";ctx.font=`600 ${Math.min(56,W*.09)}px Georgia,serif`;ctx.shadowColor="rgba(240,190,90,.7)";ctx.shadowBlur=24;ctx.fillText("Elemental Geometry",W/2,H*.42);ctx.shadowBlur=0;
-ctx.font=`italic ${Math.min(20,W*.045)}px Georgia,serif`;ctx.fillStyle=`rgba(243,226,180,${.55+.35*Math.sin(t*2.4)})`;{const mn=document.getElementById("menu"),mt=mn&&mn.style.display!=="none"?mn.getBoundingClientRect().top:H;ctx.fillText(hasProgress()?"Continue, or start a new game":"Choose how to play",W/2,Math.min(H*.52,mt-14))}}
+ctx.font=`italic ${Math.min(20,W*.045)}px Georgia,serif`;ctx.fillStyle=`rgba(243,226,180,${.55+.35*Math.sin(t*2.4)})`;{const mn=document.getElementById("menu"),mt=mn&&mn.style.display!=="none"?mn.getBoundingClientRect().top:H;ctx.fillText(hasProgress()?"Continue or start a new game":"Choose how to play",W/2,Math.min(H*.52,mt-14))}}
 
 /* ---- opening scene ----
    0–20 s   the night sky: the map draws itself; the camera starts at 48, the furthest proposition,

@@ -4,7 +4,7 @@ Live site: https://fenw1ck.github.io/euclid/ · The game: https://fenw1ck.github
 
 ## Overview
 
-**Status: Ready for Testing** (2 Dec 2026). Every lock, the house, the minigames, the statues, achievements and the ending are in; the Road Map is clear. Report what you find in play and it goes on the Road Map.
+**Status: In Progress** (8 Dec 2026). Every lock, the house, the minigames, the statues, achievements and the ending are in; the 8 Dec requests are on the Road Map. Report what you find in play and it goes on the Road Map.
 
 ### Goals
 
@@ -54,6 +54,45 @@ Projects that are not a priority for Euclid but are wanted.
 ## Road Map
 
 ### Human Needed
+- [ ] Mobile layout (owner): which of these stay on the right thumb? Attack (was "melee"), jump, crouch, sprint, use/loot (was "reload & use"). Does the upper-left map mean a new minimap?
+- [ ] Item border colours for the other types (proposal: scrolls blue, potions purple, food green, clothing tan, other grey; currencies gold). Healing is white, weapons black.
+- [ ] 3D wireframe creatures: how much? (a) a wireframe outline over the existing creatures, or (b) new rotating wireframe models (more work, slower on phones).
+
+### Bag and inventory (requested 8 Dec 2026)
+- [ ] Bag controls: Esc opens and closes the Bag. Rename the Mathematics tab to Library. The Bag holds Inventory, Items and Library.
+- [ ] While the Bag is open, the game clock stops, enemies freeze and the player can't be hurt. Items can still be used.
+- [ ] Inventory: an Autosort button. Used-up items disappear. Currencies always show. Border colour by type. A count in the top-right when you hold more than one. A "new" badge in the top-left for items you haven't seen yet. An "Acquired [Item]!" toast styled like "Inventory Full".
+- [ ] Items tab (catalogue) with subtabs Scrolls, Potions, Food, Weapons, Clothing, Other. Each entry shows icon, sale price, description and uses. Every item in the game appears: undiscovered ones greyed out, discovered ones in colour. Gated items (higher level needed) still appear. Add trousers if there aren't any.
+- [ ] Collector tab as the discovery screen: hidden stats and resources, locked things greyed out, found things in colour, with Library as one of its tabs. Badges mark what matters.
+- [ ] Making the Bag the one place to look up the game (suggestions): (1) a Stats page with hidden numbers revealed as you find them (steps walked, locks solved, creatures beaten, time played); (2) a Map page with badges on rooms that still hold loot, a ready lock or a statue; (3) each Library proof links to the room and lock where it was solved; (4) a "Where found" line on each catalogue item once discovered; (5) a Goals list for the next unlock (next level, next tool, next statue).
+- [ ] Item economy (suggestions, to reduce abundance without tedium): (1) place items deliberately: fewer random drops, with a fixed stash in each room type (kitchens food, libraries scrolls); (2) situational use: ice potion freezes a trap, fire scroll burns vines, food heals more after a lock; (3) one-of choices: the loot creature or a chest offers two items and you take one; (4) a stack cap per item (e.g. 5) so hoarding stops and selling gets meaning.
+
+### Combat (requested 8 Dec 2026)
+- [ ] Hit feedback: a golden arc of light crosses the creature on each hit. The axe's flying leaves set the quality bar.
+- [ ] Effects: poison, fire, ice. More variety in how creatures move and attack.
+- [ ] Dead creatures vanish after 5 seconds, except the one with the most HP: it stays and sparkles until looted. Looting plays a success sound.
+- [ ] 5 to 10 creature grunts and growls, picked at random so repeats don't sound the same.
+- [ ] Combat suggestions: (1) per-creature patterns: a charger that telegraphs a run, a lurker that only attacks from behind, a shielded one that is open after it swings; (2) elements interact: fire spreads on vines, ice makes a floor slippery, poison stacks on slow creatures; (3) hit types look different: normal (gold arc), strong/charged (wider arc, short freeze-frame), interrupted (grey spark), a perfect dodge or block (white flash, slow motion for 0.2 s); (4) a short stagger after a creature is hit so timing matters; (5) a weakness hint in the Collector once a creature has been beaten 3 times.
+- [ ] 3D wireframe creatures (after the Human Needed answer above).
+
+### Controls and phones (requested 8 Dec 2026)
+- [ ] Phone layout from the shooter reference, trimmed: thumbstick bottom-left, map top-left, health top-right, combat and items bottom-right, and the right-hand tray becomes the Inventory button (opens the Bag and pauses). No mod pickup, chat, teammates, reload, sights or fire buttons.
+- [ ] Controller: no pointer emulation. Shoulder buttons (LB/RB) move between header tabs; triggers (LT/RT) move between filters and subtabs; face buttons do the menu actions. In proofs, the analog stick moves the hand.
+
+### Proofs and books (requested 8 Dec 2026)
+- [ ] Persistent proof text: the steps sit beside the figure inside the interactive box (not over it), as a checklist in the proposition's hollow colour. An arrow on its left hides and shows it. It can be reread while panning, with no scrolling outside the figure.
+- [ ] Bookshelf: examining one opens the unit in an open-book wireframe, with page turns when needed and readable text size.
+
+### World (requested 8 Dec 2026)
+- [ ] Remove ledges as a mechanic (no items on ledges).
+- [ ] Wall pictures: fixed aspect ratios and set sizes (named by diagonal, like screens), never stretched or tiled.
+- [ ] Plate puzzles adapt: beginner puzzles stay. Next puzzle goes up a level after a win and down a level after a quit. Harder levels (suggestions): (1) a balance shelf that tips if one side is too heavy; (2) a target column the tower must end on; (3) two colours, each stacked only on its own colour, largest to smallest; (4) a move limit or a par to beat for a star; (5) two stages, the first arrangement unlocking a second shelf.
+
+### Everywhere (requested 8 Dec 2026)
+- [ ] Type: sans-serif throughout; a larger font with character for titles, a plain readable font for body text.
+- [ ] One scrollbar per screen; important buttons stay reachable.
+- [ ] Transitions and effects only start once the screen works; they never block a tap.
+- [ ] Hold to confirm (with a filling ring) for low-stakes actions: drop an item, destroy an item, reveal a proof's next step. Real pop-ups stay for big decisions.
 
 ### Proof engine
 
@@ -63,6 +102,7 @@ Projects that are not a priority for Euclid but are wanted.
 ## Completed
 
 ### December 2026
+- [x] 8 Dec 2026: Title screen reads "Continue or start a new game" (no comma). Road Map gained the 8 Dec requests (Bag, items, combat, controls, proofs, world, global rules) with suggestions and open questions. Checked: text in `game/intro.js`; build stamp changed everywhere (`grep` finds no old stamp). Build 20261208a.
 - [x] 3 Dec 2026: The spine. tools/make-world.py now hands the next three locks to the room behind the last lock just handed out, so solving 1 to 48 in book order walks 16 doorways between lock rooms, never more than one at a time (it was 40, with five walks of 3 to 6 doorways); walking to the nearest ready lock now gives the same order. World seed 284: the same 48 lock rooms and 15 statue alcoves, 32 rooms in all (kitchens 5, greenhouses 7, libraries 8, bedrooms 8, corridors 4). Saved games keep everything (solved locks, items, coins, room-by-room state); on first load you stand at your room's door with the way back following the new house, and things on floors and creatures are moved inside the new walls (S.ws). Checked: no fixture in front of any doorway (48 rooms); `tools/test-phone.py` 48 of 48 locks; `tools/test-minigames.py` 113 of 113; an old save deep in room 26 with things on floors comes back with 30 solved and 77 coins, standing at room 26's door, things inside the walls; lag: every tested room still draws at 60 frames a second on a simulated iPhone 14, drawing a room in about 1 ms before and after (rooms 1 to 48). Build 20261204s.
 - [x] 3 Dec 2026: Rounds 2 and 3 of the user's list.
   - **Bookshelves:** they already revealed the maths in three tiers of four (the basic idea of every game, then the reasons, then the deeper results), one new piece per shelf, never twice. Now the tiers are named: each piece in the Mathematics tab carries Basic, Middle or Deeper, the tab says which tier comes next, and the shelf's message names the tier.
