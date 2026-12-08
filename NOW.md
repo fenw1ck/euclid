@@ -16,6 +16,7 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 - Colour only marks equal things, in the `PAL` order; anything shaded but not equal is grey.
 - Change the build stamp whenever any `.js` file changes (`BUILD` in `game/base.js`, every `?v=`, `V` in `sw.js`).
 - One scrollbar per screen; effects never delay a tap; sans-serif type (8 Dec 2026).
+- Statue fragments must come before statues: run `python3 tools/check-frags.py` after changing heaps, statues or locks.
 - Keep phones fast; every proof must play without glow (Simple mode).
 - Art files copied from Art-Assets (`core.js`, `plants.js`, `engine.js` and the rest) are changed there and copied back, never edited here.
 
@@ -23,9 +24,9 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Combat (d) and (e): golden hit arc, pose variety, poison/fire/ice effects; dead creatures vanish after 5 s, the toughest stays and sparkles until looted.
-2. Creature grunts (5 to 10, random) and a loot success sound.
-3. Then (b) layered creature sprites, if creatures still look flat.
+1. Owner: how ledges should work (they hide some statues; they mark the doorway trap).
+2. Combat (d) and (e): golden hit arc, pose variety, poison/fire/ice effects; dead creatures vanish after 5 s, the toughest stays and sparkles until looted.
+3. Creature grunts (5 to 10, random) and a loot success sound.
 
 ## Where the rest lives
 

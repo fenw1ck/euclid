@@ -306,13 +306,20 @@ function kitchenStock(n,G){const R=rng(n*4721+13),k=3+Math.floor(R()*3),rec=EN.c
  for(const nd of rec.needs)if(out.length<k)out.push(pid(nd));
  const must=KSTOCK.filter(x=>window.PLANTS&&PLANTS.byId[x]&&PLANTS.harvest(PLANTS.byId[x]).ingredient);while(out.length<k)out.push(pid(must[Math.floor(R()*must.length)]));
  const C=fixturesOf(n).find(o=>o.kind==="island"||o.kind==="ktable")||{cx:0,cz:G.RL*.5,top:.86};return out.filter(id=>itemById(id)).map((id,i)=>({uid:`${n}:k${i}`,id,x:C.cx+((i%2)-.5)*.14,z:C.cz+(i-(out.length-1)/2)*.22,lift:C.top,small:1}))} /* along the counter, which runs along its side wall */
+const fragHeap=n=>n<1||n>47?0:n<=2?9:n<=4?5:n<=6?4:n<=12?4:n<=30?2:1;
+function lockFrag(){if(scholar())return;S.frags=(S.frags||0)+1;const e=document.getElementById("acq");if(e){e.textContent="Acquired a statue fragment!";e.style.opacity=1;clearTimeout(acquired.t);acquired.t=setTimeout(()=>e.style.opacity=0,2600)}}
+/* older saves: a fragment for each lock already solved, once */
+if(!S.fragSolve){if(S.mode==="crawler")S.frags=(S.frags||0)+(S.solved||[]).length;S.fragSolve=1}
 function roomItems(n){if(scholar()||n===48)return[]; /* 48 is the observatory: its one find is the crown (observatory.js) */if(RITEMS[n]){for(const it of RITEMS[n])fitView(n,it);return RITEMS[n]}const RT=roomType(n),Fc=canonF(n),G=roomGeo(n,Fc),ik=n;const R=rng(n*7919+11),k=1+Math.floor(R()*3),L=[],ci=R()<.35?Math.floor(R()*k):-1; /* about one room in three has a chest */
  /* (27 Nov 2026) nothing lies on the floor: each find sits on a table (library side tables, bedside tables, the kitchen
     table), and what has no table to go on goes into a chest; the room's ledge may take one out to sit up there (ledgeOf). */
  const FX=fixturesOf(n),spots=FX.filter(o=>o.top&&o.kind!=="island"&&o.kind!=="ktable"),picks=[];let chest=null;
  for(let i=0;i<k;i++){if(i===ci){chest={uid:`${n}:${i}`,id:"chest",holds:[pickItem(R,RT,lvl(n))]};continue}picks.push([i,pickItem(R,RT,lvl(n))])}
- /* statue fragments (2 Dec 2026): one heap in every room, 4, 3, 3 in rooms 1–3 (ten by room 3), then 3 or 4 (about 160, ten for each of the sixteen statues) */
- {const nf=n<=3?[4,3,3][n-1]:3+(n%3===0?1:0);picks.push([k,"bust-"+nf])}
+ /* statue fragments (8 Dec 2026): front-loaded heaps, plus one fragment for every lock solved the first time
+    (lockFrag). Heaps: rooms 1-2 nine each, 3-4 five, 5-12 four, 13-30 two, 31-47 one (113 in all; 161 with
+    the 48 locks, against 160 needed for the fifteen statues and Euclid's). Solving in book order, the fragments for each statue are
+    always in hand before its alcove opens (checked by tools/check-frags.py). */
+ {const nf=fragHeap(n);if(nf)picks.push([k,"bust-"+nf])}
  fixedIn(n).forEach((id,j)=>picks.push([k+1+j,id]));
  for(const[i,id]of picks){const sp=spots.shift();if(sp){L.push({uid:`${n}:${i}`,id,x:sp.cx+(R()-.5)*.08,z:sp.cz-.03,lift:sp.top,on:sp.kind});continue}
   if(!chest)chest={uid:`${n}:${i}`,id:"chest",holds:[]};chest.holds.push(id)}
