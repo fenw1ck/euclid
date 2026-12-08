@@ -81,17 +81,23 @@ function climb(){const L=LEDGES[hallId];if(!L||PLY.base>=L.h){toast("Nothing to 
  PLY.climb={t0:now(),x0:CAM.x,L};toast(L.h>EN.moves.JUMP_H?"You climb up.":"You pull yourself up.")}
 /* called from hallMove with the wished-for step; handles the ledge as a solid block and the fall off its edge */
 function stepWithLedges(nx,nz,dt){const L=LEDGES[hallId],R=CURG.RW-.45;
- if(PLY.climb){const u=(now()-PLY.climb.t0)/1000/EN.moves.CLIMB_T;if(u>=1){PLY.base=PLY.climb.L.h;PLY.y=PLY.base;nx=CAM.x=PLY.climb.L.s*(CURG.RW-.75);nz=CAM.z;PLY.climb=null}else{PLY.y=PLY.base+(PLY.climb.L.h-PLY.base)*u;return}}
+ if(PLY.climb){const u=(now()-PLY.climb.t0)/1000/EN.moves.CLIMB_T;if(u>=1){PLY.base=PLY.climb.L.h;PLY.y=PLY.base;PLY.landT=now();nx=CAM.x=PLY.climb.L.s*(CURG.RW-.75);nz=CAM.z;PLY.climb=null}else{PLY.y=PLY.base+(PLY.climb.L.h-PLY.base)*u;return}}
  if(PLY.jt>=0){PLY.jt+=dt;if(PLY.jt>EN.moves.JUMP_T)PLY.jt=-1}
  const jy=PLY.jt>=0?EN.moves.jumpY(PLY.jt):0,x=clamp(nx,-R,R),z=clamp(nz,0,Math.max(0,CURG.RL-.6));
- if(L){const inNew=onLedgeArea(L,x,z+1.25);if(inNew&&PLY.base<L.h){if(PLY.base+jy>=L.h-.05){PLY.base=L.h;PLY.jt=-1;toast("Up on the ledge.")}else{CAM.z=z;return}} /* bumped into the ledge: stay beside it */
-  else if(!inNew&&PLY.base>=L.h){const dmg=EN.moves.fallDamage(L.h);PLY.base=0;FX.push({kind:"thud",t0:now()});if(dmg)hurt(dmg,`a fall of ${L.h} m`);else toast("You hop down.")}}
- CAM.x=x;CAM.z=z;PLY.y=PLY.base+jy}
+ if(L){const inNew=onLedgeArea(L,x,z+1.25);if(inNew&&PLY.base<L.h){if(PLY.base+jy>=L.h-.05){PLY.base=L.h;PLY.jt=-1;PLY.landT=now();sfxRustle&&sfxRustle()}else{CAM.z=z;return}} /* bumped into the ledge: stay beside it */
+  else if(!inNew&&PLY.base>=L.h){const dmg=EN.moves.fallDamage(L.h);PLY.base=0;FX.push({kind:"thud",t0:now()});PLY.landT=now();if(dmg)hurt(dmg,`a fall of ${L.h} m`)}}
+ CAM.x=x;CAM.z=z;PLY.y=PLY.base+jy;
+ /* (8 Dec 2026) crossing a set trap along the ledge: the screen edges glow green, with a chime */
+ if(L&&L.h>0&&PLY.base>=L.h&&S.arm&&S.arm[hallId]&&!noTraps(hallId)){const tz1=L.z0+1.1,pz=PZ();if(PLY.passZ!=null&&((PLY.passZ<tz1)!==(pz<tz1))&&PLY.passRoom===hallId){safeGlow()}PLY.passZ=pz;PLY.passRoom=hallId}else PLY.passZ=null}
+function safeGlow(){let e=document.getElementById("safeglow");if(!e){e=document.createElement("div");e.id="safeglow";e.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:6;box-shadow:inset 0 0 90px 24px rgba(110,220,140,.55);opacity:0;transition:opacity .25s";document.body.appendChild(e)}e.style.opacity=1;clearTimeout(safeGlow.t);safeGlow.t=setTimeout(()=>e.style.opacity=0,650);sfxChime&&sfxChime(false)}
+/* the view settles after landing: a short dip of the eye (0.3 s) */
+function landDip(){const u=(now()-(PLY.landT||-1e9))/300;return u>=0&&u<1?.09*Math.sin(Math.PI*u):0}
 function drawLedge(addR,P,f,CZ){const L=LEDGES[hallId];if(!L)return;const RW=CURG.RW,FY=1.1,xa=L.s*RW,xb=L.s*(RW-L.d),y=FY-L.h;
- addR(L.z0,()=>{const r0=Math.max(.45,L.z0-CZ),r1=L.z1-CZ;if(r1<.45)return;const q=(pts,c)=>{ctx.fillStyle=c;poly(pts);ctx.fill();ctx.strokeStyle="rgba(40,30,20,.5)";ctx.lineWidth=1;ctx.stroke()};
+ addR(L.z1+.01,()=>{const r0=Math.max(.45,L.z0-CZ),r1=L.z1-CZ;if(r1<.45)return;const q=(pts,c)=>{ctx.fillStyle=c;poly(pts);ctx.fill();ctx.strokeStyle="rgba(40,30,20,.5)";ctx.lineWidth=1;ctx.stroke()};
   const fg=(c,r)=>{const k=Math.exp(-(r-1)*.15);return`rgb(${c.map(v=>Math.round(v*k)).join(",")})`},rm=(r0+r1)/2;
   q([P(xb,y,r0),P(xb,y,r1),P(xb,FY,r1),P(xb,FY,r0)],fg([110,98,84],rm));q([P(xa,y,r0),P(xb,y,r0),P(xb,y,r1),P(xa,y,r1)],fg([138,126,108],rm));if(L.z0-CZ>.45)q([P(xa,y,r0),P(xb,y,r0),P(xb,FY,r0),P(xa,FY,r0)],fg([124,112,96],r0));
-  ctx.strokeStyle="rgba(50,40,30,.35)";for(let k=1;k<4;k++){const yy=y+(FY-y)*k/4;ctx.beginPath();ctx.moveTo(...P(xb,yy,r0));ctx.lineTo(...P(xb,yy,r1));ctx.stroke()}})}
+  ctx.strokeStyle="rgba(50,40,30,.35)";for(let k=1;k<4;k++){const yy=y+(FY-y)*k/4;ctx.beginPath();ctx.moveTo(...P(xb,yy,r0));ctx.lineTo(...P(xb,yy,r1));ctx.stroke()}
+  ctx.strokeStyle="rgba(236,222,190,.85)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...P(xb,y,r0));ctx.lineTo(...P(xb,y,r1));if(L.z0-CZ>.45)ctx.lineTo(...P(xa,y,r1)),ctx.moveTo(...P(xb,y,r0)),ctx.lineTo(...P(xa,y,r0));ctx.stroke();ctx.lineWidth=1})}
 /* --- the building's Euler puzzle (26 Nov 2026): walk each doorway once a day ---
    Every doorway you walk through is marked for the day (S.walk). Walk back through one already marked, and the room
    you step into sets its doorway trap (S.arm): a strip of pressure plates across the floor just inside the entrance,
