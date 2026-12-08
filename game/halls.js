@@ -221,7 +221,7 @@ if(hasLock(hallId)&&RT0!=="kitchen"){const xa=mx-.62*mk,xb=mx+.62*mk,ya=.05-1.3*
 const obj=[],add=(z,d,len=.2,xm)=>obj.push({z:fwd3(xm!=null?xm:CAM.x,Zp(z)),d}),addR=(z,d,xm)=>obj.push({z:fwd3(xm!=null?xm:CAM.x,z-CZ),d});const kids=RVc.doors.map(d=>d.id),slots=FSL,busy=(s,a,b)=>slots.some(([ss,z0])=>ss===s&&z0<b&&z0+.95>a);
 kids.forEach((id,i)=>{const[s,z0]=slots[i],gh=isGreen(id);if(s===0||s===9){const zz=s===0?ZFr-.01:-CZ+.01;obj.push({z:fwd3(z0*XS,zz),d:()=>hallDoor(pr,f,col,s,zz,id,t,gh,z0)});return}obj.push({z:fwd3(s*G.RW,Zp(z0)+.475),d:()=>hallDoor(pr,f,col,s,Zp(z0),id,t,gh)})});
 {const busyR=(s0,a,b)=>slots.some(([ss,z0])=>ss===s0&&z0*ZS<b&&z0*ZS+.95>a),dtH=Math.min(.05,(now()-lastT)/1000);ledgeOf(hallId,busyR);DOORZ={};kids.forEach((id,i)=>DOORZ[id]=slots[i][0]===0?ZF-.3:slots[i][0]===9?0:slots[i][1]*ZS+.475);MMD.doors=kids.map((id,i)=>({id,s:slots[i][0],z:slots[i][1]*ZS,x:slots[i][1],open:doorState(id)==="open"}));
- drawLedge(addR,P,f,CZ);drawTraps(addR,P,f,CZ,t);drawMob(addR,P,f,CZ,t);if(!fade){trapTick();mobTick(dtH)}}
+ drawLedge(addR,P,f,CZ);drawTraps(addR,P,f,CZ,t);drawMob(addR,P,f,CZ,t);if(!fade&&!paused()){trapTick();mobTick(dtH)}}
 /* everything in the room has its place in it (fixturesOf): the same whichever way you face */
 drawFixtures(addR,pr,P,col,quad,f,CZ,ZN,XS,ZF,t,HS,RT);drawRoomItems(addR,P,f,CZ,t);
 obj.sort((a,b)=>b.z-a.z).forEach(o=>o.d());

@@ -1,5 +1,5 @@
-/* ---------- bookshelves and the Mathematics tab (2 Dec 2026) ----------
-   The bag's Mathematics tab names the maths behind each minigame. Every bookshelf you have not read has its middle
+/* ---------- bookshelves and the Library tab (2 Dec 2026; was Mathematics until 8 Dec) ----------
+   The bag's Library tab names the maths behind each minigame. Every bookshelf you have not read has its middle
    shelf's books lying flat in a stack; tap it to read it, and the books stand up. Each shelf read reveals the next
    piece, in order: the basic idea of all four games first, then the reasons, then the deeper results.
    Saved: S.shelvesRead[seed] = 1, S.maths = pieces revealed. */
@@ -24,11 +24,11 @@ const MATHBITS=[
  [2,"Squares, not lines","A knight's tour visits every square once, a Hamiltonian path, where Euler's walks use every line once. No simple count like Euler's tells you whether a Hamiltonian path exists; in general it is one of the hardest kinds of problem to decide, which is why tours are found by search. Schwenk (1991) found exactly which rectangles have a tour that returns to its start."],
  [3,"Counting in binary","On move k, the dish that moves is given by the last 1 in k written in binary: the smallest dish moves on every odd move, the next on moves 2, 6, 10, and so on. Drawing every arrangement of the dishes and joining those one move apart makes a Sierpiński triangle."],
  [1,"Pagoda weights","Give every hole a weight so that, for any jump, the hole landed in weighs no more than the two holes emptied. Then the total weight of the pegs can never go up. If the pegs you start with weigh less than the finish you want, it cannot be done."]];
-function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};if(S.shelvesRead[seed]){toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the bag's Mathematics tab.");return}
+function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};if(S.shelvesRead[seed]){toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the bag's Library tab.");return}
  S.shelvesRead[seed]=1;let msg="You read the shelf and stand the books back up.";
- if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the bag's Mathematics tab (${MATHTIER(S.maths-1).toLowerCase()}): ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
+ if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the bag's Library tab (${MATHTIER(S.maths-1).toLowerCase()}): ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
  save();toast(msg)}
 function renderMaths(){const box=document.getElementById("solved");box.style.display="block";const k=S.maths||0;
- box.innerHTML=`<div class="bh"><b>Mathematics</b><span>${k} of ${MATHBITS.length} read · ${k<MATHBITS.length?`next: ${MATHTIER(k).toLowerCase()}, `:""}read a bookshelf to learn more</span><button class="btn" id="svx">✕</button></div>`+
+ box.innerHTML=`<div class="bh"><b>Library</b><span>${k} of ${MATHBITS.length} read · ${k<MATHBITS.length?`next: ${MATHTIER(k).toLowerCase()}, `:""}read a bookshelf to learn more</span><button class="btn" id="svx">✕</button></div>`+
   MATHS.map((m,i)=>{const bits=MATHBITS.slice(0,k).map((b,j)=>b.concat([MATHTIER(j)])).filter(b=>b[0]===i);return `<div style="margin:10px 0 14px"><div style="font:600 17px Georgia,serif;color:#f3e6c4">${esc(m.name)}</div><div style="color:#bfa97e;font-size:13px;margin-bottom:4px">${esc(m.where)}</div>${bits.map(b=>`<p style="margin:6px 0;line-height:1.45"><span style="font:600 11px system-ui;color:#9fc7a0;letter-spacing:.04em;text-transform:uppercase;margin-right:6px">${b[3]}</span><b style="color:#e8cf95">${esc(b[1])}.</b> ${esc(b[2])}</p>`).join("")||`<p style="margin:6px 0;color:#8f7d5c;font-style:italic">Not read yet.</p>`}</div>`}).join("");
  document.getElementById("svx").onclick=menuClose}
