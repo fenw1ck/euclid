@@ -23,9 +23,9 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Owner answers in Human Needed: phone right-thumb buttons and minimap, item border colours, how far to take 3D wireframe creatures.
-2. Inventory polish: Autosort, used-up items vanish, currencies always shown, borders by type, counts, "new" badges, "Acquired [Item]!" toast.
-3. Items tab (catalogue) with subtabs; undiscovered items greyed out; add trousers.
+1. Items tab (catalogue) with subtabs Scrolls, Potions, Food, Weapons, Clothing, Other; every item shown, undiscovered ones greyed out.
+2. Collector tab: hidden stats and resources, locked things greyed out, Library inside it.
+3. Owner: pick the creature options under Combat in README.md.
 
 ## Where the rest lives
 

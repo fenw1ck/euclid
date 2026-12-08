@@ -70,6 +70,10 @@ canvas,#c{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webk
 #toast{max-width:calc(100vw - 100vh);bottom:14px}
 #bagb,#toolb{bottom:max(8px,env(safe-area-inset-bottom))}
 }
+#acq{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);background:rgba(15,12,8,.82);border:1px solid #e3b04b;color:#ffd27a;padding:8px 14px;border-radius:10px;font:600 15px system-ui,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none;z-index:7;max-width:80vw;text-align:center}
+#bag .bslot{border-width:2px}#bag .t-heal{border-color:#f4f1ea}#bag .t-weap{border-color:#000;outline:1px solid #6a5434;outline-offset:-4px}#bag .t-scroll{border-color:#4a8fe0}#bag .t-potion{border-color:#a56be0}#bag .t-food{border-color:#5fb35f}#bag .t-cloth{border-color:#c9a87a}#bag .t-other{border-color:#8a8a8a}
+#bag .bct{top:2px;bottom:auto}#bag .bnew{position:absolute;left:3px;top:3px;font:700 10px system-ui,sans-serif;font-style:normal;color:#17110b;background:#ffd27a;border-radius:6px;padding:1px 4px;text-transform:uppercase}
+#bag .bcur{margin:0 0 6px;color:#ffd27a;font:600 14px system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -79,45 +83,45 @@ canvas,#c{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webk
 <div id="menu" style="display:none"><button class="btn big" id="cont">Continue</button><button class="btn big mode" id="newsch">New game: Scholar<small>just the locks, and the rooms between them</small></button><button class="btn big mode" id="newdc">New game: Dungeon Crawler<small>vines, traps, creatures, cooking and the Euler walk</small></button><div id="slotrow"></div></div>
 <div id="music" style="display:none"><button class="btn" id="mute" title="Music on or off" aria-label="Music on or off">♪</button><select id="track" aria-label="Song"></select><button class="btn" id="nexttr" title="Next song" aria-label="Next song">⏭</button><input id="vol" type="range" min="0" max="1" step="0.01" aria-label="Music volume"></div>
 <button class="btn" id="toolb" style="display:none" aria-label="Your ax"><canvas width="88" height="88"></canvas></button>
-<div id="toast"></div>
+<div id="toast"></div><div id="acq" role="status"></div>
 <div id="plaque"></div>
 <button class="btn" id="bagb" style="display:none" aria-label="Bag">Bag<span id="bagn"></span></button><div id="bag" role="dialog" aria-label="Bag"></div><div id="cook" class="dlg" role="dialog" aria-label="Cooking"></div><div id="keys" class="dlg" role="dialog" aria-label="Keys"></div>
 <div id="shud" style="display:none"><div id="hclock" hidden></div><div class="hpw"><i id="hhp"></i><b id="hhpt"></b></div><div id="hfuel" hidden></div><div id="hwep" hidden></div><button id="hkeys" aria-label="Keys" hidden>?</button></div>
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="clothes" role="tab">Clothes</button><button class="btn" data-t="stars" role="tab" style="display:none">Constellation</button><button class="btn" data-t="maths" role="tab">Library</button><button class="btn" data-t="ach" role="tab">Achievements</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261208b"></script>
-<script src="plants.js?v=20261208b"></script>
-<script src="world.js?v=20261208b"></script>
-<script src="core.js?v=20261208b"></script>
-<script src="tools.js?v=20261208b"></script>
-<script src="vines.js?v=20261208b"></script>
-<script src="furniture.js?v=20261208b"></script>
-<script src="floors.js?v=20261208b"></script>
-<script src="bedroom.js?v=20261208b"></script>
-<script src="containers.js?v=20261208b"></script>
-<script src="items.js?v=20261208b"></script>
-<script src="creatures.js?v=20261208b"></script>
-<script src="kitchen.js?v=20261208b"></script>
-<script src="traps.js?v=20261208b"></script>
-<script src="engine.js?v=20261208b"></script>
-<script src="statues.js?v=20261208b"></script>
-<script src="game/base.js?v=20261208b"></script>
-<script src="game/audio.js?v=20261208b"></script>
-<script src="game/draw.js?v=20261208b"></script>
-<script src="game/intro.js?v=20261208b"></script>
-<script src="game/locks.js?v=20261208b"></script>
-<script src="game/halls.js?v=20261208b"></script>
-<script src="game/map.js?v=20261208b"></script>
-<script src="game/rooms.js?v=20261208b"></script>
-<script src="game/systems.js?v=20261208b"></script>
-<script src="game/pegs.js?v=20261208b"></script>
-<script src="game/knight.js?v=20261208b"></script>
-<script src="game/hanoi.js?v=20261208b"></script>
-<script src="game/maths.js?v=20261208b"></script>
-<script src="euclid-deps.js?v=20261208b"></script>
-<script src="game/observatory.js?v=20261208b"></script>
-<script src="game/achieve.js?v=20261208b"></script>
-<script src="game/ui.js?v=20261208b"></script><script src="game/bugreport.js?v=20261208b"></script>
+<script src="proofs.js?v=20261208c"></script>
+<script src="plants.js?v=20261208c"></script>
+<script src="world.js?v=20261208c"></script>
+<script src="core.js?v=20261208c"></script>
+<script src="tools.js?v=20261208c"></script>
+<script src="vines.js?v=20261208c"></script>
+<script src="furniture.js?v=20261208c"></script>
+<script src="floors.js?v=20261208c"></script>
+<script src="bedroom.js?v=20261208c"></script>
+<script src="containers.js?v=20261208c"></script>
+<script src="items.js?v=20261208c"></script>
+<script src="creatures.js?v=20261208c"></script>
+<script src="kitchen.js?v=20261208c"></script>
+<script src="traps.js?v=20261208c"></script>
+<script src="engine.js?v=20261208c"></script>
+<script src="statues.js?v=20261208c"></script>
+<script src="game/base.js?v=20261208c"></script>
+<script src="game/audio.js?v=20261208c"></script>
+<script src="game/draw.js?v=20261208c"></script>
+<script src="game/intro.js?v=20261208c"></script>
+<script src="game/locks.js?v=20261208c"></script>
+<script src="game/halls.js?v=20261208c"></script>
+<script src="game/map.js?v=20261208c"></script>
+<script src="game/rooms.js?v=20261208c"></script>
+<script src="game/systems.js?v=20261208c"></script>
+<script src="game/pegs.js?v=20261208c"></script>
+<script src="game/knight.js?v=20261208c"></script>
+<script src="game/hanoi.js?v=20261208c"></script>
+<script src="game/maths.js?v=20261208c"></script>
+<script src="euclid-deps.js?v=20261208c"></script>
+<script src="game/observatory.js?v=20261208c"></script>
+<script src="game/achieve.js?v=20261208c"></script>
+<script src="game/ui.js?v=20261208c"></script><script src="game/bugreport.js?v=20261208c"></script>
 </body>
 </html>

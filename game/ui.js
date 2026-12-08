@@ -24,7 +24,7 @@ function menuOpen(t){audioInit();if(scene==="intro"||(t!=="settings"&&(scene==="
  if(t==="map"){if(scene!=="map"){REVEAL=false;mapPrev=scene;fadeTo("map",400)}return}
  const open=()=>{if(MENU!==t)return;if(t==="stars")return renderStars();if(t==="maths")return renderMaths();if(t==="ach")return renderAch();if(t==="inv"||t==="clothes")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
  if(scene==="map"&&!fade){fadeTo(mapPrev,300,open)}else open()}
-function menuClose(){if(typeof TRAVEL!=="undefined")TRAVEL=null;if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"&&!fade){REVEAL=false;fadeTo(mapPrev,400)}}
+function menuClose(){if(typeof BAGNEW!=="undefined")BAGNEW=null;if(typeof TRAVEL!=="undefined")TRAVEL=null;if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"&&!fade){REVEAL=false;fadeTo(mapPrev,400)}}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="tabx")return menuClose();if(b.dataset.t&&b.dataset.t!==MENU)menuOpen(b.dataset.t)});
 
 /* ---------- Solved Puzzles: every proof you have solved, as its finished figure; tap one to watch it solved for you ----------
@@ -211,7 +211,7 @@ function syncTitle(){slotRow();document.getElementById("cont").style.display=has
 function newGame(mode,btn){audioInit();if(hasProgress()&&now()-(newArm[mode]||-1e9)>3500){newArm[mode]=now();btn.firstChild.textContent="Erase progress? Tap again";setTimeout(syncTitle,3500);return}
 EN.health.MAX=100;S.solved=[];S.coins=0;S.frags=0;S.statues={};S.statueM={};S.inv=[];S.ax=0;S.vd={};S.rooms={};S.taken={};S.opened={};S.drops={};S.got={};S.worn={};S.sold=[];S.dead={};S.grow={};S.hill={};S.picked={};HOLD=null;S.time=EN.clock.START;S.hp=EN.health.MAX;S.cool={};S.wood=0;S.kindling=0;S.wield=null;S.mob={};S.path={};S.fruit={};S.chop={};S.sword=0;S.pack=null;S.walk=null;S.arm={};S.ghost=0;S.shieldHits={};S.capeDay=0;S.marker=null;S.kit=0;
 for(const k of["ach","wins","knWon","pegWon","hanWon","cookN","recipes","dodged","hanBest5","stargazer","slain","trapsOff","shopSeed","hanoi","maths","shelvesRead","crown48","ready","discount","lyre","compassLeft","astrolabeLeft","astro","laurelN"])delete S[k]; /* added since the list above was written */
-S.mode=mode;if(mode==="crawler")startKit();save();for(const k in VDMG)delete VDMG[k];doorOpenT={1:null,4:null};hallStack=[];newArm={};syncTitle();begin()}
+S.mode=mode;S.seen={};if(mode==="crawler")startKit();save();for(const k in VDMG)delete VDMG[k];doorOpenT={1:null,4:null};hallStack=[];newArm={};syncTitle();begin()}
 const newTap=(mode,btn)=>{if(hasProgress()&&now()-(newArm[mode]||-1e9)>3500)return newGame(mode,btn);withUpdate(mode,()=>newGame(mode,btn))};
 document.getElementById("newsch").addEventListener("click",e=>newTap("scholar",e.currentTarget));document.getElementById("newdc").addEventListener("click",e=>newTap("crawler",e.currentTarget));
 /* after an update's reload, carry on with what was tapped */
