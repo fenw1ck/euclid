@@ -23,9 +23,9 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Items tab (catalogue) with subtabs Scrolls, Potions, Food, Weapons, Clothing, Other; every item shown, undiscovered ones greyed out.
-2. Collector tab: hidden stats and resources, locked things greyed out, Library inside it.
-3. Owner: pick the creature options under Combat in README.md.
+1. Collector tab: hidden stats and resources, locked things greyed out, Library inside it, badges on what matters.
+2. Combat (d) and (e): golden hit arc, pose variety, poison/fire/ice effects; dead creatures vanish after 5 s, the toughest stays and sparkles until looted.
+3. Creature grunts (5 to 10, random) and a loot success sound.
 
 ## Where the rest lives
 
