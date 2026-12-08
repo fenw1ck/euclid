@@ -365,3 +365,7 @@ Built (24 Nov 2026): greenhouse rooms and gardens.
 - **Speed meter** (`PERF`, Settings → Phone or `?perf=1`): frames a second, slowest frame, longest touch delay over two seconds.
 - **Memory rules:** README rule 9, code in `game/draw.js` (`nextTo`, `rKeep`, `rPrefetch`); a lock's plate is one picture per lock (`PLATEC`, `plateImg`).
 - **Vines** (`game/rooms.js`): `vineImg` grows each door's vine once, uncut, at `VINE_W` px (`VFULL`), on a Worker with an OffscreenCanvas (`vineWorker`) or in idle time (`vineHere`); strikes rub out `VINES.removed` leaves on a copy (`VDMG`); no vine is drawn once the damage reaches 1. Flying leaves: at most `LEAF_MAX` per strike, drawn from `leafSprite`.
+
+## The Bag (8 Dec 2026)
+
+Tabs: Inventory, Items (catalogue of every item; unfound greyed out), Clothes, Collector (Stats, Creatures, Recipes, Statues, Library), Achievements, Map, Solved Puzzles. Esc opens and closes the Bag; while it (or any menu) is open the clock, creatures and traps stop and nothing hurts. Inventory borders: healing white, weapons black, scrolls blue, potions purple, food green, clothing tan, other grey; currencies in a gold row. `S.found` = ever carried; `S.seen` = seen in the bag (NEW badge); `S.mathsSeen` = Library pages looked at (badge).

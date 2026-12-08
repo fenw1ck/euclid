@@ -1,5 +1,5 @@
 /* ---------- bookshelves and the Library tab (2 Dec 2026; was Mathematics until 8 Dec) ----------
-   The bag's Library tab names the maths behind each minigame. Every bookshelf you have not read has its middle
+   The Collector's Library names the maths behind each minigame. Every bookshelf you have not read has its middle
    shelf's books lying flat in a stack; tap it to read it, and the books stand up. Each shelf read reveals the next
    piece, in order: the basic idea of all four games first, then the reasons, then the deeper results.
    Saved: S.shelvesRead[seed] = 1, S.maths = pieces revealed. */
@@ -24,11 +24,34 @@ const MATHBITS=[
  [2,"Squares, not lines","A knight's tour visits every square once, a Hamiltonian path, where Euler's walks use every line once. No simple count like Euler's tells you whether a Hamiltonian path exists; in general it is one of the hardest kinds of problem to decide, which is why tours are found by search. Schwenk (1991) found exactly which rectangles have a tour that returns to its start."],
  [3,"Counting in binary","On move k, the dish that moves is given by the last 1 in k written in binary: the smallest dish moves on every odd move, the next on moves 2, 6, 10, and so on. Drawing every arrangement of the dishes and joining those one move apart makes a Sierpiński triangle."],
  [1,"Pagoda weights","Give every hole a weight so that, for any jump, the hole landed in weighs no more than the two holes emptied. Then the total weight of the pegs can never go up. If the pegs you start with weigh less than the finish you want, it cannot be done."]];
-function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};if(S.shelvesRead[seed]){toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the bag's Library tab.");return}
+function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};if(S.shelvesRead[seed]){toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the Collector's Library.");return}
  S.shelvesRead[seed]=1;let msg="You read the shelf and stand the books back up.";
- if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the bag's Library tab (${MATHTIER(S.maths-1).toLowerCase()}): ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
+ if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the Collector's Library (${MATHTIER(S.maths-1).toLowerCase()}): ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
  save();toast(msg)}
+/* (8 Dec 2026) the Collector: the bag's discovery tab. Subtabs Stats, Creatures, Recipes, Statues and Library (the
+   old Mathematics tab). What you have found is in colour; what you have not is greyed out but listed, so the player sees
+   what exists. A gold badge marks a subtab with something not looked at yet (for now: Library pages not read). */
+let COLTAB="stats";const COLTABS=[["stats","Stats"],["beasts","Creatures"],["recipes","Recipes"],["statues","Statues"],["lib","Library"]];
+const colBadge=k=>k==="lib"&&(S.maths||0)>(S.mathsSeen||0);
+function colTabsSync(){const b=document.querySelector('#tabs [data-t="maths"]');if(b)b.classList.toggle("badge",COLTABS.some(([k])=>colBadge(k)))}
+function colBar(){return `<div class="isub" role="tablist">${COLTABS.map(([k,nm])=>`<button class="btn${k===COLTAB?" on":""}${colBadge(k)?" badge":""}" data-c="${k}" role="tab">${nm}</button>`).join("")}</div>`}
+function colWire(box){box.querySelectorAll(".isub button").forEach(b=>b.onclick=()=>{COLTAB=b.dataset.c;renderCollector()});document.getElementById("svx").onclick=menuClose}
+const colRow=(ok,name,line,desc)=>`<div class="irow${ok?"":" dim"}"><div><b>${esc(ok?name:"???")}</b><span class="ip">${esc(line)}</span>${desc&&ok?`<p>${esc(desc)}</p>`:""}</div></div>`;
+function renderCollector(){if(COLTAB==="lib"){renderMaths();S.mathsSeen=S.maths||0;save();colTabsSync();return}
+ const box=document.getElementById("solved");box.style.display="block";let body="",sub="";
+ if(COLTAB==="stats"){const sl=S.slain||{},beaten=Object.values(sl).reduce((a,b)=>a+b,0),W=S.wins||{},mini=(W.kn||0)+(W.peg||0)+(W.han||0),rows=[
+   ["Locks solved",`${(S.solved||[]).length} of 48`,1],["Day",EN.clock.day(S.time),1],["Most health",EN.health.MAX,1],["Bag size",bagSize(),1],
+   ["Creatures beaten",beaten,beaten],["Trap strips passed unhurt",S.dodged||0,S.dodged],["Dishes cooked",S.cookN||0,S.cookN],["Minigames won",mini,mini],
+   ["Bookshelves read",Object.keys(S.shelvesRead||{}).length,Object.keys(S.shelvesRead||{}).length],["Statue fragments carried",S.frags||0,S.frags],["Coins",S.coins||0,1]];
+  sub="hidden numbers show once you have done them";body=rows.map(([n,v,ok])=>`<div class="irow${ok?"":" dim"}"><div><b>${esc(n)}</b><span class="ip">${ok?esc(String(v)):"not yet"}</span></div></div>`).join("")}
+ else if(COLTAB==="beasts"){const C=EN.combat.CREATURES,sl=S.slain||{},ks=Object.keys(C).sort((a,b)=>C[a].from-C[b].from);sub=`${ks.filter(k=>sl[k]).length} of ${ks.length} beaten`;
+  body=ks.map(k=>colRow(sl[k],C[k].name,sl[k]?`beaten ${sl[k]} time${sl[k]===1?"":"s"} · ${C[k].hp} health · bites for ${C[k].dmg}`:`not met yet · from room ${C[k].from}`,C[k].lore)).join("")}
+ else if(COLTAB==="recipes"){const R=EN.cook.RECIPES,rc=S.recipes||{};sub=`${R.filter(r=>rc[r.id]).length} of ${R.length} cooked`;
+  body=R.map(r=>colRow(rc[r.id],r.name,rc[r.id]?`heals ${r.hp} · needs ${r.needs.join(", ")}`:`not cooked yet · needs ${r.needs.length} ingredient${r.needs.length===1?"":"s"}`,"")).join("")}
+ else if(COLTAB==="statues"){const st=S.statues||{};sub=`${MINDS.filter(m=>st[m.room]).length} of ${MINDS.length} found`;
+  body=MINDS.map(m=>colRow(st[m.room],m.n,st[m.room]?`${m.d} · room ${m.room}`:`a statue waits in room ${m.room}`,st[m.room]?m.q:"")).join("")}
+ box.innerHTML=`<div class="bh"><b>Collector</b><span>${esc(sub)}</span><button class="btn" id="svx">✕</button></div>`+colBar()+`<div class="ilist">${body}</div>`;colWire(box);colTabsSync()}
 function renderMaths(){const box=document.getElementById("solved");box.style.display="block";const k=S.maths||0;
- box.innerHTML=`<div class="bh"><b>Library</b><span>${k} of ${MATHBITS.length} read · ${k<MATHBITS.length?`next: ${MATHTIER(k).toLowerCase()}, `:""}read a bookshelf to learn more</span><button class="btn" id="svx">✕</button></div>`+
+ box.innerHTML=`<div class="bh"><b>Library</b><span>${k} of ${MATHBITS.length} read · ${k<MATHBITS.length?`next: ${MATHTIER(k).toLowerCase()}, `:""}read a bookshelf to learn more</span><button class="btn" id="svx">✕</button></div>`+colBar()+
   MATHS.map((m,i)=>{const bits=MATHBITS.slice(0,k).map((b,j)=>b.concat([MATHTIER(j)])).filter(b=>b[0]===i);return `<div style="margin:10px 0 14px"><div style="font:600 17px Georgia,serif;color:#f3e6c4">${esc(m.name)}</div><div style="color:#bfa97e;font-size:13px;margin-bottom:4px">${esc(m.where)}</div>${bits.map(b=>`<p style="margin:6px 0;line-height:1.45"><span style="font:600 11px system-ui;color:#9fc7a0;letter-spacing:.04em;text-transform:uppercase;margin-right:6px">${b[3]}</span><b style="color:#e8cf95">${esc(b[1])}.</b> ${esc(b[2])}</p>`).join("")||`<p style="margin:6px 0;color:#8f7d5c;font-style:italic">Not read yet.</p>`}</div>`}).join("");
- document.getElementById("svx").onclick=menuClose}
+ colWire(box)}

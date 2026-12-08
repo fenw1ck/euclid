@@ -23,9 +23,9 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Collector tab: hidden stats and resources, locked things greyed out, Library inside it, badges on what matters.
-2. Combat (d) and (e): golden hit arc, pose variety, poison/fire/ice effects; dead creatures vanish after 5 s, the toughest stays and sparkles until looted.
-3. Creature grunts (5 to 10, random) and a loot success sound.
+1. Combat (d) and (e): golden hit arc, pose variety, poison/fire/ice effects; dead creatures vanish after 5 s, the toughest stays and sparkles until looted.
+2. Creature grunts (5 to 10, random) and a loot success sound.
+3. Then (b) layered creature sprites, if creatures still look flat.
 
 ## Where the rest lives
 
