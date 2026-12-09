@@ -21,14 +21,16 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 - Test locks in blocks of 12 (`python3 tools/test-phone.py 8767 "iPhone 14" 1 12`, then 13 24, ...); failures go in `tools/phone-broken.txt` and round 2 tests only those (`... broken`).
 - Keep phones fast; every proof must play without glow (Simple mode).
 - Scenes follow the 60-30-10 colour rule (Art-Assets style guide).
+- When the phone controls, Bag, minimap, proof plate or book change, update the Wireframes tab in Art-Assets (`wireframes.html`).
 - Art files copied from Art-Assets (`core.js`, `plants.js`, `engine.js` and the rest) are changed there and copied back, never edited here.
 
 ## Next up (at most five)
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Owner: check the chest on the iPhone (upright, pick, turn).
-2. Art-Assets: a Wireframes tab with the interface built on 8 Dec 2026.
+1. Owner: try the phone layout and the three attacks on a real phone, upright and sideways.
+2. Owner: on the iPhone, open a chest upright, pick, then turn the phone: do the proportions hold now?
+3. Report button, later: a short video of the last few seconds of play.
 
 ## Where the rest lives
 
