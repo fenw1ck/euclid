@@ -246,7 +246,7 @@ function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),open=!S.sideOff;le
  const st=EMB.box.querySelector("#stage");if(st)Object.assign(st.style,{width:w+"px",height:h+"px",flex:"none"});if(EMB.side)EMB.side.style.width=pw+"px"}
 function sideMake(){if(!EMB||!EMB.box)return;const a=document.createElement("aside");a.className="lockside";a.innerHTML=`<button class="lsx" aria-label="Hide or show the steps"></button><div class="lsb"><div class="lsn"></div><div class="lss"></div><button class="btn hold lsh">Hold: show me the next step</button><ol class="lsl"></ol></div>`;EMB.box.appendChild(a);EMB.side=a;holdBtn(a.querySelector(".lsh"),()=>{if(EMB&&EMB.fig)EMB.fig.step()});
  a.querySelector(".lsx").onclick=e=>{e.stopPropagation();S.sideOff=!S.sideOff;save();EMB.k=null;placeEmbed();sideDraw()};EMB.box.style.display="flex";EMB.k=null;placeEmbed();sideDraw()}
-function sideDraw(){if(!EMB||!EMB.side)return;const a=EMB.side,open=!S.sideOff,f=EMB.fig;a.classList.toggle("off",!open);a.querySelector(".lsx").textContent=open?"▶":"◀";
+function sideDraw(){if(!EMB||!EMB.side)return;const a=EMB.side,open=!S.sideOff,f=EMB.fig;{const hb=a.querySelector(".lsh");if(hb)hb.style.display=f&&f.P&&f.P.kind==="play"?"":"none"}a.classList.toggle("off",!open);a.querySelector(".lsx").textContent=open?"▶":"◀";
  const say=EMB.say||"",prg=EMB.prg||"";a.querySelector(".lsn").textContent=prg;a.querySelector(".lss").textContent=say&&say!==prg?say:"";
  let st=[];try{st=(f&&f.P&&f.P.steps||[]).map(s=>[s[0],!!s[1](f.W)])}catch(e){}a.querySelector(".lsl").innerHTML=st.map(([t,d])=>`<li class="${d?"on":""}"><span>${d?"✔":"☐"}</span>${t}</li>`).join("");
  const t=say||prg;capE.textContent=open?"":t;capE.style.display=!open&&t?"block":"none"}

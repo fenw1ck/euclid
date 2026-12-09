@@ -957,7 +957,7 @@ if(EMBED){let last="";const mo=new MutationObserver(()=>{const m={say:$("msg").t
 if(!opt.noBoot)go(EMBED||"home");
 return{setGhost(v){GHOST=!!v;paintNow()},go,load,solveAll,runOps,fit,draw,auto,sk,check,renderHome,svg,unlab:id=>unlab(id),/* unlab: for tools/check-prompts.py */
  get W(){return W},get P(){return P},get OPS(){return OPS},get CASE(){return CASE},get route(){return route},get prog(){return prog},set prog(v){prog=v},
- step(){if(W&&!W.busy&&!W.won)runOps(null,true)},reset(){if(P)load(P.id)},solve(){if(W&&!W.busy)solveAll()},
+ step(){if(W&&!W.busy&&!W.won&&P&&P.kind==="play")runOps(null,true)}, /* (8 Dec 2026) only "play" proofs have steps to show; a slide proof (1.8) has no phases */reset(){if(P)load(P.id)},solve(){if(W&&!W.busy)solveAll()},
  destroy(){dead=true;if(W)W.stop=true;root.innerHTML=""}}
 }
 /* a bare plate: the figure, its fireworks box, and hidden stand-ins for the Home page's words and buttons */
