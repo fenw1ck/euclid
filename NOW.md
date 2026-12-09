@@ -18,17 +18,18 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 - One scrollbar per screen; effects never delay a tap; sans-serif type (8 Dec 2026).
 - Statue fragments must come before statues: run `python3 tools/check-frags.py` after changing heaps, statues or locks.
 - Keep phones fast; every proof must play without glow (Simple mode).
+- Scenes follow the 60-30-10 colour rule (Art-Assets style guide).
 - Art files copied from Art-Assets (`core.js`, `plants.js`, `engine.js` and the rest) are changed there and copied back, never edited here.
 
 ## Next up (at most five)
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Layered creature sprites (b): creature art is in Art-Assets (`creatures.js`), so the layers are made there and copied back.
-2. Phone layout: thumbstick bottom-left, minimap top-left mirroring health top-right, right thumb Attack / Jump / Sprint / Use, the tray as the Inventory button.
-3. Controller navigation: shoulder buttons for tabs, triggers for subtabs, no pointer; the analog stick in proofs.
-4. Persistent proposition text beside the figure, with a hide arrow.
-5. Bookshelf: an open-book wireframe with page turns.
+1. Phone layout: thumbstick bottom-left, minimap top-left mirroring health top-right, right thumb Attack / Jump / Sprint / Use, the tray as the Inventory button.
+2. Controller navigation: shoulder buttons for tabs, triggers for subtabs, no pointer; the analog stick in proofs.
+3. Persistent proposition text beside the figure, with a hide arrow.
+4. Bookshelf: an open-book wireframe with page turns.
+5. Colour: check rooms and screens against the 60-30-10 rule.
 
 ## Where the rest lives
 

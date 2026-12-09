@@ -225,7 +225,7 @@ function drawMob1(m,addR,P,f,CZ,t){if(!m)return;const age=m.hp<=0?Date.now()-(m.
   const uh=m.hitT?(T-m.hitT)/260:9;if(uh<1){const k=1-uh;dx-=to*.1*h*k;rot-=to*.12*k}
   const ua=m.atkT?(T-m.atkT)/380:9;if(ua<1&&st!=="dead"){const k=Math.sin(Math.PI*ua);if(m.pose===0){dx+=to*.14*h*k;sx*=1+.08*k;sy*=1-.05*k}else if(m.pose===1){sy*=1+.14*k;dy-=.06*h*k;rot-=to*.06*k}else{rot+=to*.22*k;dx+=to*.05*h*k}}
   ctx.translate(b[0]+dx,b[1]-hov+dy);ctx.rotate(rot);ctx.scale(sx,sy);ctx.translate(-b[0],-(b[1]-hov))}
- CREATURES.draw(ctx,m.kind,b[0],b[1]-hov,h,st,{seed:hallId,mirror:m.face>0});ctx.restore();
+ CREATURES.draw(ctx,m.kind,b[0],b[1]-hov,h,st,{seed:hallId,mirror:m.face>0,par:Math.max(-1,Math.min(1,(m.x-CAM.x)/Math.max(.5,r)*.8))}); /* (8 Dec 2026) parallax layers: the far limbs slide against the body as you pass */ctx.restore();
  /* (8 Dec 2026) a golden arc of light crosses the creature on each blow */
  if(m.hitT&&now()-m.hitT<340){const u=(now()-m.hitT)/340,cx=b[0],cy=b[1]-hov-h*.5,R=h*.55,a0=-2.4+u*1.6;ctx.save();ctx.lineCap="round";if(!S.lite){ctx.shadowColor="rgba(255,210,110,.9)";ctx.shadowBlur=14}
   const ice=m.arcC==="ice";if(ice&&!S.lite)ctx.shadowColor="rgba(150,220,255,.9)";for(let k=0;k<3;k++){ctx.strokeStyle=ice?`rgba(${170-k*30},${225-k*10},255,${(1-u)*(1-k*.28)})`:`rgba(255,${215-k*25},${120-k*30},${(1-u)*(1-k*.28)})`;ctx.lineWidth=Math.max(2,h*.05*(1-k*.3));ctx.beginPath();ctx.arc(cx,cy,R*(1-k*.06),a0-k*.12,a0+1.5-k*.12);ctx.stroke()}ctx.restore()}
