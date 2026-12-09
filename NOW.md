@@ -26,10 +26,9 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Item economy and the Bag as the place to look things up (the suggestions in README).
-2. Colour: the hall's floor and walls in one family (waiting for the owner).
-3. Controller: try on a real controller; iPhone and Android tests (owner).
-4. Phone layout (last, owner 8 Dec 2026).
+1. Hall colour: owner picks from the side-by-side (today, grey-green, warm stone).
+2. Phone layout: owner approves the mockup (minimap top-left, health top-right, stick bottom-left, Attack / Jump / Sprint / Use and the Bag tray bottom-right), then build it.
+3. Ideas still open in the Bag: map badges on rooms with loot left; Library proofs linking to their rooms.
 
 ## Where the rest lives
 

@@ -50,7 +50,7 @@ function bookClose(){const e=document.getElementById("book");if(e)e.style.displa
 /* (8 Dec 2026) the Collector: the bag's discovery tab. Subtabs Stats, Creatures, Recipes, Statues and Library (the
    old Mathematics tab). What you have found is in colour; what you have not is greyed out but listed, so the player sees
    what exists. A gold badge marks a subtab with something not looked at yet (for now: Library pages not read). */
-let COLTAB="stats";const COLTABS=[["stats","Stats"],["beasts","Creatures"],["recipes","Recipes"],["statues","Statues"],["lib","Library"]];
+let COLTAB="goals";const COLTABS=[["goals","Goals"],["stats","Stats"],["beasts","Creatures"],["recipes","Recipes"],["statues","Statues"],["lib","Library"]];
 const colBadge=k=>k==="lib"&&(S.maths||0)>(S.mathsSeen||0);
 function colTabsSync(){const b=document.querySelector('#tabs [data-t="maths"]');if(b)b.classList.toggle("badge",COLTABS.some(([k])=>colBadge(k)))}
 function colBar(){return `<div class="isub" role="tablist">${COLTABS.map(([k,nm])=>`<button class="btn${k===COLTAB?" on":""}${colBadge(k)?" badge":""}" data-c="${k}" role="tab">${nm}</button>`).join("")}</div>`}
@@ -58,7 +58,16 @@ function colWire(box){box.querySelectorAll(".isub button").forEach(b=>b.onclick=
 const colRow=(ok,name,line,desc)=>`<div class="irow${ok?"":" dim"}"><div><b>${esc(ok?name:"???")}</b><span class="ip">${esc(line)}</span>${desc&&ok?`<p>${esc(desc)}</p>`:""}</div></div>`;
 function renderCollector(){if(COLTAB==="lib"){renderMaths();S.mathsSeen=S.maths||0;save();colTabsSync();return}
  const box=document.getElementById("solved");box.style.display="block";let body="",sub="";
- if(COLTAB==="stats"){const sl=S.slain||{},beaten=Object.values(sl).reduce((a,b)=>a+b,0),W=S.wins||{},mini=(W.kn||0)+(W.peg||0)+(W.han||0),rows=[
+ if(COLTAB==="goals"){ /* (8 Dec 2026) what to aim for next, in one place */
+  const st=S.statues||{},nx=MINDS.find(m=>(st[m.room]||0)<FRAG_NEED&&(S.solved||[]).includes(m.room))||MINDS.find(m=>(st[m.room]||0)<FRAG_NEED),fr=S.frags||0,ns=(S.solved||[]).length,ax=S.ax||0,sl=S.slain||{},C=EN.combat.CREATURES,unmet=Object.keys(C).filter(k=>!sl[k]).length,rows=[];
+  rows.push(["Locks",`${ns} of 48 solved`,ns<48?`Each first solve also gives a statue fragment.`:"Every lock is open."]);
+  if(nx)rows.push(["Next statue",`room ${nx.room}: ${(st[nx.room]||0)} of ${FRAG_NEED} pieces set`,fr?`You carry ${fr} fragment${fr===1?"":"s"}: take them there.`:"Fragments lie in the rooms; solving locks gives them too."]);
+  if(ax<3)rows.push(["Ax",ax===0?"find the Bronze Ax by the front doors":ax===1?`Iron Ax at 12 locks (${ns} now)`:`Starmetal Ax at 30 locks (${ns} now)`,"A better ax cuts vines in fewer blows."]);
+  rows.push(["Library",`${S.maths||0} of ${MATHBITS.length} pieces read`,(S.maths||0)<MATHBITS.length?`Next: a ${MATHTIER(S.maths||0).toLowerCase()} piece. Read an unread bookshelf.`:"All read."]);
+  rows.push(["Dish puzzle",`level ${Math.min(HANLV.length,(S.hanLv||0)+1)} of ${HANLV.length}`,"Win in a kitchen to go up a level."]);
+  if(unmet)rows.push(["Creatures",`${Object.keys(C).length-unmet} of ${Object.keys(C).length} beaten`,`${unmet} still to meet, deeper in the house.`]);
+  sub="what to aim for next";body=rows.map(([n,v,d])=>`<div class="irow"><div><b>${esc(n)}</b><span class="ip">${esc(v)}</span><p>${esc(d)}</p></div></div>`).join("")}
+ else if(COLTAB==="stats"){const sl=S.slain||{},beaten=Object.values(sl).reduce((a,b)=>a+b,0),W=S.wins||{},mini=(W.kn||0)+(W.peg||0)+(W.han||0),rows=[
    ["Locks solved",`${(S.solved||[]).length} of 48`,1],["Day",EN.clock.day(S.time),1],["Most health",EN.health.MAX,1],["Bag size",bagSize(),1],
    ["Creatures beaten",beaten,beaten],["Trap strips passed unhurt",S.dodged||0,S.dodged],["Dishes cooked",S.cookN||0,S.cookN],["Minigames won",mini,mini],
    ["Bookshelves read",Object.keys(S.shelvesRead||{}).length,Object.keys(S.shelvesRead||{}).length],["Statue fragments carried",S.frags||0,S.frags],["Coins",S.coins||0,1]];
