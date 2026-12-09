@@ -191,7 +191,8 @@ function attack(target){const m=mobOf(hallId);const w=S.wield&&EN.combat.weapon(
  if(lvl(hallId)>=20&&!m.friendly&&Math.random()<.2){m.friendly=false;m.struck=1;m.dodgeT=now();COMBO.n=0;sfxRustle&&sfxRustle();toast(`The ${EN.combat.CREATURES[m.kind].name.toLowerCase()} dodges!`);return}
  /* combos: a blow that lands soon after the last one hits harder, ×1, ×1.5, ×2 */
  let crit=false;if(typeof CRITNEXT!=="undefined"&&CRITNEXT){CRITNEXT=false;crit=true}const tq=now();COMBO.n=tq-COMBO.t<W0.rate*1000+800?Math.min(3,COMBO.n+1):1;COMBO.t=tq;const mul=[1,1.5,2][COMBO.n-1]*(crit?2:1); /* (8 Dec 2026) a held-and-released Attack is a critical hit: double damage */if(crit){COMBO.show=tq;setTimeout(()=>toast("Critical hit!"),0)}if(COMBO.n>1)COMBO.show=tq;
- m.hp-=Math.round(W0.dmg*mul);m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken&&FREEZER.test(S.wield.id)){m.frozenT=now()+3000;m.arcC="ice"}else m.arcC=crit?"crit":null;if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
+ m.hp-=Math.round(W0.dmg*mul);m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken&&FREEZER.test(S.wield.id)){m.frozenT=now()+3000;m.arcC="ice"}else m.arcC=crit?"crit":null;if(w&&!broken){S.wield.left--;if(S.wield.left<=0){ /* (8 Dec 2026) a weapon used up leaves your hand at once (it is not kept broken) */
+   S.wield=null;save();hudUpdate();toast(`Your ${w.name.toLowerCase()} breaks!${hasWeapons()?(typeof PHONEUI!=="undefined"&&PHONEUI?" Hold Attack to take up another.":" Wield another from the bag."):""}`)}}sfxClang();
  if(m.hp<=0){S.slain=S.slain||{};S.slain[m.kind]=(S.slain[m.kind]||0)+1;const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round((m.hpMax||C.hp)*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);
   /* (8 Dec 2026) bodies fade 5 s after death; only the toughest creature of the room's group keeps its loot, and
      its body stays, sparkling, until tapped (lootMob) */
@@ -203,6 +204,7 @@ function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Mat
  let id=null;if(R<.45)id=pick(["health-minor","health-greater","health-supreme","potato-baked","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(ok))||"health-minor";
  else if(R<.8)id=pick(EN.combat.allWeapons().filter(ok))||null;else if(R<.9)id=pickItem(Math.random,roomType(hallId),n);
  if(id&&addInv(id))setTimeout(()=>toast(`It dropped: ${itemById(id).name}.`),1200)}
+function hasWeapons(){return S.inv.some(id=>/^weapon-/.test(String(id)))}
 function lootMob(m){if(!m||!m.loot)return;m.loot=0;m.deadT=Date.now()-6000; /* (8 Dec 2026) a looted body goes at once */sfxLoot();mobDrop(m);save()}
 /* (8 Dec 2026) elements: the basilisk's bite poisons (2 a second for 4 s), the manticore's sting burns (2 a second for
    3 s); fire and poison necklaces resist as before (hurt's type). The Starmetal Staff freezes what it hits: the creature

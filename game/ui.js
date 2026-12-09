@@ -279,6 +279,11 @@ function holdBtn(el,done,ms=700,instant=true){let t0=0,raf=0;const set=p=>el.sty
 var PHONEUI=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),STICK={on:false,x:0,y:0},LOOKSTICK={on:false,x:0,y:0},SPRINT=false,CRITNEXT=false,ATK=null,SLASHES=[];
 /* the shrinking golden circle: from 3 to 0.4 times the target circle over 1.2 s, then again; a match is within 20% (about 0.18 s) */
 function atkScale(A){const u=((now()-A.t0)%1200)/1200;return 3-2.6*u}
+/* (8 Dec 2026) bare-handed with weapons in the bag: holding Attack offers them; tap one to take it up */
+function weaponPick(){let o=document.getElementById("wpick");if(!o){o=document.createElement("div");o.id="wpick";document.body.appendChild(o);o.addEventListener("pointerdown",e=>{if(e.target===o)o.style.display="none"})}
+ const L=S.inv.map((id,i)=>[id,i]).filter(([id])=>/^weapon-/.test(String(id)));if(!L.length)return;
+ o.innerHTML=`<div class="wpb"><div class="wpt">Take up a weapon</div><div class="wpr">${L.map(([id,i])=>{const m=String(id).match(/^(weapon-[a-z]+-[a-z]+)(?:@(\d+))?$/),w=m&&EN.combat.weapon(m[1]);return w?`<button class="btn wpi" data-i="${i}"><canvas width="96" height="96"></canvas><b>${esc(w.name)}</b><small>${m[2]!=null?m[2]:w.dur} uses · ${w.dmg} damage</small></button>`:""}).join("")}</div></div>`;o.style.display="flex";
+ itemCanvas("#wpick canvas",L.map(([id])=>id));o.querySelectorAll(".wpi").forEach(b=>b.onclick=()=>{o.style.display="none";wieldItem(+b.dataset.i);if(MENU)menuClose()})}
 function atkMatch(A){return Math.abs(atkScale(A)-1)<.2}
 if(PHONEUI){document.body.classList.add("phoneui");
  const mk=(id,html,cls)=>{const e=document.createElement("div");e.id=id;if(cls)e.className=cls;e.innerHTML=html;document.body.appendChild(e);return e};
@@ -297,12 +302,12 @@ if(PHONEUI){document.body.classList.add("phoneui");
      the targeting goes away and the button is a stick: every swipe of 40 px is a blow, drawn as a golden slash across
      the creature in the swipe's direction (ATK, SLASHES; drawn in drawMob1). */
   ab.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{ab.setPointerCapture(e.pointerId)}catch(_){}P={id:e.pointerId,t0:now(),x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,sl:0,mode:"tap"};
-   P.timer=setTimeout(()=>{if(P&&P.mode==="tap"){const m=mobOf(hallId);if(m&&m.hp>0){P.mode="hold";ATK={mode:"hold",t0:now(),m}}}},HOLD)});
+   P.timer=setTimeout(()=>{if(P&&P.mode==="tap"){if(!S.wield&&hasWeapons()){P.mode="pick";weaponPick();return}const m=mobOf(hallId);if(m&&m.hp>0){P.mode="hold";ATK={mode:"hold",t0:now(),m}}}},HOLD)});
   ab.addEventListener("pointermove",e=>{if(!P||e.pointerId!==P.id)return;const dx=e.clientX-P.lx,dy=e.clientY-P.ly;P.lx=e.clientX;P.ly=e.clientY;
    if(P.mode!=="swipe"&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>MOVE){P.mode="swipe";ATK=null;clearTimeout(P.timer);P.sx=P.x0;P.sy=P.y0}
    if(P.mode==="swipe"){P.sl+=Math.hypot(dx,dy);if(P.sl>=40){const ang=Math.atan2(e.clientY-P.sy,e.clientX-P.sx);P.sl=0;P.sx=e.clientX;P.sy=e.clientY;const m=mobOf(hallId);if(m&&m.hp>0)SLASHES.push({t0:now(),ang,m});attack(true)}}});
   const end=fire=>{if(!P)return;const p=P;P=null;clearTimeout(p.timer);if(!fire){ATK=null;return}
-   if(p.mode==="tap")attack(true);
+   if(p.mode==="pick")return;if(p.mode==="tap")attack(true);
    else if(p.mode==="hold"){const ok=ATK&&atkMatch(ATK);ATK=null;if(ok){CRITNEXT=true;if(typeof SWING!=="undefined")SWING=null}attack(true);CRITNEXT=false}};
   ab.addEventListener("pointerup",e=>end(true));ab.addEventListener("pointercancel",()=>end(false))}tap("pJmp",()=>jump());tap("pUse",()=>padKey("e"));tap("pHp",()=>quickHeal()); /* (8 Dec 2026) health is the fourth button round Attack: its ring empties as health falls; tap to heal */
  const sp=document.getElementById("pSpr");sp.addEventListener("pointerdown",e=>{e.preventDefault();SPRINT=true;sp.classList.add("on")});for(const ev of["pointerup","pointercancel","pointerleave"])sp.addEventListener(ev,()=>{SPRINT=false;sp.classList.remove("on")});
