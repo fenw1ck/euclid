@@ -20,13 +20,15 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 - Keep phones fast; every proof must play without glow (Simple mode).
 - Art files copied from Art-Assets (`core.js`, `plants.js`, `engine.js` and the rest) are changed there and copied back, never edited here.
 
-## Next up (at most three)
+## Next up (at most five)
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Combat (d) and (e): golden hit arc, pose variety, poison/fire/ice effects; dead creatures vanish after 5 s, the toughest stays and sparkles until looted.
-2. Creature grunts (5 to 10, random) and a loot success sound.
-3. Then (b) layered creature sprites, if creatures still look flat.
+1. Elements: the basilisk poisons, the manticore burns, one weapon freezes; each with its own visual effect.
+2. Phones: drag a finger across the screen to slash (in place of tapping to attack).
+3. Layered creature sprites (b): creature art is in Art-Assets (`creatures.js`), so the layers are made there and copied back.
+4. Phone layout: thumbstick bottom-left, minimap top-left mirroring health top-right, right thumb Attack / Jump / Sprint / Use, the tray as the Inventory button.
+5. Controller navigation: shoulder buttons for tabs, triggers for subtabs, no pointer; the analog stick in proofs.
 
 ## Where the rest lives
 
