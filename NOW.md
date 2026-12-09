@@ -25,10 +25,10 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Plate puzzles that adapt to the player (harder after a win, easier after a quit).
-2. Transitions never delay a tap; one scrollbar per screen.
-3. Item economy and the Bag as the place to look things up (the suggestions in README).
-4. Colour: the hall's floor and walls in one family (waiting for the owner).
+1. Transitions never delay a tap; one scrollbar per screen.
+2. Item economy and the Bag as the place to look things up (the suggestions in README).
+3. Colour: the hall's floor and walls in one family (waiting for the owner).
+4. Controller: try on a real controller; iPhone and Android tests (owner).
 5. Phone layout (last, owner 8 Dec 2026).
 
 ## Where the rest lives

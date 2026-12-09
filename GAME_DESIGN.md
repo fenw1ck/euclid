@@ -369,3 +369,7 @@ Built (24 Nov 2026): greenhouse rooms and gardens.
 ## The Bag (8 Dec 2026)
 
 Tabs: Inventory, Items (catalogue of every item; unfound greyed out), Clothes, Collector (Stats, Creatures, Recipes, Statues, Library), Achievements, Map, Solved Puzzles. Esc opens and closes the Bag; while it (or any menu) is open the clock, creatures and traps stop and nothing hurts. Inventory borders: healing white, weapons black, scrolls blue, potions purple, food green, clothing tan, other grey; currencies in a gold row. `S.found` = ever carried; `S.seen` = seen in the bag (NEW badge); `S.mathsSeen` = Library pages looked at (badge).
+
+## The dish puzzle levels (8 Dec 2026)
+
+The kitchens' Tower of Hanoi follows the player: win and the next is a level harder, quit and it is a level easier (`S.hanLv`). Levels add dishes, then a gold post the stack must end on, then a long shelf where a dish moves only to the next post. `tools/solve-dishes.py` gives the fewest moves for each and proves each can be done.
