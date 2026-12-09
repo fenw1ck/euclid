@@ -16,6 +16,7 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 - Colour only marks equal things, in the `PAL` order; anything shaded but not equal is grey.
 - Change the build stamp whenever any `.js` file changes (`BUILD` in `game/base.js`, every `?v=`, `V` in `sw.js`).
 - One scrollbar per screen; effects never delay a tap; sans-serif type: titles Josefin Sans, body the system sans (8 Dec 2026).
+- After regenerating thumbs.js, run `python3 tools/make-thumbvb.py` (the proof view caps zoom from it).
 - Statue fragments must come before statues: run `python3 tools/check-frags.py` after changing heaps, statues or locks.
 - Test locks in blocks of 12 (`python3 tools/test-phone.py 8767 "iPhone 14" 1 12`, then 13 24, ...); failures go in `tools/phone-broken.txt` and round 2 tests only those (`... broken`).
 - Keep phones fast; every proof must play without glow (Simple mode).
@@ -26,9 +27,8 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Proof view: pinch zooms out round the fingers; empty space capped at 4 × the figure.
-2. Chest choice keeps the screen's proportions on a phone.
-3. Art-Assets: a Wireframes tab with the interface built on 8 Dec 2026.
+1. Chest choice keeps the screen's proportions on a phone.
+2. Art-Assets: a Wireframes tab with the interface built on 8 Dec 2026.
 
 ## Where the rest lives
 
