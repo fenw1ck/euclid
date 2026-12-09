@@ -264,11 +264,11 @@ requestAnimationFrame(padPoll);
 /* (8 Dec 2026) hold to confirm, for low-stakes actions (drop, destroy, show the next step): a gold fill sweeps across the
    button while it is held (0.7 s); letting go early cancels. A press from a controller or the keyboard (no pointer) acts
    at once, since it is already deliberate. Big decisions keep their own confirmations. */
-function holdBtn(el,done,ms=700){let t0=0,raf=0;const set=p=>el.style.setProperty("--hp",(p*100).toFixed(1)+"%"),stop=()=>{t0=0;cancelAnimationFrame(raf);set(0)};
+function holdBtn(el,done,ms=700,instant=true){let t0=0,raf=0;const set=p=>el.style.setProperty("--hp",(p*100).toFixed(1)+"%"),stop=()=>{t0=0;cancelAnimationFrame(raf);set(0)};
  const tick=()=>{if(!t0)return;const p=Math.min(1,(performance.now()-t0)/ms);set(p);if(p>=1){stop();done()}else raf=requestAnimationFrame(tick)};
  el.addEventListener("pointerdown",e=>{e.preventDefault();t0=performance.now();raf=requestAnimationFrame(tick);try{el.setPointerCapture(e.pointerId)}catch(_){}});
  for(const ev of["pointerup","pointercancel","pointerleave"])el.addEventListener(ev,stop);
- el.addEventListener("click",e=>{if(e.detail===0)done()});el.addEventListener("contextmenu",e=>e.preventDefault())}
+ el.addEventListener("click",e=>{if(instant&&e.detail===0)done()});el.addEventListener("contextmenu",e=>e.preventDefault())}
 
 /* ---------- the phone layout (8 Dec 2026; owner approved the mockup) ----------
    On touch screens: the minimap top-left (map.js), health top-right with poison / burn chips under it, the system buttons
@@ -283,14 +283,14 @@ if(PHONEUI){document.body.classList.add("phoneui");
  st.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();sid=e.pointerId;try{st.setPointerCapture(sid)}catch(_){}const r=st.getBoundingClientRect();c0=[r.left+r.width/2,r.top+r.height/2,r.width/2];move(e)});
  const move=e=>{if(e.pointerId!==sid||!c0)return;let dx=(e.clientX-c0[0])/c0[2],dy=(e.clientY-c0[1])/c0[2];const d=Math.hypot(dx,dy);if(d>1){dx/=d;dy/=d}STICK={on:d>.15,x:dx,y:dy};knob.style.transform=`translate(${dx*c0[2]*.6}px,${dy*c0[2]*.6}px)`;if(STICK.on&&typeof CAM!=="undefined")CAM.target=null;if(typeof wake==="function")wake()};
  st.addEventListener("pointermove",move);for(const ev of["pointerup","pointercancel"])st.addEventListener(ev,e=>{if(e.pointerId!==sid)return;sid=null;STICK={on:false,x:0,y:0};knob.style.transform=""});
- const bt=mk("pbtns",'<button class="btn pb" id="pAtk">Attack</button><button class="btn pb" id="pJmp">Jump</button><button class="btn pb" id="pSpr">Sprint</button><button class="btn pb" id="pUse">Use</button>');
+ const bt=mk("pbtns",'<button class="btn pb" id="pAtk">Attack</button><button class="btn pb" id="pJmp">Jump</button><button class="btn pb" id="pUse">Use</button><button class="btn pb" id="pSpr">Sprint</button><button class="btn pb" id="pHp" title="Health: tap to heal"><b>100</b><small>heal</small></button><div id="pcond"><span class="cp">poison</span><span class="cb">burn</span></div>');
  const tap=(id,f)=>{const b=document.getElementById(id);b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();f()})};
- tap("pAtk",()=>attack(true));tap("pJmp",()=>jump());tap("pUse",()=>padKey("e"));
+ tap("pAtk",()=>attack(true));tap("pJmp",()=>jump());tap("pUse",()=>padKey("e"));tap("pHp",()=>quickHeal()); /* (8 Dec 2026) health is the fourth button round Attack: its ring empties as health falls; tap to heal */
  const sp=document.getElementById("pSpr");sp.addEventListener("pointerdown",e=>{e.preventDefault();SPRINT=true;sp.classList.add("on")});for(const ev of["pointerup","pointercancel","pointerleave"])sp.addEventListener(ev,()=>{SPRINT=false;sp.classList.remove("on")});
- const tr=mk("ptray",'<button class="btn" id="pHeal" title="Quick heal">✚</button><button class="btn" id="pHand" title="In hand"></button>');
- tap("pHeal",()=>quickHeal());tap("pHand",()=>menuOpen("clothes"));
- const cd=document.createElement("div");cd.id="pcond";cd.innerHTML='<span class="cp">poison</span><span class="cb">burn</span>';const sh=document.getElementById("shud");if(sh)sh.appendChild(cd);
+ const tr=mk("ptray",'<button class="btn" id="pHand" title="In hand"></button>');
+ tap("pHand",()=>menuOpen("clothes"));const cd=document.getElementById("pcond"),hpb=document.getElementById("pHp");
  setInterval(()=>{const play=scene==="hall"&&!MENU&&!(typeof BOOK!=="undefined"&&BOOK)&&!(typeof HAN!=="undefined"&&HAN)&&document.getElementById("bag").style.display!=="block";document.body.classList.toggle("pplay",play);
   if(!play&&STICK.on){STICK={on:false,x:0,y:0};knob.style.transform=""}
   const T=now(),E=typeof ELEM!=="undefined"?ELEM:{};cd.querySelector(".cp").style.display=E.poison>T?"":"none";cd.querySelector(".cb").style.display=E.fire>T?"":"none";
+  {const hp=Math.round(EN.health.hp(S)),mx=EN.health.MAX,f=Math.max(0,Math.min(1,hp/mx)),c=f>.5?"#5fb35f":f>.25?"#e3b04b":"#e0402a";hpb.firstChild.textContent=hp;hpb.style.background=`radial-gradient(circle,rgba(20,14,8,.85) 58%,transparent 60%),conic-gradient(${c} ${f*360}deg,rgba(255,255,255,.12) 0)`}
   const h=document.getElementById("pHand");if(h){const w=S.wield&&itemById(S.wield.id);h.textContent=w?w.name.split(" ").slice(-1)[0]:"fists"}},200)}

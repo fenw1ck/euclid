@@ -113,15 +113,21 @@ body.phoneui #bugb{display:none!important}
 body.phoneui.pplay #pstick,body.phoneui.pplay #pbtns,body.phoneui.pplay #ptray{display:block}
 #pstick{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,214,130,.8);background:rgba(20,14,8,.35);z-index:6;touch-action:none}
 #pstick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,214,130,.35);border:2px solid #ffd27a}
-#pbtns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:190px;height:170px;z-index:6}
+#pbtns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:214px;height:214px;z-index:6}
 #pbtns .pb{position:absolute;border-radius:50%;padding:0;font:600 13px system-ui,sans-serif;touch-action:none;background:rgba(20,14,8,.55);border:2px solid rgba(255,214,130,.85);color:#fff3d6}
-#pAtk{right:0;bottom:0;width:78px;height:78px;font-size:15px!important;background:rgba(120,40,20,.55)!important}#pJmp{right:88px;bottom:6px;width:56px;height:56px}#pSpr{right:12px;bottom:90px;width:56px;height:56px}#pSpr.on{background:rgba(255,200,90,.45)!important}#pUse{right:80px;bottom:72px;width:54px;height:54px}
-body.phoneui.pplay #bagb{left:auto;right:calc(214px + max(14px,env(safe-area-inset-right)));bottom:max(12px,env(safe-area-inset-bottom))}
-body.phoneui.pplay #toolb{left:auto;right:calc(390px + max(14px,env(safe-area-inset-right)));bottom:max(12px,env(safe-area-inset-bottom))}
-#ptray{position:fixed;right:calc(296px + max(14px,env(safe-area-inset-right)));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;display:none;gap:6px}body.phoneui.pplay #ptray{display:flex}
+#pAtk{right:0;bottom:0;width:78px;height:78px;font-size:15px!important;background:rgba(120,40,20,.55)!important}
+#pJmp{right:126px;bottom:12px;width:54px;height:54px}#pUse{right:111px;bottom:70px;width:54px;height:54px}#pSpr{right:70px;bottom:111px;width:54px;height:54px}#pSpr.on{background:rgba(255,200,90,.45)!important}
+#pHp{right:11px;bottom:126px;width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}#pHp b{font:700 15px system-ui,sans-serif}#pHp small{font:10px system-ui,sans-serif;opacity:.8}
+#pbtns #pcond{position:absolute;right:0;bottom:188px;flex-direction:column;align-items:flex-end}
+body.phoneui #shud{display:none!important}
+body.phoneui.pplay #bagb{left:auto;right:calc(238px + max(14px,env(safe-area-inset-right)));bottom:max(12px,env(safe-area-inset-bottom))}
+body.phoneui.pplay #toolb{left:auto;right:calc(380px + max(14px,env(safe-area-inset-right)));bottom:max(12px,env(safe-area-inset-bottom))}
+#ptray{position:fixed;right:calc(320px + max(14px,env(safe-area-inset-right)));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;display:none;gap:6px}body.phoneui.pplay #ptray{display:flex}
 #ptray .btn{min-width:44px;height:52px;padding:0 8px;border-radius:12px;font:600 12px system-ui,sans-serif}
 #pcond{display:flex;gap:4px;margin-top:3px}#pcond span{font:600 11px system-ui,sans-serif;padding:2px 7px;border-radius:9px;border:1px dashed}#pcond .cp{color:#9be07a;border-color:#9be07a}#pcond .cb{color:#ffb060;border-color:#ffb060}
 body.phoneui.pplay #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important;max-width:min(52vw,420px)}body.phoneui.pplay #acq{bottom:calc(122px + env(safe-area-inset-bottom))}
+#bag .bslot.eat{background-image:linear-gradient(0deg,rgba(120,200,110,.55) var(--hp,0%),transparent var(--hp,0%)),radial-gradient(#2a1f14,#17110b)}
+body.phoneui #healb{display:none!important} /* the health button round Attack heals on phones */
 </style>
 </head>
 <body>
@@ -138,38 +144,38 @@ body.phoneui.pplay #toast{bottom:calc(76px + env(safe-area-inset-bottom))!import
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="items" role="tab">Items</button><button class="btn" data-t="clothes" role="tab">Clothes</button><button class="btn" data-t="stars" role="tab" style="display:none">Constellation</button><button class="btn" data-t="maths" role="tab">Collector</button><button class="btn" data-t="ach" role="tab">Achievements</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261208z"></script>
-<script src="plants.js?v=20261208z"></script>
-<script src="world.js?v=20261208z"></script>
-<script src="core.js?v=20261208z"></script>
-<script src="tools.js?v=20261208z"></script>
-<script src="vines.js?v=20261208z"></script>
-<script src="furniture.js?v=20261208z"></script>
-<script src="floors.js?v=20261208z"></script>
-<script src="bedroom.js?v=20261208z"></script>
-<script src="containers.js?v=20261208z"></script>
-<script src="items.js?v=20261208z"></script>
-<script src="creatures.js?v=20261208z"></script>
-<script src="kitchen.js?v=20261208z"></script>
-<script src="traps.js?v=20261208z"></script>
-<script src="engine.js?v=20261208z"></script>
-<script src="statues.js?v=20261208z"></script>
-<script src="game/base.js?v=20261208z"></script>
-<script src="game/audio.js?v=20261208z"></script>
-<script src="game/draw.js?v=20261208z"></script>
-<script src="game/intro.js?v=20261208z"></script>
-<script src="game/locks.js?v=20261208z"></script>
-<script src="game/halls.js?v=20261208z"></script>
-<script src="game/map.js?v=20261208z"></script>
-<script src="game/rooms.js?v=20261208z"></script>
-<script src="game/systems.js?v=20261208z"></script>
-<script src="game/pegs.js?v=20261208z"></script>
-<script src="game/knight.js?v=20261208z"></script>
-<script src="game/hanoi.js?v=20261208z"></script>
-<script src="game/maths.js?v=20261208z"></script>
-<script src="euclid-deps.js?v=20261208z"></script>
-<script src="game/observatory.js?v=20261208z"></script>
-<script src="game/achieve.js?v=20261208z"></script>
-<script src="game/ui.js?v=20261208z"></script><script src="game/bugreport.js?v=20261208z"></script>
+<script src="proofs.js?v=20261209a"></script>
+<script src="plants.js?v=20261209a"></script>
+<script src="world.js?v=20261209a"></script>
+<script src="core.js?v=20261209a"></script>
+<script src="tools.js?v=20261209a"></script>
+<script src="vines.js?v=20261209a"></script>
+<script src="furniture.js?v=20261209a"></script>
+<script src="floors.js?v=20261209a"></script>
+<script src="bedroom.js?v=20261209a"></script>
+<script src="containers.js?v=20261209a"></script>
+<script src="items.js?v=20261209a"></script>
+<script src="creatures.js?v=20261209a"></script>
+<script src="kitchen.js?v=20261209a"></script>
+<script src="traps.js?v=20261209a"></script>
+<script src="engine.js?v=20261209a"></script>
+<script src="statues.js?v=20261209a"></script>
+<script src="game/base.js?v=20261209a"></script>
+<script src="game/audio.js?v=20261209a"></script>
+<script src="game/draw.js?v=20261209a"></script>
+<script src="game/intro.js?v=20261209a"></script>
+<script src="game/locks.js?v=20261209a"></script>
+<script src="game/halls.js?v=20261209a"></script>
+<script src="game/map.js?v=20261209a"></script>
+<script src="game/rooms.js?v=20261209a"></script>
+<script src="game/systems.js?v=20261209a"></script>
+<script src="game/pegs.js?v=20261209a"></script>
+<script src="game/knight.js?v=20261209a"></script>
+<script src="game/hanoi.js?v=20261209a"></script>
+<script src="game/maths.js?v=20261209a"></script>
+<script src="euclid-deps.js?v=20261209a"></script>
+<script src="game/observatory.js?v=20261209a"></script>
+<script src="game/achieve.js?v=20261209a"></script>
+<script src="game/ui.js?v=20261209a"></script><script src="game/bugreport.js?v=20261209a"></script>
 </body>
 </html>

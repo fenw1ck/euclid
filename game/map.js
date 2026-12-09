@@ -152,7 +152,7 @@ let MMBOX=null;
 const MMCOL={corridor:[200,192,174],library:[185,138,90],bedroom:[214,186,150],kitchen:[150,170,170],greenhouse:[156,184,122]};
 function playerCell(){const b=WBOX[hallId],F=curView().F,R=[-F[1],F[0]],G=CURG||roomGeo(hallId),u=clamp(CAM.z/G.RL,0,1),v=clamp((CAM.x+G.RW)/(2*G.RW),0,1),ext=d=>{const a=[b[0]*d[0]+b[1]*d[1],b[2]*d[0]+b[1]*d[1],b[0]*d[0]+b[3]*d[1],b[2]*d[0]+b[3]*d[1]];return[Math.min(...a),Math.max(...a)]},[f0,f1]=ext(F),[r0,r1]=ext(R),a=f0+u*(f1-f0),c=r0+v*(r1-r0);return[F[0]*a+R[0]*c,F[1]*a+R[1]*c]}
 function drawCornerMap(t){const PU=typeof PHONEUI!=="undefined"&&PHONEUI,bw=Math.min(PU?170:220,W*.3),bh=Math.round(bw*.78),x0=PU?14:W-bw-12,y0=PU?12:104;
- drawCompass(PU?x0+bw+30:x0-34,y0+28,24); /* (8 Dec 2026) phone layout: the map sits top-left, mirroring health top-right */if(S.mini==="room")return drawMinimap();MMBOX=[x0,y0,bw,bh];
+ drawCompass(PU?x0+30:x0-34,PU?y0+bh+50:y0+28,24); /* phone: under the map, left */ /* (8 Dec 2026) phone layout: the map sits top-left, mirroring health top-right */if(S.mini==="room")return drawMinimap();MMBOX=[x0,y0,bw,bh];
  const F=curView().F,rot=-Math.PI/2-Math.atan2(F[1],F[0])-VIEW.yaw,pc=playerCell(),sc=bw/10,here=hallId,nbs=[here,...(WNB[here]||[]).filter(m=>m&&WR(m))],R=reachable();
  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,bw,bh,10);else ctx.rect(x0,y0,bw,bh);ctx.fillStyle="rgba(20,14,8,.78)";ctx.fill();ctx.clip();
  ctx.translate(x0+bw/2,y0+bh*.64);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-pc[0],-pc[1]);
