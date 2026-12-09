@@ -22,6 +22,15 @@ from playwright.async_api import async_playwright
 
 PORT = sys.argv[1] if len(sys.argv) > 1 else "8767"
 DEVICE = sys.argv[2] if len(sys.argv) > 2 else "iPhone 14"
+# (8 Dec 2026) a block of locks, so a run fits in a few minutes: python3 tools/test-phone.py 8767 "iPhone 14" 1 12
+# Round 2: python3 tools/test-phone.py 8767 "iPhone 14" broken   tests only the locks in tools/phone-broken.txt.
+# Every run updates that list: locks that failed are added, locks that passed are taken off.
+BROKEN = pathlib.Path("tools/phone-broken.txt")
+def _broken():
+    try: return sorted({int(x) for x in BROKEN.read_text().split() if x.isdigit()})
+    except FileNotFoundError: return []
+if len(sys.argv) > 3 and sys.argv[3] == "broken": LOCKS = _broken()
+else: LOCKS = list(range(int(sys.argv[3]) if len(sys.argv) > 3 else 1, (int(sys.argv[4]) if len(sys.argv) > 4 else 48) + 1))
 OUT = pathlib.Path("/tmp/phone-locks")
 
 
@@ -32,7 +41,7 @@ async def main():
         b = await (p.chromium.launch(executable_path=exe, args=["--no-sandbox"]) if exe else p.chromium.launch())
         dev = dict(p.devices[DEVICE])
         rows, bad = [], []
-        for n in range(1, 49):
+        for n in LOCKS:
             ctx = await b.new_context(**dev)
             pg = await ctx.new_page()
             cdp = await ctx.new_cdp_session(pg)
@@ -113,7 +122,10 @@ async def main():
             print(f"lock {n:2d}: {'ok ' if ok and not errs else 'BAD'} open {t_open:5d} ms  slowest frame {worst:4d} ms  {note}", flush=True)
             await ctx.close()
         await b.close()
-    print(f"\n{DEVICE}: {48 - len(bad)} of 48 locks passed" + (f"; check {bad}" if bad else ""))
+    print(f"\n{DEVICE}: {len(LOCKS) - len(bad)} of {len(LOCKS)} locks passed" + (f"; check {bad}" if bad else ""))
+    keep = sorted((set(_broken()) - set(LOCKS)) | set(bad))
+    BROKEN.write_text(" ".join(map(str, keep)) + "\n")
+    print(f"broken list ({BROKEN}): {keep or 'empty'}")
     try:
         from PIL import Image
         fs = sorted(OUT.glob("lock*.png"))

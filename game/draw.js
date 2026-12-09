@@ -78,7 +78,9 @@ function buzz(win){if(scene!=="lock"||!navigator.vibrate)return;try{navigator.vi
 function go(s){scene=s;sceneT0=now();wake();wakeSync();if(s!=="lock"&&typeof EMB!=="undefined"&&EMB)hideEmbed();if(typeof BP!=="undefined"){BP=null;hidePlaque()}const show=(id,on)=>document.getElementById(id).style.display=on?"":"none";
 show("back",s==="lock"||s==="hall");show("turnb",s==="hall");show("help",s==="lock");document.getElementById("menu").style.display=s==="title"?"flex":"none";if(typeof syncTitle==="function")syncTitle();
 if(s!=="map"&&s!=="hall"&&s!=="doors"&&typeof MENU!=="undefined"&&MENU){MENU=null;syncTabs();hideDlgs()}HELP=null;SW=null;SWQ=null;VP.length=0;if(s==="doors"||s==="hall")checkAx();axIcon();if(typeof hudUpdate==="function")hudUpdate();if(s!=="hall"&&typeof cookClose==="function"&&COOK)cookClose()}
-function fadeTo(s,ms=700,cb){if(fade)return;fade={t0:now(),ms,s,cb,sw:false}}
+/* (8 Dec 2026) transitions never hold up play: the new screen is switched in at once (it works straight away) and the
+   fade is only a short fade-in from black over it; a new transition during one replaces it */
+function fadeTo(s,ms=700,cb){fade={t0:now(),ms:Math.min(320,ms*.45),s,cb:null,sw:true,inOnly:true};go(s);cb&&cb()}
 /* ---------- the speed meter (Settings → Speed, or game.html?perf=1) ----------
    Frames a second, the slowest frame and the longest touch delay over the last two seconds, measured on the phone
    itself, so a slow phone can be reported in numbers. Touch delay: from the moment the screen was touched to the next
@@ -109,7 +111,7 @@ if(!moving(T)&&T-lastT<IDLE_MS[scene]*(S.saver?3:1)){sysTick(tick);if(!fade)room
 ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
 if(scene==="title")drawTitle(t);else if(scene==="intro")drawIntro(t);else if(scene==="doors")drawDoors(t);else if(scene==="lock")drawLock(t);else if(scene==="hall")drawHall(t);else if(scene==="map")drawMap(t);
 if(scene==="doors"||scene==="hall"){drawVP();drawSwing();drawHold(now()/1000)}if(scene==="hall"){drawSwingFP();laurelTick()}panelSync();hanoiSync();healBtnSync();redSync();dodgeBtnSync();comboDraw();if(typeof tabsDock==="function")tabsDock();obsSync();lockItemsSync();achCheck();drawLockTimer();cookDraw();sysTick(tick);
-if(fade){const u=(T-fade.t0)/fade.ms;if(u>=.5&&!fade.sw){fade.sw=true;go(fade.s);fade.cb&&fade.cb()}const a=u<.5?u*2:Math.max(0,2-u*2);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H);if(u>=1)fade=null}
+if(fade){const u=(T-fade.t0)/fade.ms;if(u>=.5&&!fade.sw){fade.sw=true;go(fade.s);fade.cb&&fade.cb()}const a=fade.inOnly?Math.max(0,1-u):u<.5?u*2:Math.max(0,2-u*2);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H);if(u>=1)fade=null}
 if(!fade)roomWatch();lastT=T;requestAnimationFrame(frame)}
 
 

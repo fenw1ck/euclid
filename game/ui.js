@@ -23,8 +23,8 @@ function hideDlgs(){if(SVFIG){SVFIG.destroy();SVFIG=null}const sv=document.getEl
 function menuOpen(t){audioInit();if(scene==="intro"||(t!=="settings"&&(scene==="title"||scene==="lock")))return;if(COOK)cookClose();hideDlgs();MENU=t;syncTabs();
  if(t==="map"){if(scene!=="map"){REVEAL=false;mapPrev=scene;fadeTo("map",400)}return}
  const open=()=>{if(MENU!==t)return;if(t==="stars")return renderStars();if(t==="maths")return renderCollector();if(t==="items")return renderItems();if(t==="ach")return renderAch();if(t==="inv"||t==="clothes")bagOpen();else if(t==="solved")renderSolved();else if(t==="settings")renderSettings()};
- if(scene==="map"&&!fade){fadeTo(mapPrev,300,open)}else open()}
-function menuClose(){if(typeof BAGNEW!=="undefined")BAGNEW=null;if(typeof TRAVEL!=="undefined")TRAVEL=null;if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"&&!fade){REVEAL=false;fadeTo(mapPrev,400)}}
+ if(scene==="map"){fadeTo(mapPrev,300,open)}else open()}
+function menuClose(){if(typeof BAGNEW!=="undefined")BAGNEW=null;if(typeof TRAVEL!=="undefined")TRAVEL=null;if(!MENU)return;MENU=null;syncTabs();hideDlgs();if(scene==="map"){REVEAL=false;fadeTo(mapPrev,400)}}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="tabx")return menuClose();if(b.dataset.t&&b.dataset.t!==MENU)menuOpen(b.dataset.t)});
 
 /* ---------- Solved Puzzles: every proof you have solved, as its finished figure; tap one to watch it solved for you ----------
@@ -164,7 +164,7 @@ function touchSteer(x){const u=(x-W/2)/(W/2);return Math.abs(u)<.12?0:clamp(u,-1
 function slashReady(){if(scholar())return false;const m=mobOf(hallId);if(!m||m.hp<=0||(m.friendly&&!m.struck))return false;const w=S.wield&&EN.combat.weapon(S.wield.id),R=(w&&S.wield.left>0?w:EN.combat.FIST).reach;return Math.hypot(m.x-CAM.x,m.z-PZ())<R+1.2}
 let SLT=null;function slashTrail(x,y){let s=document.getElementById("slash");if(!s){s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.id="slash";s.setAttribute("style","position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:6");s.innerHTML='<polyline fill="none" stroke="rgba(255,214,120,.9)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px rgba(255,200,90,.9))"/>';document.body.appendChild(s)}
  const T=now();SLT=(SLT||[]).filter(p=>T-p[2]<160);SLT.push([x,y,T]);s.firstChild.setAttribute("points",SLT.map(p=>p[0]+","+p[1]).join(" "));s.style.opacity=1;clearTimeout(slashTrail.t);slashTrail.t=setTimeout(()=>{s.style.opacity=0;SLT=null},180)}
-function canvasDown(e){if(PINCH||(e.isPrimary===false&&e.pointerType==="touch")||(!e.replay&&now()-PINCHT<300&&e.pointerType==="touch"))return;if(e.button===2&&scene==="hall"){if(!looking()){RLOOK=true;try{cv.requestPointerLock()}catch(err){}}return}const x=looking()?W/2:e.clientX,y=looking()?H/2:e.clientY;audioInit();if(fade)return;
+function canvasDown(e){if(PINCH||(e.isPrimary===false&&e.pointerType==="touch")||(!e.replay&&now()-PINCHT<300&&e.pointerType==="touch"))return;if(e.button===2&&scene==="hall"){if(!looking()){RLOOK=true;try{cv.requestPointerLock()}catch(err){}}return}const x=looking()?W/2:e.clientX,y=looking()?H/2:e.clientY;audioInit();if(fade&&!fade.sw)return;
 if(scene==="title")return;if(MENU&&scene!=="map")return;if(scene==="intro")return endIntro();if(scene==="map")return mapTap(x,y);
 if(scene==="doors"){if(axSpotHit(x,y))return takeAx();if(swordSpotHit(x,y))return takeSword();const D=doorLayout();if(y<D.y0||y>D.y0+D.dh||x<D.x0||x>D.x0+D.tw){if(HOLD){HOLD=null;toast("You put the flask away.")}return}const id=1,ox0=x<D.x0+D.lw?0:D.lw; /* house v3: both leaves are lock 1 */
 if(vined(id)){const ox=D.x0+ox0;if(HOLD)return pour(id,x,y,(u,v)=>[ox+u*D.lw,D.y0+v*D.dh],false);return chopTap(id,x,y,(u,v)=>[ox+u*D.lw,D.y0+v*D.dh],false)}

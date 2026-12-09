@@ -586,7 +586,7 @@ function renderShop(box){const stock=shopStock(),inv=S.inv,sell=inv.map((id,i)=>
    bright when it fits this proposition (tap: the next step glows, and the scroll is used up) and faint when it does not.
    The hourglass is bright while this lock's time is running and not yet doubled (tap: double the time). */
 let LIKEY="";
-function lockItemsSync(){let el=document.getElementById("lockitems");const on=scene==="lock"&&!scholar()&&!fade;
+function lockItemsSync(){let el=document.getElementById("lockitems");const on=scene==="lock"&&!scholar()&&(!fade||fade.inOnly);
  const ids=on?[...new Set(S.inv.filter(id=>{const it=itemById(id);return it&&(it.kind==="scroll"||id==="hourglass")}))]:[];
  const fits=id=>id==="hourglass"?!!(LT&&LT.n===lockId&&!LT.turned&&!solved(lockId)):scrollFits(id,lockId)&&!solved(lockId);
  const key=on&&ids.length?ids.map(id=>id+":"+S.inv.filter(x=>x===id).length+":"+fits(id)).join("|")+"|"+lockId:"";if(key===LIKEY)return;LIKEY=key;
