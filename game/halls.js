@@ -105,7 +105,7 @@ function farFixture(o,pr,col,f,D,XS,t,HS,RT,near){const xl=o.x/XS,w=(o.len||.3)/
  if(o.kind==="pillar"){const p=pr(xl,-.6,D);glow(p[0],p[1],f/fw*.5,.4,[255,190,110]);ctx.fillStyle="#ffd27a";circ(p[0],p[1],Math.max(1.5,f/fw*.04));ctx.fill();return}
  if(o.kind==="window")return;
  /* on the wall behind the view's start the picture reads the right way round from inside the room */
- const ya=o.kind==="shelf"?-1.0:-1.3,yb=o.kind==="shelf"?1.1:-.2,x0=near?xl+w/2:xl-w/2,x1=near?xl-w/2:xl+w/2;if(Math.min(fwd3(x0*XS,D),fwd3(x1*XS,D))<.3)return;
+ const sq=o.kind==="shelf"?0:Math.min(w*XS*.92,1.13),ya=o.kind==="shelf"?-1.0:-.72-sq/2,yb=o.kind==="shelf"?1.1:-.72+sq/2,ww=o.kind==="shelf"?w:sq/XS,x0=near?xl+ww/2:xl-ww/2,x1=near?xl-ww/2:xl+ww/2; /* (8 Dec 2026) pictures square, at a set size */if(Math.min(fwd3(x0*XS,D),fwd3(x1*XS,D))<.3)return;
  const at=(u,v)=>pr(x0+(x1-x0)*u,ya+(yb-ya)*v,D),q=[at(0,0),at(1,0),at(1,1),at(0,1)];
  if(o.kind==="shelf"){const img=shelfImg(o.seed);mapOnDoor(img,at,q);if(!scholar())hallHits.push({kind:"shelf",seed:o.seed,poly:q})}
  else{const img=paintPic(o.id,Math.abs(q[3][1]-q[0][1])*DPR);mapOnDoor(img,at,q);ctx.strokeStyle=col([232,184,72],fw);ctx.lineWidth=Math.max(2.5,16/fw);poly(q);ctx.stroke();hallHits.push({poly:q,kind:"art",id:o.id})}
@@ -214,7 +214,7 @@ drawRoom3(G,CZ,HS,RT,indoor,col,FY,CY,t);
 if(indoor)drawFloorTiles(indoorFloor(hallId,RT,G,!!HS.rug),G,CZ,FY+0);
 roomSurfaces(RT,pr,col,quad,f,Zr,t);
 /* the room's own finished figure hangs on the wall at the end of its length */
-if(hasLock(hallId)&&RT0!=="kitchen"){const xa=mx-.62*mk,xb=mx+.62*mk,ya=.05-1.3*mk,yb=.05,c4=[[xa,ya],[xb,ya],[xb,yb],[xa,yb]];if(Math.min(fwd3(xa*XS,ZFr),fwd3(xb*XS,ZFr))>.3){const at=(u,v)=>pr(xa+(xb-xa)*u,ya+(yb-ya)*v,ZFr-.01),q=c4.map(([x,y])=>pr(x,y,ZFr-.01)),fr=[pr(xa-.07,ya-.08,ZFr-.005),pr(xb+.07,ya-.08,ZFr-.005),pr(xb+.07,yb+.08,ZFr-.005),pr(xa-.07,yb+.08,ZFr-.005)];
+if(hasLock(hallId)&&RT0!=="kitchen"){const xa=mx-.65*mk/XS,xb=mx+.65*mk/XS, /* (8 Dec 2026) square, not stretched by the room's width */ya=.05-1.3*mk,yb=.05,c4=[[xa,ya],[xb,ya],[xb,yb],[xa,yb]];if(Math.min(fwd3(xa*XS,ZFr),fwd3(xb*XS,ZFr))>.3){const at=(u,v)=>pr(xa+(xb-xa)*u,ya+(yb-ya)*v,ZFr-.01),q=c4.map(([x,y])=>pr(x,y,ZFr-.01)),fr=[pr(xa-.07,ya-.08,ZFr-.005),pr(xb+.07,ya-.08,ZFr-.005),pr(xb+.07,yb+.08,ZFr-.005),pr(xa-.07,yb+.08,ZFr-.005)];
  quad(fr,col([228,182,76],ZFr));ctx.save();ctx.globalAlpha=Math.min(1,fog(ZFr)*1.3);mapOnDoor(artCanvas(hallId),at,q);ctx.restore();hallHits.push({poly:q,kind:"art",id:hallId})}}});
 /* things along the walls, drawn far to near; anything behind the camera is left out */
 /* drawn far to near by distance along the way you look (the camera's forward); each part leaves out what is behind you */
@@ -310,7 +310,12 @@ const PAINTS={};
 function paintPic(id,px){const full=artCanvas(id);if(!ART[id])return full;let L=PAINTS[id];if(!L)L=PAINTS[id]=[full];
  while(L[L.length-1].height/2>=Math.max(24,px)){const p=L[L.length-1],c=document.createElement("canvas");c.width=Math.ceil(p.width/2);c.height=Math.ceil(p.height/2);const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(p,0,0,c.width,c.height);L.push(c)}
  let im=L[0];for(const c of L)if(c.height>=px)im=c;return im}
-function painting(pr,col,s,za,zb,id){const HW=1.49,ya=-1.3,yb=-.2,zc=Math.max(.3,fwd3(s*CURG.RW,(za+zb)/2)),q=[pr(s*HW,ya,za),pr(s*HW,ya,zb),pr(s*HW,yb,zb),pr(s*HW,yb,za)],img=paintPic(id,Math.max(Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1]),Math.hypot(q[2][0]-q[1][0],q[2][1]-q[1][1]))*DPR),iw=img.width,ih=img.height,
+/* (8 Dec 2026) pictures keep their proportions: a fixed size, named by its diagonal like a screen (1.6, 1.3, 1.0 or
+   0.8 m), the largest that fits the stretch of wall it was given, centred there at eye level; never stretched to fill */
+const PICDIAG=[1.6,1.3,1.0,.8];
+function picFit(id,za,zb){const full=artCanvas(id),r=full&&full.height?full.width/full.height:1.4,len=Math.abs(zb-za)*.92;let w=0,h=0;
+ for(const d of PICDIAG){h=d/Math.hypot(1,r);w=h*r;if(w<=len&&h<=1.2)break}if(w>len){w=len;h=w/r}if(h>1.2){h=1.2;w=h*r}const zm=(za+zb)/2;return{za:zm-w/2,zb:zm+w/2,ya:-.72-h/2,yb:-.72+h/2}}
+function painting(pr,col,s,za0,zb0,id){const PF=picFit(id,za0,zb0),za=PF.za,zb=PF.zb,HW=1.49,ya=PF.ya,yb=PF.yb,zc=Math.max(.3,fwd3(s*CURG.RW,(za+zb)/2)),q=[pr(s*HW,ya,za),pr(s*HW,ya,zb),pr(s*HW,yb,zb),pr(s*HW,yb,za)],img=paintPic(id,Math.max(Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1]),Math.hypot(q[2][0]-q[1][0],q[2][1]-q[1][1]))*DPR),iw=img.width,ih=img.height,
 at=(u,v)=>pr(s*HW,ya+v*(yb-ya),s<0?za+u*(zb-za):zb-u*(zb-za)),N=10;
 for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),BR=at(u1,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
 ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
