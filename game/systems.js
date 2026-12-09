@@ -25,7 +25,7 @@ const PZ=()=>CAM.z+1.25; /* where you stand: a little ahead of the camera */
 /* --- time and health --- */
 let saveT=0,HURT=0;
 /* the clock (and a lock's timer) stop while you read the map or look in your bag or the shop */
-const paused=()=>scene==="map"||MENU!=null||document.getElementById("bag").style.display==="block";
+const paused=()=>scene==="map"||MENU!=null||document.getElementById("bag").style.display==="block"||(typeof BOOK!=="undefined"&&!!BOOK);
 function sysTick(dt){if(scene==="title"||scene==="intro"||fade||paused())return;const m=dt*EN.clock.MIN_PER_SEC;EN.clock.tick(S,dt);EN.health.regen(S,m);{const nk=neck();if(nk&&nk.regen)EN.health.heal(S,nk.regen*dt/NECK_REGEN_SEC)}saveT+=dt;if(saveT>5){saveT=0;save()}hudUpdate()}
 /* a worn necklace (26 Nov 2026): fire or poison immunity takes its share of that harm; a caduceus heals over time.
    NECK_REGEN_SEC: the healing is per this many real seconds of play (60: a real minute, which is a game hour). */

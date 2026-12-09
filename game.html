@@ -85,6 +85,16 @@ canvas,#c{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webk
 .lockside.off .lsx{width:100%;border-radius:10px}
 .lockside .lsn{font-weight:700;margin-bottom:4px}.lockside .lss{color:#7a2a08;margin-bottom:6px;font-style:italic}
 .lockside .lsl{margin:6px 0 0;padding:0;list-style:none;border-top:1px solid rgba(59,31,8,.3)}.lockside .lsl li{padding:4px 0;border-bottom:1px solid rgba(59,31,8,.15);opacity:.75}.lockside .lsl li.on{opacity:1}.lockside .lsl li span{display:inline-block;width:1.4em}
+#book{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(8,6,4,.62)}
+#book .bk{position:relative;width:min(92vw,820px);aspect-ratio:100/64;max-height:88vh;display:grid;grid-template-columns:1fr 1fr;padding:5% 4% 6%;box-sizing:border-box;perspective:1600px}
+#book .bk-wire{position:absolute;inset:0;width:100%;height:100%;fill:rgba(243,230,196,.94);stroke:#3b2a14;stroke-width:.35;vector-effect:non-scaling-stroke}#book .bk-wire path{vector-effect:non-scaling-stroke;stroke-width:1.6}#book .bk-wire .thin{fill:none;stroke-width:1;opacity:.5}
+#book .bk-p{position:relative;overflow:hidden;padding:2% 7%;color:#2a1c0c;font:17px/1.55 system-ui,sans-serif}#book .bk-p p{margin:0 0 .7em}
+#book .bk-t{font:700 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a7a4c}#book .bk-g{font:600 14px system-ui,sans-serif;color:#6a4a20;margin-top:4px}#book h2{font:700 clamp(20px,3.4vw,30px)/1.2 Georgia,serif;margin:10px 0 8px;color:#2a1c0c}#book .bk-w{font:italic 14px system-ui,sans-serif;color:#6a4a20}
+#book .bk-x{position:absolute;top:-6px;right:-6px;width:34px;height:34px;border-radius:50%;border:1px solid #c9a55a;background:#2a1c10;color:#f3e6c4;font-size:16px}
+#book .bk-a{position:absolute;bottom:2%;width:40px;height:34px;border:1px solid #8a6a3a;border-radius:8px;background:rgba(243,230,196,.9);color:#3b2a14;font:700 22px/1 system-ui}#book .bk-prev{left:5%}#book .bk-next{right:5%}
+#book .bk-n{position:absolute;bottom:3.5%;left:0;right:0;text-align:center;font:12px system-ui;color:#6a4a20}
+#book .bk-leaf{position:absolute;top:5%;bottom:6%;width:46%;background:rgba(243,230,196,.97);border:1px solid #3b2a14;transform-origin:left center;animation:bkturn .45s ease-in forwards;pointer-events:none}#book .bk-leaf.fwd{left:50%}#book .bk-leaf.back{left:4%;transform-origin:right center;animation-name:bkback}
+@keyframes bkturn{from{transform:rotateY(0)}to{transform:rotateY(-180deg);opacity:.2}}@keyframes bkback{from{transform:rotateY(0)}to{transform:rotateY(180deg);opacity:.2}}
 </style>
 </head>
 <body>
@@ -101,38 +111,38 @@ canvas,#c{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webk
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="items" role="tab">Items</button><button class="btn" data-t="clothes" role="tab">Clothes</button><button class="btn" data-t="stars" role="tab" style="display:none">Constellation</button><button class="btn" data-t="maths" role="tab">Collector</button><button class="btn" data-t="ach" role="tab">Achievements</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261208o"></script>
-<script src="plants.js?v=20261208o"></script>
-<script src="world.js?v=20261208o"></script>
-<script src="core.js?v=20261208o"></script>
-<script src="tools.js?v=20261208o"></script>
-<script src="vines.js?v=20261208o"></script>
-<script src="furniture.js?v=20261208o"></script>
-<script src="floors.js?v=20261208o"></script>
-<script src="bedroom.js?v=20261208o"></script>
-<script src="containers.js?v=20261208o"></script>
-<script src="items.js?v=20261208o"></script>
-<script src="creatures.js?v=20261208o"></script>
-<script src="kitchen.js?v=20261208o"></script>
-<script src="traps.js?v=20261208o"></script>
-<script src="engine.js?v=20261208o"></script>
-<script src="statues.js?v=20261208o"></script>
-<script src="game/base.js?v=20261208o"></script>
-<script src="game/audio.js?v=20261208o"></script>
-<script src="game/draw.js?v=20261208o"></script>
-<script src="game/intro.js?v=20261208o"></script>
-<script src="game/locks.js?v=20261208o"></script>
-<script src="game/halls.js?v=20261208o"></script>
-<script src="game/map.js?v=20261208o"></script>
-<script src="game/rooms.js?v=20261208o"></script>
-<script src="game/systems.js?v=20261208o"></script>
-<script src="game/pegs.js?v=20261208o"></script>
-<script src="game/knight.js?v=20261208o"></script>
-<script src="game/hanoi.js?v=20261208o"></script>
-<script src="game/maths.js?v=20261208o"></script>
-<script src="euclid-deps.js?v=20261208o"></script>
-<script src="game/observatory.js?v=20261208o"></script>
-<script src="game/achieve.js?v=20261208o"></script>
-<script src="game/ui.js?v=20261208o"></script><script src="game/bugreport.js?v=20261208o"></script>
+<script src="proofs.js?v=20261208p"></script>
+<script src="plants.js?v=20261208p"></script>
+<script src="world.js?v=20261208p"></script>
+<script src="core.js?v=20261208p"></script>
+<script src="tools.js?v=20261208p"></script>
+<script src="vines.js?v=20261208p"></script>
+<script src="furniture.js?v=20261208p"></script>
+<script src="floors.js?v=20261208p"></script>
+<script src="bedroom.js?v=20261208p"></script>
+<script src="containers.js?v=20261208p"></script>
+<script src="items.js?v=20261208p"></script>
+<script src="creatures.js?v=20261208p"></script>
+<script src="kitchen.js?v=20261208p"></script>
+<script src="traps.js?v=20261208p"></script>
+<script src="engine.js?v=20261208p"></script>
+<script src="statues.js?v=20261208p"></script>
+<script src="game/base.js?v=20261208p"></script>
+<script src="game/audio.js?v=20261208p"></script>
+<script src="game/draw.js?v=20261208p"></script>
+<script src="game/intro.js?v=20261208p"></script>
+<script src="game/locks.js?v=20261208p"></script>
+<script src="game/halls.js?v=20261208p"></script>
+<script src="game/map.js?v=20261208p"></script>
+<script src="game/rooms.js?v=20261208p"></script>
+<script src="game/systems.js?v=20261208p"></script>
+<script src="game/pegs.js?v=20261208p"></script>
+<script src="game/knight.js?v=20261208p"></script>
+<script src="game/hanoi.js?v=20261208p"></script>
+<script src="game/maths.js?v=20261208p"></script>
+<script src="euclid-deps.js?v=20261208p"></script>
+<script src="game/observatory.js?v=20261208p"></script>
+<script src="game/achieve.js?v=20261208p"></script>
+<script src="game/ui.js?v=20261208p"></script><script src="game/bugreport.js?v=20261208p"></script>
 </body>
 </html>

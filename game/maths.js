@@ -24,10 +24,29 @@ const MATHBITS=[
  [2,"Squares, not lines","A knight's tour visits every square once, a Hamiltonian path, where Euler's walks use every line once. No simple count like Euler's tells you whether a Hamiltonian path exists; in general it is one of the hardest kinds of problem to decide, which is why tours are found by search. Schwenk (1991) found exactly which rectangles have a tour that returns to its start."],
  [3,"Counting in binary","On move k, the dish that moves is given by the last 1 in k written in binary: the smallest dish moves on every odd move, the next on moves 2, 6, 10, and so on. Drawing every arrangement of the dishes and joining those one move apart makes a Sierpiński triangle."],
  [1,"Pagoda weights","Give every hole a weight so that, for any jump, the hole landed in weighs no more than the two holes emptied. Then the total weight of the pegs can never go up. If the pegs you start with weigh less than the finish you want, it cannot be done."]];
-function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};if(S.shelvesRead[seed]){toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the Collector's Library.");return}
- S.shelvesRead[seed]=1;let msg="You read the shelf and stand the books back up.";
- if((S.maths||0)<MATHBITS.length){const b=MATHBITS[S.maths||0];S.maths=(S.maths||0)+1;msg+=` New in the Collector's Library (${MATHTIER(S.maths-1).toLowerCase()}): ${MATHS[b[0]].name}, “${b[1]}”.`;sfxChime(true)}
- save();toast(msg)}
+function shelfTap(seed){S.shelvesRead=S.shelvesRead||{};S.shelfPiece=S.shelfPiece||{};if(S.shelvesRead[seed]){const k=S.shelfPiece[seed];if(k!=null)return bookOpen(k,false);toast((S.maths||0)<MATHBITS.length?"You have read this shelf. Find another bookshelf to learn more.":"You have read every piece of mathematics in the shelves. It's all in the Collector's Library.");return}
+ S.shelvesRead[seed]=1;
+ if((S.maths||0)<MATHBITS.length){const k=S.maths||0;S.maths=k+1;S.shelfPiece[seed]=k;save();sfxChime(true);return bookOpen(k,true)}
+ save();toast("You read the shelf and stand the books back up.")}
+/* (8 Dec 2026) the open book: a bookshelf opens its piece of mathematics as an open-book wireframe. The left page names
+   the game, the tier and the title; the text runs on from the right page, a spread at a time, with a page turn (arrows,
+   a swipe, or the arrow keys). Body text 17px sans-serif. The game is paused while the book is open; Esc, B, ✕ or a tap
+   outside closes it. */
+let BOOK=null;
+function bookPages(k){const b=MATHBITS[k],sents=b[2].match(/[^.!?]+[.!?]+["”]?\s*/g)||[b[2]],cap=Math.max(180,Math.min(420,Math.round(Math.min(W,H)*.75))),out=[];let cur="";
+ for(const s of sents){if(cur&&(cur+s).length>cap){out.push(cur.trim());cur=""}cur+=s}if(cur.trim())out.push(cur.trim());
+ return[`<div class="bk-t">${MATHTIER(k)}</div><div class="bk-g">${esc(MATHS[b[0]].name)}</div><h2>${esc(b[1])}</h2><div class="bk-w">${esc(MATHS[b[0]].where)}</div>`].concat(out.map(t=>`<p>${esc(t)}</p>`))}
+function bookOpen(k,fresh){BOOK={k,pages:bookPages(k),at:0,fresh};let e=document.getElementById("book");if(!e){e=document.createElement("div");e.id="book";document.body.appendChild(e);
+  e.addEventListener("pointerdown",ev=>{if(ev.target===e)bookClose();else BOOK&&(BOOK.sx=ev.clientX)});e.addEventListener("pointerup",ev=>{if(!BOOK||BOOK.sx==null)return;const dx=ev.clientX-BOOK.sx;BOOK.sx=null;if(Math.abs(dx)>50)bookTurn(dx<0?1:-1)});
+  addEventListener("keydown",ev=>{if(!BOOK)return;if(ev.key==="Escape"){ev.stopImmediatePropagation();bookClose()}else if(ev.key==="ArrowRight"){ev.stopImmediatePropagation();bookTurn(1)}else if(ev.key==="ArrowLeft"){ev.stopImmediatePropagation();bookTurn(-1)}},true)}
+ e.style.display="flex";bookDraw();if(fresh)toast(`New in the Collector's Library: ${MATHS[MATHBITS[k][0]].name}, “${MATHBITS[k][1]}”.`)}
+function bookDraw(turn){const e=document.getElementById("book");if(!e||!BOOK)return;const P=BOOK.pages,a=BOOK.at,last=a+2>=P.length;
+ e.innerHTML=`<div class="bk"><svg class="bk-wire" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 Q25 1 50 6 Q75 1 98 6 L98 60 Q75 55 50 60 Q25 55 2 60 Z"/><path d="M50 6 L50 60"/>${[1,2,3].map(i=>`<path d="M${2-i*.6} ${6+i*.7} L${2-i*.6} ${60+i*.5} M${98+i*.6} ${6+i*.7} L${98+i*.6} ${60+i*.5}"/>`).join("")}<path d="M4 58.5 Q25 53.5 48 58.5 M52 58.5 Q75 53.5 96 58.5" class="thin"/></svg>
+  <div class="bk-p bk-l">${P[a]||""}</div><div class="bk-p bk-r">${P[a+1]||""}</div>${turn?`<div class="bk-leaf ${turn>0?"fwd":"back"}"></div>`:""}
+  <button class="bk-x" aria-label="Close the book">✕</button>${a>0?`<button class="bk-a bk-prev" aria-label="Turn back">‹</button>`:""}${!last?`<button class="bk-a bk-next" aria-label="Turn the page">›</button>`:""}<div class="bk-n">${Math.floor(a/2)+1} / ${Math.ceil(P.length/2)}</div></div>`;
+ e.querySelector(".bk-x").onclick=bookClose;const pv=e.querySelector(".bk-prev"),nx=e.querySelector(".bk-next");if(pv)pv.onclick=()=>bookTurn(-1);if(nx)nx.onclick=()=>bookTurn(1)}
+function bookTurn(d){if(!BOOK)return;const n=BOOK.at+2*d;if(n<0||n>=BOOK.pages.length)return;BOOK.at=n;sfxRustle&&sfxRustle();bookDraw(d)}
+function bookClose(){const e=document.getElementById("book");if(e)e.style.display="none";BOOK=null}
 /* (8 Dec 2026) the Collector: the bag's discovery tab. Subtabs Stats, Creatures, Recipes, Statues and Library (the
    old Mathematics tab). What you have found is in colour; what you have not is greyed out but listed, so the player sees
    what exists. A gold badge marks a subtab with something not looked at yet (for now: Library pages not read). */
