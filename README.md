@@ -55,9 +55,8 @@ Projects that are not a priority for Euclid but are wanted.
 
 ### Human Needed
 - [ ] Owner: try the phone layout and the three attacks (tap, hold to target, swipe) on a real phone, upright and sideways.
-
-### Pending (requested 8 Dec 2026, evening)
 - [ ] Owner: on the iPhone, open a chest upright, pick, then turn the phone: does the screen keep its proportions now? (Fixed blind: Safari only.)
+
 
 ### Game
 - [ ] Report button, later: a short video of the last few seconds of play.
