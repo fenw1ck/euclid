@@ -26,7 +26,11 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Owner: try the phone layout on a real phone; keep it, or restore slashing from `archive/slash-2026-12-08.js`.
+1. Crit targeting: a thicker band, a variation of the plate's hollow.
+2. Inventory: worn-out weapons leave; Attack offers the rest; no fist crits while armed; tap twice to eat; drag to a trash can to discard; Destroy goes.
+3. Minimap: propositions in adjoining rooms; the door to the next proposition clearly marked.
+4. Proof view: pinch zooms out round the fingers; empty space capped at 4 × the figure.
+5. Chest choice keeps the screen's proportions on a phone; then the Art-Assets Wireframes tab.
 
 ## Where the rest lives
 

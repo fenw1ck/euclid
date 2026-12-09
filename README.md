@@ -54,36 +54,27 @@ Projects that are not a priority for Euclid but are wanted.
 ## Road Map
 
 ### Human Needed
+- [ ] Owner: try the phone layout and the three attacks (tap, hold to target, swipe) on a real phone, upright and sideways.
 
-### Bag and inventory (requested 8 Dec 2026)
-- [ ] Ideas still open: more situational item powers.
-
-### Combat (requested 8 Dec 2026)
-- [ ] Combat suggestions: (1) per-creature patterns: a charger that telegraphs a run, a lurker that only attacks from behind, a shielded one that is open after it swings; (2) elements interact: fire spreads on vines, ice makes a floor slippery, poison stacks on slow creatures; (3) hit types look different: normal (gold arc), strong/charged (wider arc, short freeze-frame), interrupted (grey spark), a perfect dodge or block (white flash, slow motion for 0.2 s); (4) a short stagger after a creature is hit so timing matters; (5) a weakness hint in the Collector once a creature has been beaten 3 times.
-- [ ] Creatures, more 3D and dynamic. Options (owner to choose, 8 Dec 2026):
-  - (a) Wireframe outline: a thin 3D cage drawn around today's flat creature, turning with the camera. Cheap and keeps the art; but a cage around a flat picture can look pasted on.
-  - (b) Layered sprites (parallax): cut each creature into 3 to 5 flat layers (body, head, near and far limbs) that shift a little as you move. Reads as depth at almost no cost on phones; needs the art split in Art-Assets.
-  - (c) True 3D wireframe models: real rotating meshes. The most depth; the most work per creature and the slowest on phones (needs Simple-mode fallback).
-  - (d) Animation and pose variety, no new geometry: wind-up, strike, recoil and stagger poses, squash and stretch, lunges from different angles. Most of the "alive" feeling for modest cost.
-  - (e) Strike effects: the golden arc on hits, plus coloured trails for poison, fire and ice, and a shadow that stretches on lunges. Cheap, and readable on a small screen.
-  - **Chosen (owner, 8 Dec 2026): (d) pose variety and (e) strike effects first, then (b) layered sprites.**
-
-### Controls and phones (requested 8 Dec 2026)
-
-### Proofs and books (requested 8 Dec 2026)
-
-### World (requested 8 Dec 2026)
-
-### Everywhere (requested 8 Dec 2026)
-
-### Proof engine
+### Pending (requested 8 Dec 2026, evening)
+- [ ] Minimap: show the proposition numbers in the adjoining rooms too, and make the door that leads to the next proposition to do clearly different from other doors.
+- [ ] Proof view (lost figure in 1.24): pinching zooms out, and at the smallest size the figure centres on the fingers; the empty space round a figure is limited to 4 times the widest point of its finished image.
+- [ ] Chest choice on a phone: after opening a chest upright, the screen's proportions no longer matched; turning sideways made the interface worse than the room. Find and fix.
+- [ ] Crit targeting: a thicker band in place of the dotted white circle, its art a variation of the plate's hollow.
+- [ ] Inventory: a weapon at 0 uses leaves the bag as it goes from 1 to 0, and holding Attack then offers the remaining weapons to pick; no crit with bare fists until there are no weapons left. One tap on a food raises a green "Eat?" and a second tap eats one. Drop: a trash can to the right of the scroll-down arrow; drag an item onto it and hold to get "Discard 1" or "Discard stack". The Destroy button goes.
+- [ ] Art-Assets: a Wireframes tab on its website with the interface built on 8 Dec 2026.
 
 ### Game
 - [ ] Report button, later: a short video of the last few seconds of play.
 
+### Wishlist
+- [ ] Situational item powers (an ice potion freezes a trap, a fire scroll burns vines, food heals more after a lock).
+- [ ] Combat ideas not yet built: (1) per-creature patterns: a charger that telegraphs a run, a lurker that only attacks from behind, a shielded one that is open after it swings; (2) elements interact: fire spreads on vines, ice makes a floor slippery, poison stacks on slow creatures; (3) hit types look different: normal (gold arc), strong/charged (wider arc, short freeze-frame), interrupted (grey spark), a perfect dodge or block (white flash, slow motion for 0.2 s); (4) a short stagger after a creature is hit so timing matters; (5) a weakness hint in the Collector once a creature has been beaten 3 times.
+
 ## Completed
 
 ### December 2026
+- [x] 8 Dec 2026: Combat checklist done (owner): hit arc, poses, elements, growls, loot, layered creatures (options d, e and b). The ideas not built are in the Wishlist. Road Map tidied: empty sections removed. Looted bodies now go the moment they are looted, not 5 s later.
 - [x] 8 Dec 2026: Phones: three ways to attack from the one Attack button (owner). **Tap**: a strike. **Hold still** (0.18 s): the nearest creature is targeted; a dashed white circle sits on it and a golden circle shrinks toward it (from 3× to 0.4× over 1.2 s, then again); let go when the two match (within 20%, about 0.18 s; the golden circle turns white and glows) for a critical hit, double damage, otherwise a strike. **Move the thumb** (over 14 px): the targeting goes away and the button works like a stick, every 40 px of swipe is a blow (still limited by the weapon's speed), drawn as a golden slash across the creature in the swipe's direction. The old charge-and-glow Attack is replaced. Checked: Playwright on a simulated touch phone with a bronze sword: a tap took 11; holding showed the targeting; releasing on the match took 22, off the match 11; a swipe cleared the targeting, drew two slashes and took 11; screenshots looked at; no page errors. Build 20261209i.
 - [x] 8 Dec 2026: Phones: no ax or in-hand buttons (owner: Attack covers them; vines are still cut by tapping them, and the Bag still shows the ax and what is in hand). Upright, the Bag button sits below the walking stick, left of Attack. Checked: Playwright at 390 × 844, 844 × 390 and 667 × 375: no overlaps; screenshots looked at; no page errors. Build 20261209h.
 - [x] 8 Dec 2026: Proofs and rooms linked both ways (owner chose option 3). Each solved proposition's card in Solved Puzzles says where its lock is ("Its lock is in the wall of room 1 (library)", or the front doors for 1.1) and, as a journal, the day it was solved and the room you came from (`S.solvedAt`, kept from now on), with **Show on map**, which sets your marker on that lock so the amber doors lead back. The list shows each solved proof's room. In a room, tapping the picture of a solved proposition (the end-wall figure or a painting) opens it in Solved Puzzles; an unsolved one keeps its double-tap blueprint.

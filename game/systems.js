@@ -203,7 +203,7 @@ function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Mat
  let id=null;if(R<.45)id=pick(["health-minor","health-greater","health-supreme","potato-baked","dish-potato-soup","dish-bean-stew","dish-ratatouille"].filter(ok))||"health-minor";
  else if(R<.8)id=pick(EN.combat.allWeapons().filter(ok))||null;else if(R<.9)id=pickItem(Math.random,roomType(hallId),n);
  if(id&&addInv(id))setTimeout(()=>toast(`It dropped: ${itemById(id).name}.`),1200)}
-function lootMob(m){if(!m||!m.loot)return;m.loot=0;m.deadT=Date.now();sfxLoot();mobDrop(m);save()}
+function lootMob(m){if(!m||!m.loot)return;m.loot=0;m.deadT=Date.now()-6000; /* (8 Dec 2026) a looted body goes at once */sfxLoot();mobDrop(m);save()}
 /* (8 Dec 2026) elements: the basilisk's bite poisons (2 a second for 4 s), the manticore's sting burns (2 a second for
    3 s); fire and poison necklaces resist as before (hurt's type). The Starmetal Staff freezes what it hits: the creature
    moves and strikes at 40% speed for 3 s. */
