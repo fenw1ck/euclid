@@ -113,6 +113,13 @@ function drawVP(){const T=now(),dt=Math.min(.05,(T-lastT)/1000);for(let i=VP.len
 /* sounds */
 function sfxChop(last){if(!ac)return;const t=ac.currentTime+.005;noiseHit(t,.11,.55,"lowpass",900,sfxBus,1.5);tone(120,t,.02,"sine",.3,sfxBus,{a:.002,r:.12,slide:55});noiseHit(t+.03,.3,.12,"highpass",3500,sfxBus,.7);if(last)[.12,.22,.36].forEach(d=>noiseHit(t+d,.35,.1,"highpass",2500,sfxBus,.6))}
 function sfxClang(){if(!ac)return;const t=ac.currentTime+.005;[1180,1730,2470,3310].forEach((f,i)=>tone(f,t,.01,"sine",.09/(i+1),sfxBus,{a:.001,r:.5-i*.08}));noiseHit(t,.06,.3,"bandpass",4800,sfxBus,3)}
+/* (8 Dec 2026) creature growls: eight variations a kind, never the same one twice running; and the loot jingle */
+const GRUNTS=[[1,.7,.32,"sawtooth"],[1.12,.78,.26,"sawtooth"],[.9,.62,.42,"square"],[1.25,.9,.2,"sawtooth"],[.82,.7,.5,"triangle"],[1.05,.6,.36,"square"],[.95,1.15,.28,"sawtooth"],[1.18,.66,.34,"triangle"]];let GRUNTLAST=-1;
+function creatureGrunt(kind){if(!ac)return;let k;do k=Math.floor(Math.random()*GRUNTS.length);while(k===GRUNTLAST);GRUNTLAST=k;const[g0,g1,dur,type]=GRUNTS[k],base={harpy:430,basilisk:170,minotaur:82,manticore:120,hydra:105}[kind]||130,t=ac.currentTime+.01;
+ const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();o.type=type;o.frequency.setValueAtTime(base*g0,t);o.frequency.exponentialRampToValueAtTime(base*g1,t+dur);
+ lfo.frequency.value=18+k*3;lg.gain.value=base*.06;lfo.connect(lg);lg.connect(o.frequency);fl.type="lowpass";fl.frequency.value=base*5;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(fl);fl.connect(g);g.connect(sfxBus);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05);noiseHit(t,dur*.8,kind==="basilisk"?.18:.07,"bandpass",kind==="basilisk"?3000:base*6,sfxBus,2)}
+function sfxLoot(){if(!ac)return;const t=ac.currentTime+.01;[0,.06,.12,.2,.3].forEach((d,i)=>tone(mtof(84+[0,4,7,12,16][i]),t+d,.04,"triangle",.09,sfxBus,{a:.002,r:.35}));noiseHit(t,.15,.08,"highpass",6000,sfxBus,.7)}
 function sfxRustle(){if(!ac)return;const t=ac.currentTime+.005;[0,.08,.17].forEach(d=>noiseHit(t+d,.22,.1,"highpass",3200,sfxBus,.6))}
 /* the tool slot: the ax you carry; tap it to see what it is */
 function axIcon(){bagIcon();const b=document.getElementById("toolb");if(!b)return;b.style.display=S.ax&&!scholar()&&(scene==="doors"||scene==="hall"||scene==="map")?"":"none";const c=b.querySelector("canvas");if(!c||!S.ax||!window.TOOLS)return;
