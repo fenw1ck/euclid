@@ -237,3 +237,31 @@ function syncToggles(){}
    fetched after the title is on screen; until it arrives a solved plate shows its lettering only */
 addEventListener("load",()=>setTimeout(()=>{const t=document.createElement("script");t.src="thumbs.js?v="+BUILD;t.onload=()=>{for(const k in TIMG)delete TIMG[k];LOCKBG=null;if(typeof HBG!=="undefined")HBG=null;wake();if(MENU==="solved")renderSolved()};document.head.appendChild(t)},50));
 perfShow(S.perf||/[?&]perf=1/.test(location.search));syncToggles();go("title");requestAnimationFrame(frame);
+/* ---------- controllers (8 Dec 2026): buttons, not a pointer ----------
+   Play: A jump, B use, X attack, Y climb, Back map, Start bag (the engine's key map, sent as its keys).
+   Menus: LB / RB move between the header tabs, LT / RT between subtabs (Items, Collector), the d-pad or left stick moves
+   a gold highlight between the buttons of the open panel, A presses it, B closes. Proofs: the left stick moves a ring
+   over the plate; hold A to drag with it, as a finger would. No mouse pointer is emulated. */
+let PADB=[],PADF=null,PADC=null,PADT=0;
+const padKey=k=>dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true}));
+function padPanel(){for(const id of["bag","solved","settings"]){const e=document.getElementById(id);if(e&&e.style.display==="block")return e}return null}
+function padFocus(el){if(PADF)PADF.classList.remove("padf");PADF=el;if(el){el.classList.add("padf");el.scrollIntoView({block:"nearest"})}}
+function padMove(dx,dy){const P=padPanel();if(!P)return;const L=[...P.querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent);if(!L.length)return;
+ if(!PADF||!L.includes(PADF))return padFocus(L.find(b=>b.classList.contains("on"))||L.find(b=>!["svx","bagx","tabx"].includes(b.id))||L[0]);const r=PADF.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;let best=null,bd=1e9;
+ for(const b of L){if(b===PADF)continue;const q=b.getBoundingClientRect(),vx=q.x+q.width/2-cx,vy=q.y+q.height/2-cy,along=vx*dx+vy*dy;if(along<=4)continue;const d=along+2.5*Math.abs(vx*dy-vy*dx);if(d<bd){bd=d;best=b}}if(best)padFocus(best)}
+function padTabs(step){const tabs=[...document.querySelectorAll('#tabs [data-t]')].filter(b=>b.style.display!=="none"&&b.dataset.t!=="map"),i=tabs.findIndex(b=>b.dataset.t===MENU);const n=tabs[(i+step+tabs.length)%tabs.length];if(n)menuOpen(n.dataset.t);padFocus(null)}
+function padSub(step){const P=padPanel();const L=P?[...P.querySelectorAll(".isub button")]:[];if(!L.length)return;const i=L.findIndex(b=>b.classList.contains("on"));L[(i+step+L.length)%L.length].click();padFocus(null)}
+function padPoll(){requestAnimationFrame(padPoll);if(typeof PADS==="undefined"||!PADS||!navigator.getGamepads)return;const g=[...navigator.getGamepads()].find(Boolean);if(!g)return;
+ const on=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),hit=i=>on(i)&&!PADB[i],T=now();
+ const ax=g.axes[0]||0,ay=g.axes[1]||0;
+ if(scene==="lock"){if(!PADC)PADC={x:W/2,y:H/2,down:false};const sp=9;if(Math.hypot(ax,ay)>.2){PADC.x=clamp(PADC.x+ax*sp,0,W);PADC.y=clamp(PADC.y+ay*sp,0,H);if(PADC.down)(lockId===4?l4Move:FIGS[lockId]?figMove:lkMove)(PADC.x,PADC.y)}
+  if(hit(0)){PADC.down=true;(lockId===4?l4Down:FIGS[lockId]?figDown:lkDown)(PADC.x,PADC.y)}else if(!on(0)&&PADC.down){PADC.down=false;(lockId===4?l4Up:FIGS[lockId]?figUp:lkUp)(PADC.x,PADC.y)}
+  if(hit(1))document.getElementById("back").click();padRing()}
+ else{PADC=null;padRing();const P=MENU||padPanel();
+  if(P){if(hit(4))padTabs(-1);if(hit(5))padTabs(1);if(hit(6))padSub(-1);if(hit(7))padSub(1);
+   let dx=(on(15)?1:0)-(on(14)?1:0),dy=(on(13)?1:0)-(on(12)?1:0);if(!dx&&!dy&&Math.hypot(ax,ay)>.5){dx=Math.abs(ax)>Math.abs(ay)?Math.sign(ax):0;dy=dx?0:Math.sign(ay)}
+   if((dx||dy)&&T-PADT>180){PADT=T;padMove(dx,dy)}if(hit(0)&&PADF)PADF.click();if(hit(1)){padFocus(null);if(MENU)menuClose();else padKey("Escape")}if(hit(9)&&MENU==="inv")menuClose()}
+  else if(scene==="hall"||scene==="doors"||scene==="map"){if(hit(0))padKey(" ");if(hit(1))padKey("e");if(hit(2))padKey("f");if(hit(3))padKey("c");if(hit(8))padKey("m");if(hit(9))padKey("i")}}
+ PADB=g.buttons.map((b,i)=>on(i))}
+function padRing(){let r=document.getElementById("padring");if(!PADC){if(r)r.style.display="none";return}if(!r){r=document.createElement("div");r.id="padring";r.style.cssText="position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ffd27a;border-radius:50%;pointer-events:none;z-index:9;box-shadow:0 0 10px rgba(255,200,90,.8)";document.body.appendChild(r)}r.style.display="block";r.style.left=PADC.x+"px";r.style.top=PADC.y+"px";r.style.background=PADC.down?"rgba(255,210,120,.35)":"transparent"}
+requestAnimationFrame(padPoll);
