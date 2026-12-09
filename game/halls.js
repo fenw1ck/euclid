@@ -205,7 +205,7 @@ let hallHits=[],hallId=1;
 /* one door for each proposition that relies on this one, nearest first, alternating walls and kept clear of the torch pillars */
 function drawHall(t){lookStep();guideStep();const[vx,vy,f]=hallCentre(),HW=1.5,FY=1.1,CY=-1.75,ZN=.4,RT0=roomType(hallId),G=CURG=roomGeo(hallId,RT0),ZF=G.RL,XS=G.RW/1.5,ZS=G.RL/13;
 /* the camera walks (WASD, arrows, a controller, or tap the floor); everything below works in depth from the camera */
-hallMove();const EY=PLY.y-landDip(),CZ=CAM.z,Zr=z=>z-CZ,Zp=z=>z*ZS-CZ;setCam3(vx,vy,f,XS,EY);const pr=(x,y,z)=>proj3(x*XS,y,z),RT=RT0,P=(xr,y,z)=>proj3(xr,y,z),indoor=RT!=="greenhouse";
+hallMove();if(!(S.been||(S.been={}))[hallId]){S.been[hallId]=1;LOOTC.t=-1e9}const EY=PLY.y-landDip(),CZ=CAM.z,Zr=z=>z-CZ,Zp=z=>z*ZS-CZ;setCam3(vx,vy,f,XS,EY);const pr=(x,y,z)=>proj3(x*XS,y,z),RT=RT0,P=(xr,y,z)=>proj3(xr,y,z),indoor=RT!=="greenhouse";
 const fog=z=>Math.exp(-(z-1)*.15),col=(c,z,k=1)=>`rgb(${c.map(v=>Math.round(clamp(v*fog(z)*k,0,255))).join(",")})`,quad=(q,c)=>{ctx.fillStyle=c;poly(q);ctx.fill()};
 hallHits=[];const HS=Object.assign({},hallStyle(hallId),ROOMLOOK[RT]||{}),ZFr=Zr(ZF),RVc=curView(),farD=RVc.doors.some(d=>d.wall==="far"),mid=hasLock(hallId)||RT0==="kitchen",FSL=doorSlots(RVc.doors,ZS,XS),farXs=FSL.filter(q=>q[0]===0).map(q=>q[1]).concat(fixView(hallId).filter(o=>o.wall&&o.far).map(o=>o.x/XS)),mx=!mid||!farXs.length?0:[0,.85,-.85,.45,-.45].reduce((b,c)=>Math.min(...farXs.map(x=>Math.abs(x-c)))>Math.min(...farXs.map(x=>Math.abs(x-b)))+.01?c:b),mk=farD&&mid?.8:1;
 /* the room itself (walls, floor, ceiling, the room's figure) only changes when you move or turn, so it is drawn once per view and kept */
