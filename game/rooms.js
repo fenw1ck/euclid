@@ -176,9 +176,9 @@ function lookTurn(d){if(scene!=="hall")return;const F=curView().F,R=[-F[1],F[0]]
 function lookToggle(){if(scene!=="hall")return;if(looking())document.exitPointerLock();else{try{cv.requestPointerLock()}catch(e){}}}
 function hallMove(){const dt=Math.min(.05,(now()-lastT)/1000);let ix=0,iz=0;if(held("left"))ix--;if(held("right"))ix++;if(held("up"))iz++;if(held("down"))iz--;
   if(typeof TL!=="undefined"&&TL&&TL.walk){iz++;if(TL.steer)lookFeed(TL.steer*1.3*dt/EN.look.SENS,0)} /* hold to walk, steering by the finger (game/ui.js) */
-  const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.22){ix+=ax;iz-=ay}const b=i=>g.buttons[i]&&g.buttons[i].pressed;if(b(14))ix--;if(b(15))ix++;if(b(12))iz++;if(b(13))iz--}
+  const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];if(typeof STICK!=="undefined"&&STICK.on){ix+=STICK.x;iz-=STICK.y}for(const g of pads){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.22){ix+=ax;iz-=ay}const b=i=>g.buttons[i]&&g.buttons[i].pressed;if(b(14))ix--;if(b(15))ix++;if(b(12))iz++;if(b(13))iz--}
   if(ix||iz){CAM.target=null;const C=Math.cos(VIEW.yaw),Sn=Math.sin(VIEW.yaw),a=ix,b=iz;ix=a*C+b*Sn;iz=-a*Sn+b*C}else if(CAM.target){const dx=CAM.target[0]-CAM.x,dz=CAM.target[1]-CAM.z,d=Math.hypot(dx,dz);if(d<.05)CAM.target=null;else{ix=dx/d;iz=dz/d}}
-  const m=Math.hypot(ix,iz)||1,sp=2.6*bootSpeed()*dt/Math.max(1,m);stepWithLedges(CAM.x+ix*sp,CAM.z+iz*sp,dt)}
+  const m=Math.hypot(ix,iz)||1,sp=2.6*bootSpeed()*(typeof SPRINT!=="undefined"&&SPRINT?1.7:1)*dt/Math.max(1,m);stepWithLedges(CAM.x+ix*sp,CAM.z+iz*sp,dt)}
 /* a tap on the floor walks you there */
 function hallFloorTap(x,y){const[vx,vy,f]=hallCentre();if(y<=vy+8)return;const d=(1.1+PLY.y)*f/(y-vy),rt=(x-vx)*d/f,C=Math.cos(VIEW.yaw),Sn=Math.sin(VIEW.yaw),g=Math.max(0,d-1)/d,dx=(rt*C+d*Sn)*g,dz=(-rt*Sn+d*C)*g;CAM.target=[clamp(CAM.x+dx,-(CURG.RW-.45),CURG.RW-.45),clamp(CAM.z+dz,0,Math.max(0,CURG.RL-.6))]}
 /* floors and walls that differ by room */

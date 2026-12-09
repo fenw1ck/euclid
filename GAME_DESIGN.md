@@ -373,3 +373,7 @@ Tabs: Inventory, Items (catalogue of every item; unfound greyed out), Clothes, C
 ## The dish puzzle levels (8 Dec 2026)
 
 The kitchens' Tower of Hanoi follows the player: win and the next is a level harder, quit and it is a level easier (`S.hanLv`). Levels add dishes, then a gold post the stack must end on, then a long shelf where a dish moves only to the next post. `tools/solve-dishes.py` gives the fewest moves for each and proves each can be done.
+
+## The phone layout (8 Dec 2026)
+
+Touch screens get a thumbstick (bottom-left), Attack / Jump / Sprint / Use (bottom-right) and the inventory tray (Bag, quick heal, in hand, ax); the minimap moves top-left to mirror health top-right. Swipe-to-slash is archived in `archive/slash-2026-12-08.js`.

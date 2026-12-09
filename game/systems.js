@@ -277,7 +277,7 @@ function interact(){const pz=PZ(),near=(x,z,r)=>Math.hypot(x-CAM.x,z-pz)<r;const
  toast("Nothing in reach. Walk up to something and press E.")}
 /* --- the minimap: this room from above, in the corner --- */
 const MMD={doors:[]};
-function drawMinimap(){const RT=roomType(hallId),RW=CURG.RW,RL=CURG.RL,s=Math.min(120/(RL),80/(2*RW)),w=2*RW*s,h=RL*s,x0=W-w-14,y0=112,X=x=>x0+(x+RW)*s,Y=z=>y0+h-z*s;MMBOX=[x0-6,y0-18,w+12,h+24];
+function drawMinimap(){const PU=typeof PHONEUI!=="undefined"&&PHONEUI,RT=roomType(hallId),RW=CURG.RW,RL=CURG.RL,s=Math.min(120/(RL),80/(2*RW)),w=2*RW*s,h=RL*s,x0=PU?20:W-w-14,y0=PU?30:112,X=x=>x0+(x+RW)*s,Y=z=>y0+h-z*s;MMBOX=[x0-6,y0-18,w+12,h+24];
  ctx.save();ctx.fillStyle="rgba(20,14,8,.62)";ctx.fillRect(x0-6,y0-18,w+12,h+24);ctx.strokeStyle="#c9a55a";ctx.lineWidth=1;ctx.strokeRect(x0,y0,w,h);ctx.fillStyle="#f3e6c4";ctx.font="11px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";ctx.fillText(`${hallId} · ${RT}`,x0,y0-6);
  for(const d of MMD.doors){ctx.fillStyle=GUIDE.next===d.id?`rgb(255,${150+Math.round(60*Math.sin(now()/160))},20)`:d.open?"#ffd27a":"#8a6a44";if(d.s===0)ctx.fillRect(X((d.x-.475)*RW/1.5),y0-2,.95*RW/1.5*s,4);else if(d.s===9)ctx.fillRect(X(-.475),y0+h-2,.95*s,4);else ctx.fillRect(d.s<0?x0-2:x0+w-2,Y(d.z+.95),4,.95*s)}
  const L=LEDGES[hallId];if(L){ctx.fillStyle="rgba(168,154,132,.8)";ctx.fillRect(L.s<0?x0:x0+w-L.d*s,Y(L.z1),L.d*s,(L.z1-L.z0)*s)}

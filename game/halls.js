@@ -349,7 +349,10 @@ if(who)hallHits.push({poly:[pr(x-.3,FY,z),pr(x+.3,FY,z),pr(x+.3,-1,z),pr(x-.3,-1
 /* each hall gets its own look, the same every visit */
 const HSC={};
 function hallStyle(n){if(HSC[n])return HSC[n];const r=rng(n*977+13),pick=a=>a[Math.floor(r()*a.length)];
-const w=pick([[112,100,86],[126,106,84],[96,104,114],[120,94,86],[100,112,96],[130,122,106],[92,88,104]]),fl=pick([[[96,82,64],[120,104,82]],[[70,66,62],[150,144,134]],[[112,70,52],[142,98,72]],[[60,72,80],[96,110,118]],[[88,96,70],[122,126,98]],[[40,38,36],[200,194,182]]]);
+let w=pick([[112,100,86],[126,106,84],[96,104,114],[120,94,86],[100,112,96],[130,122,106],[92,88,104]]),fl=pick([[[96,82,64],[120,104,82]],[[70,66,62],[150,144,134]],[[112,70,52],[142,98,72]],[[60,72,80],[96,110,118]],[[88,96,70],[122,126,98]],[[40,38,36],[200,194,182]]]);
+/* (8 Dec 2026, 60-30-10; owner chose grey-green) a hall's walls lean toward its own floor stone, a little greyed, so walls
+   and floor are one colour family and the gold accents stand out against them */
+if(typeof roomType==="function"&&roomType(n)==="corridor"&&typeof BANDSTONE!=="undefined"){const fc=BANDSTONE[roomBand(n)].pal[0],m=w.map((v,i)=>v*.55+fc[i]*.45*.82),g=(m[0]+m[1]+m[2])/3;w=m.map(v=>Math.round(v*.8+g*.2))}
 return HSC[n]={far:w.map(v=>v*.98),wl:w,wr:w.map(v=>v*.93),ce:w.map(v=>v*.55),fa:fl[0],fb:fl[1],flip0:r()<.5,rug:r()<.6?pick([[120,30,34],[30,60,110],[40,90,60],[110,80,20],[80,40,90]]):null,light:n===1?"torch":pick(["torch","sconce","candelabra","lamp","tiffany"]),win:r()<.5}}
 function hallLight(type,pr,f,s,z,t){const HW=1.5,FY=1.1,fz=f/Math.max(.3,fwd3(s*CURG.RW,z)),fl=(a,b)=>.92+.08*Math.sin(t*a+z+s*b);
 if(type==="torch"){const p=pr(s*(HW-.2),-.55,z-.02);ctx.fillStyle="#2b2622";ctx.fillRect(p[0]-fz*.03,p[1],fz*.06,fz*.18);glow(p[0],p[1],fz*.55*fl(11,1),.5,[255,165,70]);ctx.fillStyle="#ffd27a";ctx.beginPath();ctx.ellipse(p[0],p[1]-fz*.04,fz*.025,fz*.06,0,0,7);ctx.fill();return}

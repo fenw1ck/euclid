@@ -26,9 +26,8 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Hall colour: owner picks from the side-by-side (today, grey-green, warm stone).
-2. Phone layout: owner approves the mockup (minimap top-left, health top-right, stick bottom-left, Attack / Jump / Sprint / Use and the Bag tray bottom-right), then build it.
-3. Ideas still open in the Bag: map badges on rooms with loot left; Library proofs linking to their rooms.
+1. Owner: try the phone layout on a real phone; keep it, or restore slashing from `archive/slash-2026-12-08.js`.
+2. Ideas still open in the Bag: map badges on rooms with loot left; Library proofs linking to their rooms.
 
 ## Where the rest lives
 
