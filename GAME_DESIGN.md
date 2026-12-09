@@ -376,4 +376,4 @@ The kitchens' Tower of Hanoi follows the player: win and the next is a level har
 
 ## The phone layout (8 Dec 2026)
 
-Touch screens get a thumbstick (bottom-left), Attack / Jump / Sprint / Use (bottom-right) and the inventory tray (Bag, quick heal, in hand, ax); the minimap moves top-left to mirror health top-right. Swipe-to-slash is archived in `archive/slash-2026-12-08.js`.
+Touch screens get a walking stick (bottom-left), a view stick (bottom-right) with Attack (tap; hold and release for a critical hit), Jump, Use, Sprint and Health in an arc round it and the inventory tray (Bag, quick heal, in hand, ax); the minimap moves top-left to mirror health top-right. Swipe-to-slash is archived in `archive/slash-2026-12-08.js`.

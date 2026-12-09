@@ -162,7 +162,7 @@ const VIEW={yaw:0,pitch:0,ty:0,tp:0};let VIEWT=0,LOOKHINT=false;
 /* pinch to zoom in rooms (2 Dec 2026): two fingers together widen the view (HZOOM below 1), so a door close by takes less of the screen; apart, back towards normal. The mouse wheel does the same. */
 let HZOOM=1,PINCH=null,PINCHT=0;
 function hallCentre(){const f=Math.min(W,H)*.62*HZOOM,sh=EN.look.shear({yaw:0,pitch:VIEW.pitch},f);return[W/2,H*.47+sh[1],f]}
-function lookStep(){const t=now(),dt=Math.min(.05,(t-(VIEWT||t))/1000);VIEWT=t;const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];for(const g of pads){const rx=g.axes[2]||0,ry=g.axes[3]||0;if(Math.hypot(rx,ry)>.2&&typeof lookFeed==="function")lookFeed(rx*EN.look.STICK*dt/EN.look.SENS,ry*EN.look.STICK*dt/EN.look.SENS)}EN.look.step(VIEW,dt)}
+function lookStep(){const t=now(),dt=Math.min(.05,(t-(VIEWT||t))/1000);VIEWT=t;const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];if(typeof LOOKSTICK!=="undefined"&&LOOKSTICK.on&&typeof lookFeed==="function")lookFeed(LOOKSTICK.x*EN.look.STICK*dt/EN.look.SENS,LOOKSTICK.y*EN.look.STICK*dt/EN.look.SENS);for(const g of pads){const rx=g.axes[2]||0,ry=g.axes[3]||0;if(Math.hypot(rx,ry)>.2&&typeof lookFeed==="function")lookFeed(rx*EN.look.STICK*dt/EN.look.SENS,ry*EN.look.STICK*dt/EN.look.SENS)}EN.look.step(VIEW,dt)}
 const looking=()=>document.pointerLockElement===cv;
 /* (27 Nov 2026) look all the way round: hold the right mouse button (or L) and keep moving the mouse. The view pans up to 45°
    either way; past that it turns a quarter, to face the next wall, and pans on from the other side, so you can turn a full

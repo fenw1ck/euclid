@@ -276,21 +276,26 @@ function holdBtn(el,done,ms=700,instant=true){let t0=0,raf=0;const set=p=>el.sty
    Attack, Jump, Sprint (held: 1.7× speed) and Use, beside the inventory tray: Bag (opens it and pauses), a quick heal,
    what is in hand, and the ax. The bug-report button is reached from Settings. Swiping the open view still looks around
    and tapping still walks. Slashing (swipe to attack) is archived in archive/slash-2026-12-08.js. */
-var PHONEUI=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),STICK={on:false,x:0,y:0},SPRINT=false;
+var PHONEUI=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),STICK={on:false,x:0,y:0},LOOKSTICK={on:false,x:0,y:0},SPRINT=false,CRITNEXT=false;
 if(PHONEUI){document.body.classList.add("phoneui");
  const mk=(id,html,cls)=>{const e=document.createElement("div");e.id=id;if(cls)e.className=cls;e.innerHTML=html;document.body.appendChild(e);return e};
- const st=mk("pstick","<i></i>"),knob=st.firstChild;let sid=null,c0=null;
- st.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();sid=e.pointerId;try{st.setPointerCapture(sid)}catch(_){}const r=st.getBoundingClientRect();c0=[r.left+r.width/2,r.top+r.height/2,r.width/2];move(e)});
- const move=e=>{if(e.pointerId!==sid||!c0)return;let dx=(e.clientX-c0[0])/c0[2],dy=(e.clientY-c0[1])/c0[2];const d=Math.hypot(dx,dy);if(d>1){dx/=d;dy/=d}STICK={on:d>.15,x:dx,y:dy};knob.style.transform=`translate(${dx*c0[2]*.6}px,${dy*c0[2]*.6}px)`;if(STICK.on&&typeof CAM!=="undefined")CAM.target=null;if(typeof wake==="function")wake()};
- st.addEventListener("pointermove",move);for(const ev of["pointerup","pointercancel"])st.addEventListener(ev,e=>{if(e.pointerId!==sid)return;sid=null;STICK={on:false,x:0,y:0};knob.style.transform=""});
+ /* two sticks: walk (left) and view (right, 8 Dec 2026) */
+ const stick=(id,set)=>{const st=mk(id,"<i></i>"),knob=st.firstChild;let sid=null,c0=null;
+  const move=e=>{if(e.pointerId!==sid||!c0)return;let dx=(e.clientX-c0[0])/c0[2],dy=(e.clientY-c0[1])/c0[2];const d=Math.hypot(dx,dy);if(d>1){dx/=d;dy/=d}set({on:d>.15,x:dx,y:dy});knob.style.transform=`translate(${dx*c0[2]*.6}px,${dy*c0[2]*.6}px)`;if(typeof wake==="function")wake()};
+  st.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();sid=e.pointerId;try{st.setPointerCapture(sid)}catch(_){}const r=st.getBoundingClientRect();c0=[r.left+r.width/2,r.top+r.height/2,r.width/2];move(e)});
+  st.addEventListener("pointermove",move);for(const ev of["pointerup","pointercancel"])st.addEventListener(ev,e=>{if(e.pointerId!==sid)return;sid=null;set({on:false,x:0,y:0});knob.style.transform=""});st.reset=()=>{sid=null;set({on:false,x:0,y:0});knob.style.transform=""};return st};
+ const st=stick("pstick",v=>{STICK=v;if(v.on&&typeof CAM!=="undefined")CAM.target=null}),lk=stick("plook",v=>{LOOKSTICK=v}),knob={style:{}};
  const bt=mk("pbtns",'<button class="btn pb" id="pAtk">Attack</button><button class="btn pb" id="pJmp">Jump</button><button class="btn pb" id="pUse">Use</button><button class="btn pb" id="pSpr">Sprint</button><button class="btn pb" id="pHp" title="Health: tap to heal"><b>100</b><small>heal</small></button><div id="pcond"><span class="cp">poison</span><span class="cb">burn</span></div>');
  const tap=(id,f)=>{const b=document.getElementById(id);b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();f()})};
- tap("pAtk",()=>attack(true));tap("pJmp",()=>jump());tap("pUse",()=>padKey("e"));tap("pHp",()=>quickHeal()); /* (8 Dec 2026) health is the fourth button round Attack: its ring empties as health falls; tap to heal */
+ {const ab=document.getElementById("pAtk");let t0=0,raf=0;const HOLD=500,paint=()=>{if(!t0)return;const p=Math.min(1,(now()-t0)/HOLD);ab.style.setProperty("--ch",(p*360)+"deg");ab.classList.toggle("ready",p>=1);raf=requestAnimationFrame(paint)};
+  ab.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();t0=now();try{ab.setPointerCapture(e.pointerId)}catch(_){}raf=requestAnimationFrame(paint)});
+  const end=fire=>{if(!t0)return;const held=now()-t0;t0=0;cancelAnimationFrame(raf);ab.style.setProperty("--ch","0deg");ab.classList.remove("ready");if(!fire)return;if(held>=HOLD){CRITNEXT=true;if(typeof SWING!=="undefined")SWING=null}attack(true);CRITNEXT=false};
+  ab.addEventListener("pointerup",()=>end(true));ab.addEventListener("pointercancel",()=>end(false))} /* (8 Dec 2026) Attack: tap to strike; hold until it glows and let go for a critical hit */tap("pJmp",()=>jump());tap("pUse",()=>padKey("e"));tap("pHp",()=>quickHeal()); /* (8 Dec 2026) health is the fourth button round Attack: its ring empties as health falls; tap to heal */
  const sp=document.getElementById("pSpr");sp.addEventListener("pointerdown",e=>{e.preventDefault();SPRINT=true;sp.classList.add("on")});for(const ev of["pointerup","pointercancel","pointerleave"])sp.addEventListener(ev,()=>{SPRINT=false;sp.classList.remove("on")});
  const tr=mk("ptray",'<button class="btn" id="pHand" title="In hand"></button>');
  tap("pHand",()=>menuOpen("clothes"));const cd=document.getElementById("pcond"),hpb=document.getElementById("pHp");
  setInterval(()=>{const play=scene==="hall"&&!MENU&&!(typeof BOOK!=="undefined"&&BOOK)&&!(typeof HAN!=="undefined"&&HAN)&&document.getElementById("bag").style.display!=="block";document.body.classList.toggle("pplay",play);
-  if(!play&&STICK.on){STICK={on:false,x:0,y:0};knob.style.transform=""}
+  if(!play&&(STICK.on||LOOKSTICK.on)){st.reset();lk.reset()}
   const T=now(),E=typeof ELEM!=="undefined"?ELEM:{};cd.querySelector(".cp").style.display=E.poison>T?"":"none";cd.querySelector(".cb").style.display=E.fire>T?"":"none";
   {const hp=Math.round(EN.health.hp(S)),mx=EN.health.MAX,f=Math.max(0,Math.min(1,hp/mx)),c=f>.5?"#5fb35f":f>.25?"#e3b04b":"#e0402a";hpb.firstChild.textContent=hp;hpb.style.background=`radial-gradient(circle,rgba(20,14,8,.85) 58%,transparent 60%),conic-gradient(${c} ${f*360}deg,rgba(255,255,255,.12) 0)`}
   const h=document.getElementById("pHand");if(h){const w=S.wield&&itemById(S.wield.id);h.textContent=w?w.name.split(" ").slice(-1)[0]:"fists"}},200)}
