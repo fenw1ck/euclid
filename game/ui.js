@@ -276,7 +276,10 @@ function holdBtn(el,done,ms=700,instant=true){let t0=0,raf=0;const set=p=>el.sty
    Attack, Jump, Sprint (held: 1.7× speed) and Use, beside the inventory tray: Bag (opens it and pauses), a quick heal,
    what is in hand, and the ax. The bug-report button is reached from Settings. Swiping the open view still looks around
    and tapping still walks. Slashing (swipe to attack) is archived in archive/slash-2026-12-08.js. */
-var PHONEUI=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),STICK={on:false,x:0,y:0},LOOKSTICK={on:false,x:0,y:0},SPRINT=false,CRITNEXT=false;
+var PHONEUI=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),STICK={on:false,x:0,y:0},LOOKSTICK={on:false,x:0,y:0},SPRINT=false,CRITNEXT=false,ATK=null,SLASHES=[];
+/* the shrinking golden circle: from 3 to 0.4 times the target circle over 1.2 s, then again; a match is within 20% (about 0.18 s) */
+function atkScale(A){const u=((now()-A.t0)%1200)/1200;return 3-2.6*u}
+function atkMatch(A){return Math.abs(atkScale(A)-1)<.2}
 if(PHONEUI){document.body.classList.add("phoneui");
  const mk=(id,html,cls)=>{const e=document.createElement("div");e.id=id;if(cls)e.className=cls;e.innerHTML=html;document.body.appendChild(e);return e};
  /* two sticks: walk (left) and view (right, 8 Dec 2026) */
@@ -287,10 +290,21 @@ if(PHONEUI){document.body.classList.add("phoneui");
  const st=stick("pstick",v=>{STICK=v;if(v.on&&typeof CAM!=="undefined")CAM.target=null}),lk=stick("plook",v=>{LOOKSTICK=v}),knob={style:{}};
  const bt=mk("pbtns",'<button class="btn pb" id="pAtk">Attack</button><button class="btn pb" id="pJmp">Jump</button><button class="btn pb" id="pUse">Use</button><button class="btn pb" id="pSpr">Sprint</button><button class="btn pb" id="pHp" title="Health: tap to heal"><b>100</b><small>heal</small></button><div id="pcond"><span class="cp">poison</span><span class="cb">burn</span></div>');
  const tap=(id,f)=>{const b=document.getElementById(id);b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();f()})};
- {const ab=document.getElementById("pAtk");let t0=0,raf=0;const HOLD=500,paint=()=>{if(!t0)return;const p=Math.min(1,(now()-t0)/HOLD);ab.style.setProperty("--ch",(p*360)+"deg");ab.classList.toggle("ready",p>=1);raf=requestAnimationFrame(paint)};
-  ab.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();t0=now();try{ab.setPointerCapture(e.pointerId)}catch(_){}raf=requestAnimationFrame(paint)});
-  const end=fire=>{if(!t0)return;const held=now()-t0;t0=0;cancelAnimationFrame(raf);ab.style.setProperty("--ch","0deg");ab.classList.remove("ready");if(!fire)return;if(held>=HOLD){CRITNEXT=true;if(typeof SWING!=="undefined")SWING=null}attack(true);CRITNEXT=false};
-  ab.addEventListener("pointerup",()=>end(true));ab.addEventListener("pointercancel",()=>end(false))} /* (8 Dec 2026) Attack: tap to strike; hold until it glows and let go for a critical hit */tap("pJmp",()=>jump());tap("pUse",()=>padKey("e"));tap("pHp",()=>quickHeal()); /* (8 Dec 2026) health is the fourth button round Attack: its ring empties as health falls; tap to heal */
+ {const ab=document.getElementById("pAtk"),HOLD=180,MOVE=14;let P=null;
+  /* (8 Dec 2026) three ways to attack from the one button:
+     tap: a strike. hold still: the nearest creature is targeted; a fixed circle sits on it and a golden circle shrinks
+     toward it (and starts again); let go when the two match for a critical hit, otherwise a strike. move the thumb:
+     the targeting goes away and the button is a stick: every swipe of 40 px is a blow, drawn as a golden slash across
+     the creature in the swipe's direction (ATK, SLASHES; drawn in drawMob1). */
+  ab.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{ab.setPointerCapture(e.pointerId)}catch(_){}P={id:e.pointerId,t0:now(),x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,sl:0,mode:"tap"};
+   P.timer=setTimeout(()=>{if(P&&P.mode==="tap"){const m=mobOf(hallId);if(m&&m.hp>0){P.mode="hold";ATK={mode:"hold",t0:now(),m}}}},HOLD)});
+  ab.addEventListener("pointermove",e=>{if(!P||e.pointerId!==P.id)return;const dx=e.clientX-P.lx,dy=e.clientY-P.ly;P.lx=e.clientX;P.ly=e.clientY;
+   if(P.mode!=="swipe"&&Math.hypot(e.clientX-P.x0,e.clientY-P.y0)>MOVE){P.mode="swipe";ATK=null;clearTimeout(P.timer);P.sx=P.x0;P.sy=P.y0}
+   if(P.mode==="swipe"){P.sl+=Math.hypot(dx,dy);if(P.sl>=40){const ang=Math.atan2(e.clientY-P.sy,e.clientX-P.sx);P.sl=0;P.sx=e.clientX;P.sy=e.clientY;const m=mobOf(hallId);if(m&&m.hp>0)SLASHES.push({t0:now(),ang,m});attack(true)}}});
+  const end=fire=>{if(!P)return;const p=P;P=null;clearTimeout(p.timer);if(!fire){ATK=null;return}
+   if(p.mode==="tap")attack(true);
+   else if(p.mode==="hold"){const ok=ATK&&atkMatch(ATK);ATK=null;if(ok){CRITNEXT=true;if(typeof SWING!=="undefined")SWING=null}attack(true);CRITNEXT=false}};
+  ab.addEventListener("pointerup",e=>end(true));ab.addEventListener("pointercancel",()=>end(false))}tap("pJmp",()=>jump());tap("pUse",()=>padKey("e"));tap("pHp",()=>quickHeal()); /* (8 Dec 2026) health is the fourth button round Attack: its ring empties as health falls; tap to heal */
  const sp=document.getElementById("pSpr");sp.addEventListener("pointerdown",e=>{e.preventDefault();SPRINT=true;sp.classList.add("on")});for(const ev of["pointerup","pointercancel","pointerleave"])sp.addEventListener(ev,()=>{SPRINT=false;sp.classList.remove("on")});
  const tr=mk("ptray",'<button class="btn" id="pHand" title="In hand"></button>');
  tap("pHand",()=>menuOpen("clothes"));const cd=document.getElementById("pcond"),hpb=document.getElementById("pHp");
