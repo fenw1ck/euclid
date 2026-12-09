@@ -27,7 +27,7 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Chest choice keeps the screen's proportions on a phone.
+1. Owner: check the chest on the iPhone (upright, pick, turn).
 2. Art-Assets: a Wireframes tab with the interface built on 8 Dec 2026.
 
 ## Where the rest lives

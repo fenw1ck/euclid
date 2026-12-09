@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Elemental Geometry: The Game</title>
 <link rel="manifest" href="app.webmanifest">
 <meta name="theme-color" content="#05060c">
@@ -148,6 +148,8 @@ body.phoneui #toolb,body.phoneui #ptray{display:none!important}
 .bghost{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:20;opacity:.85}.bghost canvas{width:64px;height:64px}
 #wpick{position:fixed;inset:0;z-index:12;display:none;align-items:flex-end;justify-content:center;background:rgba(8,6,4,.45);padding-bottom:max(110px,calc(env(safe-area-inset-bottom) + 100px))}#wpick .wpb{background:linear-gradient(#3a2a18,#22180e);border:2px solid #c9a55a;border-radius:14px;padding:10px;max-width:94vw;color:#f3e6c4}
 #wpick .wpt{font:600 16px 'Josefin Sans',system-ui,sans-serif;text-align:center;margin-bottom:8px}#wpick .wpr{display:flex;gap:8px;overflow-x:auto}#wpick .wpi{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px;padding:8px}#wpick .wpi canvas{width:48px;height:48px}#wpick .wpi b{font:600 13px system-ui,sans-serif}#wpick .wpi small{font:11px system-ui,sans-serif;color:#ffd27a}
+/* (8 Dec 2026) overlays never trigger the phone's double-tap zoom, and the chest's two cards never get wider than the screen */
+#choose,#wpick,#book,#bag,#solved,#choose *,#wpick *{touch-action:manipulation}#choose .chb{box-sizing:border-box;max-width:94vw}#choose .chr{flex-wrap:wrap}#choose .chi{min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -164,39 +166,39 @@ body.phoneui #toolb,body.phoneui #ptray{display:none!important}
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="items" role="tab">Items</button><button class="btn" data-t="clothes" role="tab">Clothes</button><button class="btn" data-t="stars" role="tab" style="display:none">Constellation</button><button class="btn" data-t="maths" role="tab">Collector</button><button class="btn" data-t="ach" role="tab">Achievements</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261209p"></script>
-<script src="thumbvb.js?v=20261209p"></script>
-<script src="plants.js?v=20261209p"></script>
-<script src="world.js?v=20261209p"></script>
-<script src="core.js?v=20261209p"></script>
-<script src="tools.js?v=20261209p"></script>
-<script src="vines.js?v=20261209p"></script>
-<script src="furniture.js?v=20261209p"></script>
-<script src="floors.js?v=20261209p"></script>
-<script src="bedroom.js?v=20261209p"></script>
-<script src="containers.js?v=20261209p"></script>
-<script src="items.js?v=20261209p"></script>
-<script src="creatures.js?v=20261209p"></script>
-<script src="kitchen.js?v=20261209p"></script>
-<script src="traps.js?v=20261209p"></script>
-<script src="engine.js?v=20261209p"></script>
-<script src="statues.js?v=20261209p"></script>
-<script src="game/base.js?v=20261209p"></script>
-<script src="game/audio.js?v=20261209p"></script>
-<script src="game/draw.js?v=20261209p"></script>
-<script src="game/intro.js?v=20261209p"></script>
-<script src="game/locks.js?v=20261209p"></script>
-<script src="game/halls.js?v=20261209p"></script>
-<script src="game/map.js?v=20261209p"></script>
-<script src="game/rooms.js?v=20261209p"></script>
-<script src="game/systems.js?v=20261209p"></script>
-<script src="game/pegs.js?v=20261209p"></script>
-<script src="game/knight.js?v=20261209p"></script>
-<script src="game/hanoi.js?v=20261209p"></script>
-<script src="game/maths.js?v=20261209p"></script>
-<script src="euclid-deps.js?v=20261209p"></script>
-<script src="game/observatory.js?v=20261209p"></script>
-<script src="game/achieve.js?v=20261209p"></script>
-<script src="game/ui.js?v=20261209p"></script><script src="game/bugreport.js?v=20261209p"></script>
+<script src="proofs.js?v=20261209q"></script>
+<script src="thumbvb.js?v=20261209q"></script>
+<script src="plants.js?v=20261209q"></script>
+<script src="world.js?v=20261209q"></script>
+<script src="core.js?v=20261209q"></script>
+<script src="tools.js?v=20261209q"></script>
+<script src="vines.js?v=20261209q"></script>
+<script src="furniture.js?v=20261209q"></script>
+<script src="floors.js?v=20261209q"></script>
+<script src="bedroom.js?v=20261209q"></script>
+<script src="containers.js?v=20261209q"></script>
+<script src="items.js?v=20261209q"></script>
+<script src="creatures.js?v=20261209q"></script>
+<script src="kitchen.js?v=20261209q"></script>
+<script src="traps.js?v=20261209q"></script>
+<script src="engine.js?v=20261209q"></script>
+<script src="statues.js?v=20261209q"></script>
+<script src="game/base.js?v=20261209q"></script>
+<script src="game/audio.js?v=20261209q"></script>
+<script src="game/draw.js?v=20261209q"></script>
+<script src="game/intro.js?v=20261209q"></script>
+<script src="game/locks.js?v=20261209q"></script>
+<script src="game/halls.js?v=20261209q"></script>
+<script src="game/map.js?v=20261209q"></script>
+<script src="game/rooms.js?v=20261209q"></script>
+<script src="game/systems.js?v=20261209q"></script>
+<script src="game/pegs.js?v=20261209q"></script>
+<script src="game/knight.js?v=20261209q"></script>
+<script src="game/hanoi.js?v=20261209q"></script>
+<script src="game/maths.js?v=20261209q"></script>
+<script src="euclid-deps.js?v=20261209q"></script>
+<script src="game/observatory.js?v=20261209q"></script>
+<script src="game/achieve.js?v=20261209q"></script>
+<script src="game/ui.js?v=20261209q"></script><script src="game/bugreport.js?v=20261209q"></script>
 </body>
 </html>

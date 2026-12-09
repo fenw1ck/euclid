@@ -318,3 +318,8 @@ if(PHONEUI){document.body.classList.add("phoneui");
   const T=now(),E=typeof ELEM!=="undefined"?ELEM:{};cd.querySelector(".cp").style.display=E.poison>T?"":"none";cd.querySelector(".cb").style.display=E.fire>T?"":"none";
   {const hp=Math.round(EN.health.hp(S)),mx=EN.health.MAX,f=Math.max(0,Math.min(1,hp/mx)),c=f>.5?"#5fb35f":f>.25?"#e3b04b":"#e0402a";hpb.firstChild.textContent=hp;hpb.style.background=`radial-gradient(circle,rgba(20,14,8,.85) 58%,transparent 60%),conic-gradient(${c} ${f*360}deg,rgba(255,255,255,.12) 0)`}
   const h=document.getElementById("pHand");if(h){const w=S.wield&&itemById(S.wield.id);h.textContent=w?w.name.split(" ").slice(-1)[0]:"fists"}},200)}
+
+/* (8 Dec 2026) if the phone's browser has zoomed the page anyway (a double tap, a turn of the phone), put it back to 1:
+   briefly tightening the viewport tag resets Safari's zoom. Done on turning, and after a chest choice closes. */
+function unzoom(){const vv=window.visualViewport;if(!vv||Math.abs(vv.scale-1)<.01)return;const m=document.querySelector('meta[name="viewport"]');if(!m)return;const c=m.content;m.content=c.replace(/,?\s*maximum-scale=[^,]*/,"")+", maximum-scale=1.0001, user-scalable=no";setTimeout(()=>{m.content=c;if(typeof resize==="function")resize()},120)}
+addEventListener("orientationchange",()=>setTimeout(unzoom,250));if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(Math.abs(visualViewport.scale-1)>.01&&!document.querySelector(".lockside"))setTimeout(unzoom,600)});
