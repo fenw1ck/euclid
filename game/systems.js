@@ -191,7 +191,7 @@ function attack(target){const m=mobOf(hallId);const w=S.wield&&EN.combat.weapon(
  if(lvl(hallId)>=20&&!m.friendly&&Math.random()<.2){m.friendly=false;m.struck=1;m.dodgeT=now();COMBO.n=0;sfxRustle&&sfxRustle();toast(`The ${EN.combat.CREATURES[m.kind].name.toLowerCase()} dodges!`);return}
  /* combos: a blow that lands soon after the last one hits harder, ×1, ×1.5, ×2 */
  const tq=now();COMBO.n=tq-COMBO.t<W0.rate*1000+800?Math.min(3,COMBO.n+1):1;COMBO.t=tq;const mul=[1,1.5,2][COMBO.n-1];if(COMBO.n>1)COMBO.show=tq;
- m.hp-=Math.round(W0.dmg*mul);m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
+ m.hp-=Math.round(W0.dmg*mul);m.friendly=false;m.struck=1;m.hitT=now();if(w&&!broken&&FREEZER.test(S.wield.id)){m.frozenT=now()+3000;m.arcC="ice"}else m.arcC=null;if(w&&!broken){S.wield.left--;if(S.wield.left===0)toast(`Your ${w.name.toLowerCase()} breaks!`)}sfxClang();
  if(m.hp<=0){S.slain=S.slain||{};S.slain[m.kind]=(S.slain[m.kind]||0)+1;const C=EN.combat.CREATURES[m.kind],c=EN.combat.LOOT.coinsMin+Math.round((m.hpMax||C.hp)*EN.combat.LOOT.coinsPerHp);S.coins=(S.coins||0)+c;sfxChime(true);toast(`The ${C.name.toLowerCase()} falls. +${c} coins.`);
   /* (8 Dec 2026) bodies fade 5 s after death; only the toughest creature of the room's group keeps its loot, and
      its body stays, sparkling, until tapped (lootMob) */
@@ -204,15 +204,22 @@ function mobDrop(m){const n=lvl(hallId),R=Math.random(),pick=a=>a[Math.floor(Mat
  else if(R<.8)id=pick(EN.combat.allWeapons().filter(ok))||null;else if(R<.9)id=pickItem(Math.random,roomType(hallId),n);
  if(id&&addInv(id))setTimeout(()=>toast(`It dropped: ${itemById(id).name}.`),1200)}
 function lootMob(m){if(!m||!m.loot)return;m.loot=0;m.deadT=Date.now();sfxLoot();mobDrop(m);save()}
-function mobTick(dt){for(const m of mobsOf(hallId))mobTick1(m,dt)}
+/* (8 Dec 2026) elements: the basilisk's bite poisons (2 a second for 4 s), the manticore's sting burns (2 a second for
+   3 s); fire and poison necklaces resist as before (hurt's type). The Starmetal Staff freezes what it hits: the creature
+   moves and strikes at 40% speed for 3 s. */
+const MOBEL={basilisk:"poison",manticore:"fire"},FREEZER=/^weapon-staff-starmetal/,ELEM={};
+function elemTick(){const T=now();let tint=null;for(const el of["poison","fire"]){if(!(ELEM[el]>T))continue;tint=el;if(T>=ELEM[el+"N"]){ELEM[el+"N"]=T+1000;hurt(2,el==="poison"?"poison":"the burn",el)}}
+ let e=document.getElementById("elemfx");if(!e){e=document.createElement("div");e.id="elemfx";e.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:6;transition:opacity .3s;opacity:0";document.body.appendChild(e)}
+ if(tint){const fl=.75+.25*Math.sin(T/90);e.style.boxShadow=tint==="poison"?"inset 0 0 80px 18px rgba(90,200,70,.5)":`inset 0 0 90px 22px rgba(255,${120+Math.round(40*fl)},30,${.45*fl})`;e.style.opacity=1}else e.style.opacity=0}
+function mobTick(dt){elemTick();for(const m of mobsOf(hallId))mobTick1(m,dt)}
 function mobTick1(m,dt){if(!m||m.hp<=0||now()-FAINTT<6000)return; /* just after you come round they keep their distance */const C=EN.combat.CREATURES[m.kind],px=CAM.x,pz=PZ(),dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);m.face=dx<0?-1:1;
- if(m.friendly||(capeHidden()&&!m.struck))return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d;m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
+ if(m.friendly||(capeHidden()&&!m.struck))return;if(d<EN.combat.AGGRO_M&&d>EN.combat.BITE_M*.9){const sp=C.speed*dt/d*(m.frozenT>now()?.4:1);m.x+=dx*sp*.8;m.z=clamp(m.z+dz*sp*.8,.8,CURG.RL-1)}
  /* (3 Dec 2026) from room 40 a badly hurt creature heals itself, once */
  if(lvl(hallId)>=40&&!m.healed&&m.hp<(m.hpMax||C.hp)*.35){m.healed=1;m.hp=Math.min(m.hpMax||C.hp,m.hp+(m.hpMax||C.hp)*.35);m.healT=now();toast(`The ${C.name.toLowerCase()} heals itself!`)}
- if(d<=EN.combat.BITE_M){m.t+=dt;if(m.t>=C.rate){m.t=0;m.atkT=now();m.pose=Math.floor(Math.random()*3);creatureGrunt(m.kind);if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}if(now()-DODGE.t<500){toast(`You dodge the ${C.name.toLowerCase()}'s blow.`);return}hurt(m.dmg||C.dmg,`the ${C.name.toLowerCase()}`)}}else m.t=Math.min(m.t,C.rate*.5)}
+ if(d<=EN.combat.BITE_M){m.t+=dt*(m.frozenT>now()?.4:1);if(m.t>=C.rate){m.t=0;m.atkT=now();m.pose=Math.floor(Math.random()*3);creatureGrunt(m.kind);if(PLY.y>EN.moves.JUMP_H*.7&&!C.flies){toast(`The ${C.name.toLowerCase()} misses you.`);return}if(now()-DODGE.t<500){toast(`You dodge the ${C.name.toLowerCase()}'s blow.`);return}{const el=MOBEL[m.kind];hurt(m.dmg||C.dmg,`the ${C.name.toLowerCase()}`,el);if(el){ELEM[el]=now()+(el==="poison"?4000:3000);ELEM[el+"N"]=now()+1000}}}}else m.t=Math.min(m.t,C.rate*.5)}
 function drawMob(addR,P,f,CZ,t){for(const m of mobsOf(hallId))drawMob1(m,addR,P,f,CZ,t)}
 function drawMob1(m,addR,P,f,CZ,t){if(!m)return;const age=m.hp<=0?Date.now()-(m.deadT||0):0;if(m.hp<=0&&!m.loot&&age>5000)return;const r=m.z-CZ,fw=fwd3(m.x,r);if(fw<.6)return;addR(m.z,()=>{const st=EN.combat.state(m),C=EN.combat.CREATURES[m.kind],b=P(m.x,1.1,r),h=(m.kind==="hydra"?1.7:m.kind==="minotaur"?2.1:1.5)*f/fw;
- const hov=C.flies&&st!=="dead"?.25*f/fw*(1+.2*Math.sin(t*4)):0;ctx.save();if(m.hitT&&now()-m.hitT<200)ctx.filter="brightness(1.8)";if(m.hp<=0&&!m.loot)ctx.globalAlpha=Math.max(0,Math.min(1,(5000-age)/1500));
+ const hov=C.flies&&st!=="dead"?.25*f/fw*(1+.2*Math.sin(t*4)):0;ctx.save();if(m.hitT&&now()-m.hitT<200)ctx.filter="brightness(1.8)";else if(m.frozenT>now()&&m.hp>0)ctx.filter="saturate(.4) hue-rotate(170deg) brightness(1.15)";if(m.hp<=0&&!m.loot)ctx.globalAlpha=Math.max(0,Math.min(1,(5000-age)/1500));
  /* (8 Dec 2026) poses: breathing, a recoil when struck, and one of three strikes (lunge, rear up, side swipe) */
  {const T=now(),to=m.face>0?1:-1;let dx=0,dy=0,rot=0,sx=1,sy=st!=="dead"?1+.02*Math.sin(t*2.2+m.x*3):1;
   const uh=m.hitT?(T-m.hitT)/260:9;if(uh<1){const k=1-uh;dx-=to*.1*h*k;rot-=to*.12*k}
@@ -221,7 +228,10 @@ function drawMob1(m,addR,P,f,CZ,t){if(!m)return;const age=m.hp<=0?Date.now()-(m.
  CREATURES.draw(ctx,m.kind,b[0],b[1]-hov,h,st,{seed:hallId,mirror:m.face>0});ctx.restore();
  /* (8 Dec 2026) a golden arc of light crosses the creature on each blow */
  if(m.hitT&&now()-m.hitT<340){const u=(now()-m.hitT)/340,cx=b[0],cy=b[1]-hov-h*.5,R=h*.55,a0=-2.4+u*1.6;ctx.save();ctx.lineCap="round";if(!S.lite){ctx.shadowColor="rgba(255,210,110,.9)";ctx.shadowBlur=14}
-  for(let k=0;k<3;k++){ctx.strokeStyle=`rgba(255,${215-k*25},${120-k*30},${(1-u)*(1-k*.28)})`;ctx.lineWidth=Math.max(2,h*.05*(1-k*.3));ctx.beginPath();ctx.arc(cx,cy,R*(1-k*.06),a0-k*.12,a0+1.5-k*.12);ctx.stroke()}ctx.restore()}
+  const ice=m.arcC==="ice";if(ice&&!S.lite)ctx.shadowColor="rgba(150,220,255,.9)";for(let k=0;k<3;k++){ctx.strokeStyle=ice?`rgba(${170-k*30},${225-k*10},255,${(1-u)*(1-k*.28)})`:`rgba(255,${215-k*25},${120-k*30},${(1-u)*(1-k*.28)})`;ctx.lineWidth=Math.max(2,h*.05*(1-k*.3));ctx.beginPath();ctx.arc(cx,cy,R*(1-k*.06),a0-k*.12,a0+1.5-k*.12);ctx.stroke()}ctx.restore()}
+ if(m.frozenT>now()&&m.hp>0){ctx.save();ctx.strokeStyle="rgba(200,240,255,.85)";ctx.lineWidth=Math.max(1,h*.012);for(let k=0;k<5;k++){const sx=b[0]+(((k*37)%10)/10-.5)*h*.7,sy=b[1]-hov-h*(.2+((k*53)%10)/14),s=h*.04;ctx.beginPath();for(let j=0;j<3;j++){const a=j*Math.PI/3;ctx.moveTo(sx-Math.cos(a)*s,sy-Math.sin(a)*s);ctx.lineTo(sx+Math.cos(a)*s,sy+Math.sin(a)*s)}ctx.stroke()}ctx.restore()}
+ {const el=MOBEL[m.kind],ua=m.atkT?(now()-m.atkT)/450:9;if(el&&ua<1&&m.hp>0){ctx.save();const to=m.face>0?1:-1;for(let k=0;k<8;k++){const q=(ua+k*.11)%1,px=b[0]+to*h*(.15+.5*q),py=b[1]-hov-h*(.55-.3*q)+Math.sin(k*2.1)*h*.06,r=h*(el==="fire"?.05:.025)*(1-q*.5);
+   if(el==="fire"){ctx.fillStyle=`rgba(255,${150+((k*40)%90)},40,${.85*(1-q)})`;ctx.beginPath();ctx.moveTo(px,py-r*2);ctx.quadraticCurveTo(px+r,py,px,py+r);ctx.quadraticCurveTo(px-r,py,px,py-r*2);ctx.fill()}else{ctx.fillStyle=`rgba(110,210,80,${.85*(1-q)})`;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill()}}ctx.restore()}}
  /* the toughest body sparkles until looted */
  if(m.hp<=0&&m.loot){ctx.save();for(let k=0;k<7;k++){const a=t*1.3+k*.9,rr=h*(.25+.18*Math.sin(t*2+k)),sx=b[0]+Math.cos(a)*rr,sy=b[1]-h*.35+Math.sin(a*1.3)*rr*.6,s=Math.max(2,h*.03)*(.6+.4*Math.sin(t*6+k*2));ctx.fillStyle=`rgba(255,226,140,${.6+.4*Math.sin(t*5+k)})`;ctx.beginPath();ctx.moveTo(sx,sy-s*2);ctx.lineTo(sx+s*.5,sy);ctx.lineTo(sx,sy+s*2);ctx.lineTo(sx-s*.5,sy);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(sx-s*2,sy);ctx.lineTo(sx,sy+s*.5);ctx.lineTo(sx+s*2,sy);ctx.lineTo(sx,sy-s*.5);ctx.closePath();ctx.fill()}ctx.restore();
   hallHits.push({kind:"loot",m,poly:[[b[0]-h*.5,b[1]-h*.8],[b[0]+h*.5,b[1]-h*.8],[b[0]+h*.5,b[1]+4],[b[0]-h*.5,b[1]+4]]})}

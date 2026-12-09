@@ -24,11 +24,11 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Elements: the basilisk poisons, the manticore burns, one weapon freezes; each with its own visual effect.
-2. Phones: drag a finger across the screen to slash (in place of tapping to attack).
-3. Layered creature sprites (b): creature art is in Art-Assets (`creatures.js`), so the layers are made there and copied back.
-4. Phone layout: thumbstick bottom-left, minimap top-left mirroring health top-right, right thumb Attack / Jump / Sprint / Use, the tray as the Inventory button.
-5. Controller navigation: shoulder buttons for tabs, triggers for subtabs, no pointer; the analog stick in proofs.
+1. Phones: drag a finger across the screen to slash (in place of tapping to attack).
+2. Layered creature sprites (b): creature art is in Art-Assets (`creatures.js`), so the layers are made there and copied back.
+3. Phone layout: thumbstick bottom-left, minimap top-left mirroring health top-right, right thumb Attack / Jump / Sprint / Use, the tray as the Inventory button.
+4. Controller navigation: shoulder buttons for tabs, triggers for subtabs, no pointer; the analog stick in proofs.
+5. Persistent proposition text beside the figure, with a hide arrow.
 
 ## Where the rest lives
 
