@@ -138,7 +138,7 @@ function drawFixtures(addR,pr,P,col,quad,f,CZ,ZN,XS,ZF,t,HS,RT){const X=fixView(
   addR(o.z,()=>{const r=o.z-CZ,fw=fwd3(o.x,r);if(fw<.9)return;const p=P(o.x,FY,r),k=f/fw,xl=o.x/XS;
    switch(o.kind){
     case"statue":statue(pr,f,col,o.s,r,o.who,xl);break;
-    case"shop":if(scholar())statue(pr,f,col,o.s,r,null,xl);else drawShopStatue(pr,f,col,o.s,r,t,xl);break;
+    case"shop":if(scholar()){const x=xl!=null?xl:o.s*1.08;drawFountain(pr,col,x,r,f/Math.max(.3,fwd3(x*CURG.RW/1.5,r)))}else drawShopStatue(pr,f,col,o.s,r,t,xl);break;
     case"planter":{const a=pr(xl-.17,FY,r),b=pr(xl+.17,FY-.2,r);ctx.fillStyle=col([150,104,70],r);ctx.fillRect(a[0],b[1],b[0]-a[0],a[1]-b[1]);ctx.fillStyle=col([110,74,48],r);ctx.fillRect(a[0],b[1],b[0]-a[0],(a[1]-b[1])*.18);const ps=GPICK(o.id);drawPlantS(ctx,ps[o.j%ps.length],(a[0]+b[0])/2,b[1]+1,k*.75,"mature",o.id*3+o.j);break}
     case"plant":{if(S.picked[o.key])break;const h=o.sz*k,stg=plantStage(o.key,o.seed);drawPlantS(ctx,o.pl,p[0],p[1],h,stg,o.seed,{hill:S.hill[o.key]||0});if(stg==="mature")readyCue(o.pl,o.key,o.seed,p[0],p[1]-h*1.02,h,t);hallHits.push({kind:"plant",key:o.key,pl:o.pl,seed:o.seed,x:o.x,z:o.z,poly:[[p[0]-h*.35,p[1]-h],[p[0]+h*.35,p[1]-h],[p[0]+h*.35,p[1]],[p[0]-h*.35,p[1]]]});break}
     case"table":FURNITURE.sideTable(ctx,p[0],p[1],.5*k,o.seed,{lamp:true,t});break;

@@ -408,7 +408,28 @@ function shopStock(){const n=lvl(hallId),R=rng(hallId*131+7+((S.shopSeed||{})[ha
 const buyP=it=>it.price>0?Math.max(1,Math.round(it.price*(1-(S.discount||0)))):it.price;
 function shopBuy(id){const it=itemById(id),p=buyP(it);if((S.coins||0)<p){toast(`You need ${p-(S.coins||0)} more coin${p-(S.coins||0)===1?"":"s"}.`);return}if(it.kind==="pack"){S.coins-=p;S.pack=id;save();sfxChime(true);toast(`${it.name}: your bag now holds ${it.slots}.`);SHOPSEL=null;bagIcon();renderBag();return}if(id==="firewood"){S.coins-=p;S.wood=(S.wood||0)+1;save();sfxChime(false);toast(`Bought a log: firewood ${S.wood}.`);hudUpdate();renderBag();return}if(!addInv(id))return;S.coins-=p;const k=S.sold.indexOf(id);if(k>=0)S.sold.splice(k,1);save();sfxChime(true);toast(`Bought: ${it.name}`);SHOPSEL=null;renderBag()}
 function shopSell(i){const id=S.inv[i],it=itemById(id),p=sellOf(it);S.inv.splice(i,1);S.coins=(S.coins||0)+p;S.sold.push(id);save();bagIcon();sfxChime(false);toast(`Sold: ${it.name} · +${p} coin${p===1?"":"s"}`);SHOPSEL=null;renderBag()}
-function drawShopStatue(pr,f,col,s,z,t,xl){const x=xl!=null?xl:s*1.08,k=f/Math.max(.3,fwd3(x*CURG.RW/1.5,z));statue(pr,f,col,s,z,null,x);
+/* (8 Dec 2026) the shop is a dried-up ornamental fountain, so it no longer looks like the statues: a wide stone basin
+   with a cracked, dry floor and moss on the rim, a pedestal, a small upper bowl with dark water stains below its lip, and
+   a stone finial. The blue glow and sparkles still mark it as the shop. */
+function drawFountain(pr,col,x,z,k){const FY=1.1,ring=(y,rx,rz,a0=0,a1=2*Math.PI,n=28)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return pr(x+rx*Math.cos(a),y,z+rz*Math.sin(a))}),
+  fillP=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()},stone=[176,166,146],dark=[120,110,94],lw=Math.max(1,k*.012);
+ const top=.78,RX=.46,RZ=.3;
+ /* basin: dry floor, the far rim, the front wall */
+ fillP(ring(top,RX*.9,RZ*.9),col([92,74,56],z));ctx.strokeStyle=col([60,46,34],z);ctx.lineWidth=lw;for(let i=0;i<5;i++){const a=i*1.3+.4,p0=pr(x+Math.cos(a)*.05,top,z+Math.sin(a)*.04),p1=pr(x+Math.cos(a)*.36,top,z+Math.sin(a)*.24);ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo((p0[0]+p1[0])/2+lw*3,(p0[1]+p1[1])/2);ctx.lineTo(p1[0],p1[1]);ctx.stroke()}
+ fillP(ring(top,RX,RZ,Math.PI,2*Math.PI).concat(ring(top,RX*.9,RZ*.9,2*Math.PI,Math.PI)),col(stone,z));
+ /* pedestal (flared foot), a wide middle bowl, a small top bowl and a finial */
+ const col0=(y0,y1,w0,w1,c)=>fillP([pr(x-w0,y0,z),pr(x+w0,y0,z),pr(x+w1,y1,z),pr(x-w1,y1,z)],c);
+ col0(top,top-.12,.17,.09,col(dark,z));col0(top-.12,.16,.09,.08,col(dark,z));col0(top-.12,.16,.04,.03,col(stone,z));
+ const bowl=(by,rx,rz,dep)=>{fillP(ring(by,rx,rz,0,Math.PI).concat([pr(x+rx*.3,by+dep,z),pr(x-rx*.3,by+dep,z)]),col(dark,z));fillP(ring(by,rx,rz),col(stone,z));fillP(ring(by-.005,rx*.84,rz*.84),col([98,84,66],z))};
+ bowl(.14,.36,.19,.14);col0(.1,-.16,.05,.04,col(dark,z));col0(.1,-.16,.02,.015,col(stone,z));bowl(-.16,.15,.08,.07);
+ const fp=pr(x,-.21,z),fr=Math.max(2,k*.035);ctx.fillStyle=col(stone,z);ctx.beginPath();ctx.ellipse(fp[0],fp[1],fr*.7,fr,0,0,7);ctx.fill();
+ /* front wall of the basin, with a carved band and moss */
+ const fw=ring(top,RX,RZ,0,Math.PI).concat(ring(FY,RX,RZ,Math.PI,0));fillP(fw,col([150,140,122],z));
+ ctx.strokeStyle=col([196,188,168],z);ctx.lineWidth=lw*2;ctx.beginPath();ring(top,RX,RZ,0,Math.PI).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+ ctx.strokeStyle=col(dark,z);ctx.lineWidth=lw;ctx.beginPath();ring(top+.12,RX,RZ,0,Math.PI).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+ ctx.strokeStyle="rgba(70,60,48,.45)";ctx.lineWidth=lw*3;ctx.beginPath();ring(top+.05,RX*1.002,RZ,0,Math.PI).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke(); /* the old waterline, dried */
+ ctx.fillStyle=col([86,118,62],z);for(let i=0;i<9;i++){const a=.2+i*.32,p=pr(x+RX*Math.cos(a),top+.02+.05*((i*7)%3),z+RZ*Math.sin(a));ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.2,k*.012*(1+(i%3)*.4)),0,7);ctx.fill()}}
+function drawShopStatue(pr,f,col,s,z,t,xl){const x=xl!=null?xl:s*1.08,k=f/Math.max(.3,fwd3(x*CURG.RW/1.5,z));drawFountain(pr,col,x,z,k);
  ctx.save();ctx.globalCompositeOperation="lighter";const c=pr(x,-.2,z),R=1.1*k,g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],R);g.addColorStop(0,`rgba(90,160,255,${.5+.1*Math.sin(t*2)})`);g.addColorStop(1,"rgba(90,160,255,0)");ctx.fillStyle=g;ctx.fillRect(c[0]-R,c[1]-R,2*R,2*R);
  for(let i=0;i<6;i++){const a=t*.8+i*1.05,p=pr(x+.3*Math.cos(a),-.3+.6*Math.sin(a*1.3+i),z),tw=.5+.5*Math.sin(t*4+i*2);ctx.fillStyle=`rgba(190,225,255,${.7*tw})`;ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.5,.025*k),0,7);ctx.fill()}ctx.restore();
  hallHits.push({kind:"shop",poly:[pr(x-.35,1.1,z),pr(x+.35,1.1,z),pr(x+.35,-1.05,z),pr(x-.35,-1.05,z)]})}

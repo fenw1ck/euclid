@@ -245,7 +245,7 @@ About 38 seconds; skippable at any moment with any key, click or tap. The four l
 - **Chests** are hidden in halls and greenhouses. Opening one gives 1–20 coins, weighted by the hall's proposition number *n* (`coinRoll(n)` in the code). The weights follow a bell curve centred at 1 + 19·(n−1)/47, with a spread of 1.6:
   - in hall 1, about 3 chests in 4 give 1–2 coins;
   - in hall 47, nearly 9 in 10 give 18–20.
-- **Statue shop.** One statue stands in every greenhouse. It glows blue, not gold, and sparkles as you pass. Sell items to it for coins, and buy scrolls with coins.
+- **Statue shop.** One dried-up ornamental fountain stands in every greenhouse (a blue statue until 8 Dec 2026). It glows blue, not gold, and sparkles as you pass. Sell items to it for coins, and buy scrolls with coins.
 - **Scrolls** are single-use guides. Inside a lock, a scroll makes the light run ahead of your hand through each step, so you can follow it. This reuses the site's Solve/Step hand.
 - **Clothes** dress your character: necklace, sword, boots, cape, gloves, crown. Most are ornamental; boots speed walking, and charm necklaces give fire or poison immunity or heal over time. Fire is the wall flames and flame traps; poison is the fog traps.
 
