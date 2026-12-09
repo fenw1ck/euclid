@@ -193,7 +193,9 @@ function roomSurfaces(RT,pr,col,quad,f,Zr,t){const FY=1.1,CY=-1.75,ZN=.4,RW=CURG
   else if(RT==="library"){ /* a dado rail all round */
     ctx.strokeStyle="rgba(200,160,90,.45)";ctx.lineWidth=1.5;ctx.beginPath();for(const sd of[-1,1])line3([sd*RW,.2,a],[sd*RW,.2,b]);for(const z of[a,b])line3([-RW,.2,z],[RW,.2,z]);ctx.stroke()}}
 /* furniture and plants that differ by room */
-const SHELF={},shelfImg=seed=>{const un=!scholar()&&!(S.shelvesRead||{})[seed],k=seed+(un?"u":"");rTouch("SHELF",k);return SHELF[k]||(SHELF[k]=FURNITURE.bookshelf(220,380,seed,un))};
+/* (8 Dec 2026, 60-30-10) a library's bookshelves take the colours of its rug, a little brighter, so shelves and rug read
+   as one family (owner: brighten the shelves rather than darken the rug) */
+const SHELF={},shelfImg=seed=>{const un=!scholar()&&!(S.shelvesRead||{})[seed],lib=roomType(hallId)==="library"&&FLOORS.carpetPal,k=seed+(un?"u":"")+(lib?"L"+hallId:"");rTouch("SHELF",k);return SHELF[k]||(SHELF[k]=FURNITURE.bookshelf(220,380,seed,un,lib?{pal:FLOORS.carpetPal(hallId*29+5),bright:.22}:null))};
 function shelfOnWall(pr,col,s,za,zb,seed){const HW=1.49,ya=-1.0,yb=1.1,img=shelfImg(seed),iw=img.width,ih=img.height,at=(u,v)=>pr(s*HW,ya+v*(yb-ya),s<0?za+u*(zb-za):zb-u*(zb-za)),N=8;
   for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,TL=at(u0,0),TR=at(u1,0),BL=at(u0,1),ux=[(TR[0]-TL[0])/(iw/N),(TR[1]-TL[1])/(iw/N)],vy=[(BL[0]-TL[0])/ih,(BL[1]-TL[1])/ih];
     ctx.save();poly([TL,at(Math.min(1,u1+.01),0),at(Math.min(1,u1+.01),1),BL]);ctx.clip();ctx.transform(ux[0],ux[1],vy[0],vy[1],TL[0]-ux[0]*u0*iw,TL[1]-ux[1]*u0*iw);const sx=Math.max(0,Math.floor(u0*iw)-1),sw=Math.min(iw-sx,Math.ceil(iw/N)+4);ctx.drawImage(img,sx,0,sw,ih,sx,0,sw,ih);ctx.restore()}
@@ -244,7 +246,7 @@ function bandFloor(b,wU,lU,ppu,seed){const c=document.createElement("canvas");c.
  else{const q=b===1?.6:1.0;for(let v=0;v<lU;v+=q)for(let u=-(wU%q)/2;u<wU;u+=q)slab(u*ppu,v*ppu,q*ppu,q*ppu)}
  return c}
 function linoFloor(wU,lU,ppu){const c=document.createElement("canvas");c.width=Math.max(4,Math.round(wU*ppu));c.height=Math.max(4,Math.round(lU*ppu));const g=c.getContext("2d"),q=.3*ppu;
- for(let y=0,j=0;y<c.height;y+=q,j++)for(let x=c.width/2-Math.ceil(c.width/2/q)*q,i=0;x<c.width;x+=q,i++){g.fillStyle=(i+j)%2?"#f1efe8":"#18181a";g.fillRect(x,y,q+.5,q+.5)}
+ for(let y=0,j=0;y<c.height;y+=q,j++)for(let x=c.width/2-Math.ceil(c.width/2/q)*q,i=0;x<c.width;x+=q,i++){g.fillStyle=(i+j)%2?"#d9d3c5":"#4a4a52"; /* (8 Dec 2026) the classic checkers, softened so the stove leads */g.fillRect(x,y,q+.5,q+.5)}
  const sh=g.createLinearGradient(0,0,c.width,0);sh.addColorStop(0,"rgba(255,255,255,0)");sh.addColorStop(.5,"rgba(255,255,255,.08)");sh.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=sh;g.fillRect(0,0,c.width,c.height);return c}
 /* (27 Nov 2026) the floor is fixed in the room too: it is made once in the room's canonical view, with its rug woven in,
    and turned to the way you face (a quarter, half or three-quarter turn of the same picture), so the stones and the rug
@@ -353,7 +355,7 @@ function bootFind(n){const k=BOOTFIND.findIndex(b=>b[0]===n);if(k<0)return[];con
  const Fc=canonF(n),G=roomGeo(n,Fc);return[fitView(n,{uid:`${n}:boots`,id,x:(n%2?1:-1)*(G.RW-.3),z:G.RL-.55,hidden:1,vf:fkey(Fc)})]} /* tucked behind the far statue */
 const bootSpeed=()=>{const b=S.worn.boots&&itemById(S.worn.boots);return(b&&b.speed)||1};
 function drawRoomItems(addR,P,f,CZ,t){if(!window.ITEMART)return;const FY=1.1;
- for(const it of roomFloorItems(hallId)){const z=it.z;addR(z,()=>{const r=z-CZ,fw=fwd3(it.x,r);if(fw<.6)return;const p=P(it.x,FY-(it.ledge||0)-(it.lift||0),r),chest=it.id==="chest",h=(chest?.5:it.small?.2:.3)*f/fw,open=chest&&(S.opened[it.uid]||it.opened);
+ for(const it of roomFloorItems(hallId)){const z=it.z;addR(z,()=>{const r=z-CZ,fw=fwd3(it.x,r);if(fw<.6)return;const p=P(it.x,FY-(it.ledge||0)-(it.lift||0),r),chest=it.id==="chest",h=(chest?.5:it.small?.2:.3)*f/fw,open=chest&&(S.opened[it.uid]||it.opened);if(!open)glow(p[0],p[1]-h*.45,h*1.3,.3,[255,205,120]); /* (8 Dec 2026) 60-30-10: things to take carry a warm halo */
    drawItemS(ctx,it.id,p[0],p[1],h,{seed:(it.uid+'').length*7+3,state:open?"open":undefined,fill:open?0:.7});
    const tw=(.5+.5*Math.sin(t*3+it.x*5))*(it.hidden?(r<3?.6:0):1);if(!open){ctx.save();ctx.globalCompositeOperation="lighter";ctx.fillStyle=`rgba(255,240,190,${.35*tw})`;ctx.beginPath();ctx.arc(p[0]+h*.25,p[1]-h*.9,Math.max(2,h*.08),0,7);ctx.fill();ctx.restore()}
    const w=Math.max(28,h*1.1);hallHits.push({kind:"item",it,poly:[[p[0]-w/2,p[1]-h*1.1],[p[0]+w/2,p[1]-h*1.1],[p[0]+w/2,p[1]+6],[p[0]-w/2,p[1]+6]]})})}}

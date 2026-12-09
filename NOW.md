@@ -25,11 +25,11 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Phone layout: thumbstick bottom-left, minimap top-left mirroring health top-right, right thumb Attack / Jump / Sprint / Use, the tray as the Inventory button (owner to see a sketch or go ahead).
-2. Colour: 60-30-10 fixes for the rooms (owner to approve the suggestions in README, World).
-3. Typography: sans-serif throughout; a title font with character, a plain body font.
-4. Hold to confirm (drop, destroy, reveal the next step) in place of pop-ups.
-5. Wall pictures: fixed aspect ratios and set sizes, never stretched.
+1. Typography: sans-serif throughout; a title font with character, a plain body font.
+2. Hold to confirm (drop, destroy, reveal the next step) in place of pop-ups.
+3. Wall pictures: fixed aspect ratios and set sizes, never stretched.
+4. Colour: the hall's floor and walls in one family (waiting for the owner).
+5. Plate puzzles that adapt to the player; the phone layout is last (owner, 8 Dec 2026).
 
 ## Where the rest lives
 
