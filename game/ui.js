@@ -126,9 +126,9 @@ function scholarJump(id){MENU=null;syncTabs();hideDlgs();
 /* ---------- the compass (HUD): which way you face, as a needle and a letter ---------- */
 const HEADING=F=>F[0]>0?"E":F[0]<0?"W":F[1]>0?"S":"N";
 function drawCompass(x,y,r){const F=curView().F,ang=Math.atan2(F[1],F[0])+Math.PI/2+VIEW.yaw;ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(20,14,8,.72)";ctx.strokeStyle="#c9a55a";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.stroke();
- ctx.rotate(-ang);ctx.font=`700 ${Math.round(r*.42)}px Georgia`;ctx.textAlign="center";ctx.textBaseline="middle";for(const[l,a]of[["N",0],["E",Math.PI/2],["S",Math.PI],["W",-Math.PI/2]]){ctx.save();ctx.rotate(a);ctx.fillStyle=l==="N"?"#ff7a5a":"#f3e6c4";ctx.fillText(l,0,-r*.68);ctx.restore()}
+ ctx.rotate(-ang);ctx.font=`700 ${Math.round(r*.42)}px 'Josefin Sans',system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";for(const[l,a]of[["N",0],["E",Math.PI/2],["S",Math.PI],["W",-Math.PI/2]]){ctx.save();ctx.rotate(a);ctx.fillStyle=l==="N"?"#ff7a5a":"#f3e6c4";ctx.fillText(l,0,-r*.68);ctx.restore()}
  ctx.restore();ctx.save();ctx.translate(x,y);ctx.fillStyle="#ffd27a";ctx.beginPath();ctx.moveTo(0,-r*.42);ctx.lineTo(r*.16,r*.2);ctx.lineTo(0,r*.08);ctx.lineTo(-r*.16,r*.2);ctx.closePath();ctx.fill();ctx.restore();
- ctx.fillStyle="#f3e6c4";ctx.font="11px Georgia";ctx.textAlign="center";ctx.fillText("facing "+({N:"north",E:"east",S:"south",W:"west"})[HEADING(F)],x,y+r+12);ctx.textAlign="left";ctx.textBaseline="alphabetic"}
+ ctx.fillStyle="#f3e6c4";ctx.font="11px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";ctx.textAlign="center";ctx.fillText("facing "+({N:"north",E:"east",S:"south",W:"west"})[HEADING(F)],x,y+r+12);ctx.textAlign="left";ctx.textBaseline="alphabetic"}
 
 /* ---------- input ---------- */
 function begin(){audioInit();document.getElementById("menu").style.display="none";go("intro")}

@@ -15,7 +15,7 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 - Prompts: one move, verb first, at most 14 words, pointing at what glows. Run `python3 tools/check-prompts.py` after changing any words or moves.
 - Colour only marks equal things, in the `PAL` order; anything shaded but not equal is grey.
 - Change the build stamp whenever any `.js` file changes (`BUILD` in `game/base.js`, every `?v=`, `V` in `sw.js`).
-- One scrollbar per screen; effects never delay a tap; sans-serif type (8 Dec 2026).
+- One scrollbar per screen; effects never delay a tap; sans-serif type: titles Josefin Sans, body the system sans (8 Dec 2026).
 - Statue fragments must come before statues: run `python3 tools/check-frags.py` after changing heaps, statues or locks.
 - Keep phones fast; every proof must play without glow (Simple mode).
 - Scenes follow the 60-30-10 colour rule (Art-Assets style guide).
@@ -25,11 +25,11 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Typography: sans-serif throughout; a title font with character, a plain body font.
-2. Hold to confirm (drop, destroy, reveal the next step) in place of pop-ups.
-3. Wall pictures: fixed aspect ratios and set sizes, never stretched.
-4. Colour: the hall's floor and walls in one family (waiting for the owner).
-5. Plate puzzles that adapt to the player; the phone layout is last (owner, 8 Dec 2026).
+1. Hold to confirm (drop, destroy, reveal the next step) in place of pop-ups.
+2. Wall pictures: fixed aspect ratios and set sizes, never stretched.
+3. Colour: the hall's floor and walls in one family (waiting for the owner).
+4. Plate puzzles that adapt to the player.
+5. Transitions never delay a tap; one scrollbar per screen. The phone layout is last (owner, 8 Dec 2026).
 
 ## Where the rest lives
 

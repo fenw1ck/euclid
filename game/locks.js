@@ -97,11 +97,11 @@ const FK=.74,portrait=()=>H>W*1.25,lockGeo=()=>{const P=Math.min(W,H)*.45,R=P*FK
 const PROOF=id=>(typeof ALL!=="undefined"&&ALL.find(p=>p.id===id))||null,NAMES={};for(let i=1;i<=48;i++)NAMES[i]=(PROOF(i)||{}).t||"";
 const winToast=id=>{const p=PROOF(id);if(p&&p.winTxt)setTimeout(()=>toast(p.winTxt),400)};
 /* letters cut round the rim, like a coin: the number across the top, the name along the bottom, upright */
-function arcText(txt,cx,cy,r,size,bottom){ctx.font=`600 ${size}px Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="alphabetic";const ws=[...txt].map(c=>ctx.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)/r;let acc=0;
+function arcText(txt,cx,cy,r,size,bottom){ctx.font=`600 ${size}px 'Josefin Sans',system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="alphabetic";const ws=[...txt].map(c=>ctx.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)/r;let acc=0;
 [...txt].forEach((ch,i)=>{const a=bottom?Math.PI/2+tot/2-(acc+ws[i]/2)/r:-Math.PI/2-tot/2+(acc+ws[i]/2)/r;acc+=ws[i];ctx.save();ctx.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.rotate(bottom?a-Math.PI/2:a+Math.PI/2);
 ctx.fillStyle="rgba(255,232,180,.45)";ctx.fillText(ch,size*.05,size*.07);ctx.fillStyle="rgba(58,30,8,.9)";ctx.fillText(ch,0,0);ctx.restore()})}
 function plateLabel(id,cx,cy,P){const big=P*(portrait()?.115:.1);if(big<5)return;arcText("1."+id,cx,cy,P*.74,big,false);
-const nm=NAMES[id]||"";ctx.font=`600 ${big}px Georgia,serif`;const w=ctx.measureText(nm).width,maxArc=P*.86*Math.PI*.92,size=Math.max(big*.4,Math.min(big*.85,big*.85*maxArc/w));if(size<4.5)return;arcText(nm,cx,cy,P*.86,size,true)}
+const nm=NAMES[id]||"";ctx.font=`600 ${big}px 'Josefin Sans',system-ui,sans-serif`;const w=ctx.measureText(nm).width,maxArc=P*.86*Math.PI*.92,size=Math.max(big*.4,Math.min(big*.85,big*.85*maxArc/w));if(size<4.5)return;arcText(nm,cx,cy,P*.86,size,true)}
 /* the lock's backdrop (wood, glow, bronze plate, lettering) never changes while the lock is open, so it is drawn once into
    LOCKBG and copied each frame. When the plate holds a Home proof (EMB), even the copy is skipped: the canvas keeps its
    last picture and only the timer strip is repainted, which leaves the phone free to answer touches on the plate. */

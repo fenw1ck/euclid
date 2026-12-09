@@ -237,7 +237,7 @@ function drawMob1(m,addR,P,f,CZ,t){if(!m)return;const age=m.hp<=0?Date.now()-(m.
   hallHits.push({kind:"loot",m,poly:[[b[0]-h*.5,b[1]-h*.8],[b[0]+h*.5,b[1]-h*.8],[b[0]+h*.5,b[1]+4],[b[0]-h*.5,b[1]+4]]})}
  if(st!=="dead"&&!m.friendly){const w=.6*f/fw,hp=m.hp/(m.hpMax||C.hp),ty=b[1]-hov-h*1.12;ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(b[0]-w/2,ty,w,5);ctx.fillStyle=m.healT&&now()-m.healT<900?"#5fd46a":"#e0402a";ctx.fillRect(b[0]-w/2,ty,w*hp,5);
   /* about to strike: a red "!" (dodge now) */if(m.t>C.rate-.5&&Math.hypot(m.x-CAM.x,m.z-PZ())<=EN.combat.BITE_M){ctx.fillStyle="#ff5040";ctx.font=`700 ${Math.max(14,w*.35)}px system-ui`;ctx.textAlign="center";ctx.fillText("!",b[0],ty-6)}
-  if(m.dodgeT&&now()-m.dodgeT<700){ctx.fillStyle="#f3e6c4";ctx.font=`600 ${Math.max(12,w*.22)}px Georgia`;ctx.textAlign="center";ctx.fillText("dodged",b[0],ty-6)}}
+  if(m.dodgeT&&now()-m.dodgeT<700){ctx.fillStyle="#f3e6c4";ctx.font=`600 ${Math.max(12,w*.22)}px 'Josefin Sans',system-ui,sans-serif`;ctx.textAlign="center";ctx.fillText("dodged",b[0],ty-6)}}
  /* (3 Dec 2026) a dead creature lying on the floor no longer catches taps meant for what stands behind it (the dish shelf) */if(st!=="dead")hallHits.push({kind:"mob",m,poly:[[b[0]-h*.4,b[1]-h],[b[0]+h*.4,b[1]-h],[b[0]+h*.4,b[1]],[b[0]-h*.4,b[1]]]})})}
 function drawSwingFP(){if(!SWING)return;const u=(now()-SWING.t0)/350;if(u>1){SWING=null;return}const s=Math.min(W,H)*.45,a=-1.2+u*1.6;ctx.save();ctx.translate(W*.72,H+s*.1);ctx.rotate(a);
  if(SWING.id)ITEMART.draw(ctx,SWING.id,0,0,s,{state:EN.combat.wear(S.wield?S.wield.left:1,(itemById(S.wield&&S.wield.id)||{dur:1}).dur)});else{ctx.fillStyle="#d8b090";ctx.beginPath();ctx.ellipse(0,-s*.4,s*.12,s*.16,0,0,7);ctx.fill()}ctx.restore()}
@@ -265,7 +265,7 @@ function cookStop(){const R=COOK&&COOK.run;if(!R||R.res)return;const c=R.checks[
  const done=ok=>{const use=[...R.r.use].sort((a,b)=>b-a);use.forEach(i=>S.inv.splice(i,1));const out=ok?cookOut(R.r):"burnt";if(ok){S.cookN=(S.cookN||0)+1;S.recipes=S.recipes||{};S.recipes[R.r.id]=1;setTimeout(()=>achCheck(true),50)}S.inv.push(out);save();bagIcon();R.res=ok?`Done: ${itemById(out).name}, in your bag.`:`Burnt: the ${c.label.replace(/_/g," ")} check missed. A burnt lump is in your bag.`;sfxChime(ok);renderCook()};
  if(!c.ok)return done(false);R.i++;R.t0=now();sfxChime(false);if(R.i>=R.checks.length)done(true)}
 function cookDraw(){const R=COOK&&COOK.run,cv=document.getElementById("cookc");if(!R||!cv)return;const g=cv.getContext("2d"),Wd=480;g.clearRect(0,0,cv.width,cv.height);
- R.checks.forEach((c,i)=>{const y=20+i*44;g.fillStyle="#3a2a18";g.fillRect(140,y,Wd,26);g.fillStyle=c.ok===false?"#d85a4a":c.ok?"#6ab04a":i===R.i?"#e0b040":"#8a7a4a";g.fillRect(140+c.lo*Wd,y,(c.hi-c.lo)*Wd,26);g.fillStyle="#f3e6c4";g.font="16px Georgia";g.fillText(c.label.replace(/_/g," "),10,y+19);
+ R.checks.forEach((c,i)=>{const y=20+i*44;g.fillStyle="#3a2a18";g.fillRect(140,y,Wd,26);g.fillStyle=c.ok===false?"#d85a4a":c.ok?"#6ab04a":i===R.i?"#e0b040":"#8a7a4a";g.fillRect(140+c.lo*Wd,y,(c.hi-c.lo)*Wd,26);g.fillStyle="#f3e6c4";g.font="16px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";g.fillText(c.label.replace(/_/g," "),10,y+19);
   const x=i===R.i&&!R.res?EN.cook.marker((now()-R.t0)/1000,c.speed):c.at;if(x!=null){g.fillStyle="#fff";g.fillRect(137+x*Wd,y-5,6,36)}})}
 /* --- the kitchen room and the greenhouse campfire --- */
 function kitchenOf(n){const R=rng(n*271+5);return{island:R()<.5,rack:R()<.6,shelf:R()<.7}}
@@ -278,7 +278,7 @@ function interact(){const pz=PZ(),near=(x,z,r)=>Math.hypot(x-CAM.x,z-pz)<r;const
 /* --- the minimap: this room from above, in the corner --- */
 const MMD={doors:[]};
 function drawMinimap(){const RT=roomType(hallId),RW=CURG.RW,RL=CURG.RL,s=Math.min(120/(RL),80/(2*RW)),w=2*RW*s,h=RL*s,x0=W-w-14,y0=112,X=x=>x0+(x+RW)*s,Y=z=>y0+h-z*s;MMBOX=[x0-6,y0-18,w+12,h+24];
- ctx.save();ctx.fillStyle="rgba(20,14,8,.62)";ctx.fillRect(x0-6,y0-18,w+12,h+24);ctx.strokeStyle="#c9a55a";ctx.lineWidth=1;ctx.strokeRect(x0,y0,w,h);ctx.fillStyle="#f3e6c4";ctx.font="11px Georgia";ctx.fillText(`${hallId} · ${RT}`,x0,y0-6);
+ ctx.save();ctx.fillStyle="rgba(20,14,8,.62)";ctx.fillRect(x0-6,y0-18,w+12,h+24);ctx.strokeStyle="#c9a55a";ctx.lineWidth=1;ctx.strokeRect(x0,y0,w,h);ctx.fillStyle="#f3e6c4";ctx.font="11px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";ctx.fillText(`${hallId} · ${RT}`,x0,y0-6);
  for(const d of MMD.doors){ctx.fillStyle=GUIDE.next===d.id?`rgb(255,${150+Math.round(60*Math.sin(now()/160))},20)`:d.open?"#ffd27a":"#8a6a44";if(d.s===0)ctx.fillRect(X((d.x-.475)*RW/1.5),y0-2,.95*RW/1.5*s,4);else if(d.s===9)ctx.fillRect(X(-.475),y0+h-2,.95*s,4);else ctx.fillRect(d.s<0?x0-2:x0+w-2,Y(d.z+.95),4,.95*s)}
  const L=LEDGES[hallId];if(L){ctx.fillStyle="rgba(168,154,132,.8)";ctx.fillRect(L.s<0?x0:x0+w-L.d*s,Y(L.z1),L.d*s,(L.z1-L.z0)*s)}
  const g=pathOf(hallId);if(g){ctx.strokeStyle="rgba(200,160,90,.8)";ctx.beginPath();for(const[a,b]of g.edges){ctx.moveTo(X(g.pos[a][0]),Y(g.pos[a][1]));ctx.lineTo(X(g.pos[b][0]),Y(g.pos[b][1]))}ctx.stroke()}

@@ -3,8 +3,8 @@
 "use strict";
 /* ---- title ---- */
 function skyBack(t,a=1){ctx.fillStyle="#04050b";ctx.fillRect(0,0,W,H);const s=Math.max(W/MAP.Wd,H/MAP.Hd)*.6;for(const st of SKY){const x=W/2+st[0]*s*.5,y=H/2+st[1]*s*.5;if(x<0||y<0||x>W||y>H)continue;ctx.fillStyle=`rgba(255,250,235,${a*st[4]*(.45+.35*Math.sin(t*1.5+st[3]))})`;ctx.fillRect(x,y,st[2],st[2])}}
-function drawTitle(t){skyBack(t);ctx.textAlign="center";ctx.fillStyle="#f3e2b4";ctx.font=`600 ${Math.min(56,W*.09)}px Georgia,serif`;ctx.shadowColor="rgba(240,190,90,.7)";ctx.shadowBlur=24;ctx.fillText("Elemental Geometry",W/2,H*.42);ctx.shadowBlur=0;
-ctx.font=`italic ${Math.min(20,W*.045)}px Georgia,serif`;ctx.fillStyle=`rgba(243,226,180,${.55+.35*Math.sin(t*2.4)})`;{const mn=document.getElementById("menu"),mt=mn&&mn.style.display!=="none"?mn.getBoundingClientRect().top:H;ctx.fillText(hasProgress()?"Continue or start a new game":"Choose how to play",W/2,Math.min(H*.52,mt-14))}}
+function drawTitle(t){skyBack(t);ctx.textAlign="center";ctx.fillStyle="#f3e2b4";ctx.font=`600 ${Math.min(56,W*.09)}px 'Josefin Sans',system-ui,sans-serif`;ctx.shadowColor="rgba(240,190,90,.7)";ctx.shadowBlur=24;ctx.fillText("Elemental Geometry",W/2,H*.42);ctx.shadowBlur=0;
+ctx.font=`italic ${Math.min(20,W*.045)}px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif`;ctx.fillStyle=`rgba(243,226,180,${.55+.35*Math.sin(t*2.4)})`;{const mn=document.getElementById("menu"),mt=mn&&mn.style.display!=="none"?mn.getBoundingClientRect().top:H;ctx.fillText(hasProgress()?"Continue or start a new game":"Choose how to play",W/2,Math.min(H*.52,mt-14))}}
 
 /* ---- opening scene ----
    0–20 s   the night sky: the map draws itself; the camera starts at 48, the furthest proposition,
@@ -16,7 +16,7 @@ const LINES=[[1.2,8.2,"When things are too complex to be understood,"],[9.6,16.6
 const T_SUN=20,T_RUIN=31,T_END=37.8;
 function drawIntro(t){if(t<T_SUN)introSky(t);else if(t<T_RUIN)introFall(t-T_SUN);else introRuin(t-T_RUIN);introText(t);if(t>=T_END)endIntro()}
 function endIntro(){if(scene!=="intro"||fade)return;S.seenIntro=true;save();fadeTo("doors",1000)}
-function introText(t){for(const[a,b,txt]of LINES){const al=Math.min(seg(t,a,a+.8),1-seg(t,b-.8,b));if(al<=0)continue;const fs=Math.min(28,Math.max(17,W*.05));ctx.font=`italic ${fs}px Georgia,serif`;ctx.textAlign="center";
+function introText(t){for(const[a,b,txt]of LINES){const al=Math.min(seg(t,a,a+.8),1-seg(t,b-.8,b));if(al<=0)continue;const fs=Math.min(28,Math.max(17,W*.05));ctx.font=`italic ${fs}px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif`;ctx.textAlign="center";
 const words=txt.split(" "),lines=[];let cur="";for(const w of words){const tr=cur?cur+" "+w:w;if(ctx.measureText(tr).width>W*.86&&cur){lines.push(cur);cur=w}else cur=tr}lines.push(cur);
 const y0=H*.86-(lines.length-1)*fs*1.3,band=ctx.createLinearGradient(0,y0-fs*2,0,H);band.addColorStop(0,"rgba(0,0,0,0)");band.addColorStop(.35,`rgba(0,0,0,${.42*al})`);band.addColorStop(1,`rgba(0,0,0,${.5*al})`);ctx.fillStyle=band;ctx.fillRect(0,y0-fs*2,W,H);
 ctx.fillStyle=`rgba(246,232,196,${al})`;ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=10;lines.forEach((l,i)=>ctx.fillText(l,W/2,y0+i*fs*1.3));ctx.shadowBlur=0}}

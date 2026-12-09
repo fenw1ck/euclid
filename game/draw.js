@@ -119,4 +119,4 @@ function redSync(){let r=document.getElementById("redv");if(!r){r=document.creat
  const v=a.toFixed(2);if(r.dataset.a!==v){r.dataset.a=v;r.style.opacity=v}}
 
 /* a combo flashes its multiplier for a moment (3 Dec 2026) */
-function comboDraw(){if(scene!=="hall"||!COMBO.show||now()-COMBO.show>700)return;const u=(now()-COMBO.show)/700;ctx.save();ctx.globalAlpha=1-u;ctx.fillStyle="#ffd27a";ctx.font=`700 ${Math.round(Math.min(W,H)*.07)}px Georgia`;ctx.textAlign="center";ctx.fillText(`Combo ×${[1,1.5,2][COMBO.n-1]}`,W/2,H*.38-u*30);ctx.restore()}
+function comboDraw(){if(scene!=="hall"||!COMBO.show||now()-COMBO.show>700)return;const u=(now()-COMBO.show)/700;ctx.save();ctx.globalAlpha=1-u;ctx.fillStyle="#ffd27a";ctx.font=`700 ${Math.round(Math.min(W,H)*.07)}px 'Josefin Sans',system-ui,sans-serif`;ctx.textAlign="center";ctx.fillText(`Combo ×${[1,1.5,2][COMBO.n-1]}`,W/2,H*.38-u*30);ctx.restore()}
