@@ -237,14 +237,26 @@ let EMB=null,FIGP=null;const capE=document.getElementById("cap");
 const homeLock=id=>id!==1&&id!==4&&!!PROOF(id)&&PROOF(id).kind!=="read";
 function needFig(){if(window.EuclidFigure)return Promise.resolve();if(FIGP)return FIGP;const add=(tag,at)=>new Promise((res,rej)=>{const e=document.createElement(tag);Object.assign(e,at);e.onload=res;e.onerror=rej;document.head.appendChild(e)});
  FIGP=Promise.all([add("link",{rel:"stylesheet",href:`figure.css?v=${BUILD}`}),add("script",{src:`figure.js?v=${BUILD}`})]).catch(e=>{FIGP=null;throw e});return FIGP}
-function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),w=P*EMB_W(),h=w*420/640,k=`${cx-w/2},${cy-h/2},${w},${h}`;if(EMB.k===k)return;EMB.k=k;Object.assign(EMB.box.style,{left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"})}
+/* (8 Dec 2026) the steps stay beside the figure: a bronze side card inside the plate (the plate's own colours) with the
+   current instruction, the last correction and the step checklist, ticking as steps are done. An arrow on its left folds
+   it away (S.sideOff); folded, the old caption line shows instead. It is redrawn on every move, so it can be reread
+   at any time without leaving the figure. */
+function placeEmbed(){if(!EMB)return;const{P,cx,cy}=lockGeo(),open=!S.sideOff;let w=P*EMB_W(),h=w*420/640,pw=open?Math.max(150,w*.42):26;const tot=w+pw;if(tot>W-16){const s=(W-16)/tot;w*=s;h*=s;pw=open?pw*s:26}
+ const L=cx-(w+pw)/2,k=`${L},${cy-h/2},${w},${h},${pw}`;if(EMB.k===k)return;EMB.k=k;Object.assign(EMB.box.style,{left:L+"px",top:cy-h/2+"px",width:w+pw+"px",height:h+"px"});
+ const st=EMB.box.querySelector("#stage");if(st)Object.assign(st.style,{width:w+"px",height:h+"px",flex:"none"});if(EMB.side)EMB.side.style.width=pw+"px"}
+function sideMake(){if(!EMB||!EMB.box)return;const a=document.createElement("aside");a.className="lockside";a.innerHTML=`<button class="lsx" aria-label="Hide or show the steps"></button><div class="lsb"><div class="lsn"></div><div class="lss"></div><ol class="lsl"></ol></div>`;EMB.box.appendChild(a);EMB.side=a;
+ a.querySelector(".lsx").onclick=e=>{e.stopPropagation();S.sideOff=!S.sideOff;save();EMB.k=null;placeEmbed();sideDraw()};EMB.box.style.display="flex";EMB.k=null;placeEmbed();sideDraw()}
+function sideDraw(){if(!EMB||!EMB.side)return;const a=EMB.side,open=!S.sideOff,f=EMB.fig;a.classList.toggle("off",!open);a.querySelector(".lsx").textContent=open?"▶":"◀";
+ const say=EMB.say||"",prg=EMB.prg||"";a.querySelector(".lsn").textContent=prg;a.querySelector(".lss").textContent=say&&say!==prg?say:"";
+ let st=[];try{st=(f&&f.P&&f.P.steps||[]).map(s=>[s[0],!!s[1](f.W)])}catch(e){}a.querySelector(".lsl").innerHTML=st.map(([t,d])=>`<li class="${d?"on":""}"><span>${d?"✔":"☐"}</span>${t}</li>`).join("");
+ const t=say||prg;capE.textContent=open?"":t;capE.style.display=!open&&t?"block":"none"}
 function showEmbed(id){hideEmbed();const box=document.createElement("div");box.className="plate fixed";document.body.appendChild(box);EMB={id,box,fig:null};placeEmbed();capE.textContent="";capE.style.display="none";
- needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m),ghost:!!(S.worn&&S.worn.hat==="crown-elements")});box.classList.toggle("lite",!!S.lite);
+ needFig().then(()=>{if(EMB&&EMB.box===box){EMB.fig=EuclidFigure.mount(box,{lock:id,onEvent:m=>plateEvent(id,m),ghost:!!(S.worn&&S.worn.hat==="crown-elements")});box.classList.toggle("lite",!!S.lite);sideMake();
   /* a readied Signet Ring (2 Dec 2026) solves the next lock opened */if(S.ready&&S.ready.ring){S.ready.ring=0;save();setTimeout(()=>{toast("The Signet Ring turns: the lock works itself.");if(EMB&&EMB.fig)EMB.fig.solve()},900)}}},()=>toast("The lock could not load. Check your connection and try again."))}
 function hideEmbed(){if(EMB){if(EMB.fig)EMB.fig.destroy();EMB.box.remove()}EMB=null;capE.style.display="none"}
-function plateEvent(id,m){if(!EMB||EMB.id!==id)return;if(m.step){if(!EMB.won)buzz(false);return}
+function plateEvent(id,m){if(!EMB||EMB.id!==id)return;if(m.step){if(!EMB.won)buzz(false);setTimeout(sideDraw,0);return}
 if(m.won){if(EMB.won)return;EMB.won=1;const first=!solved(id);if(first){S.solved.push(id);lockFrag();save()}sfxChime(true);setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1400);return}
-const t=(m.say||"").trim()||(m.prg||"").trim();if(capE.textContent!==t)capE.textContent=t;const dp=t?"block":"none";if(capE.style.display!==dp)capE.style.display=dp}
+EMB.say=(m.say||"").trim();EMB.prg=(m.prg||"").trim();if(EMB.side)return sideDraw();const t=EMB.say||EMB.prg;if(capE.textContent!==t)capE.textContent=t;const dp=t?"block":"none";if(capE.style.display!==dp)capE.style.display=dp}
 function openLock(id){if(!lockGate(id))return;if(S.ready&&S.ready.ring&&(id===1||id===4)&&!solved(id)){S.ready.ring=0;save();setTimeout(()=>{toast("The Signet Ring turns: the lock works itself.");try{id===1?(LK.AC=LK.BC=now(),win1()):win4()}catch(e){}},1600)}if(homeLock(id)){lockId=id;lockFrom=scene;LKF=null;fadeTo("lock",700,()=>showEmbed(id));return}lockId=id;lockFrom=scene;if(id===4)LK4=mkLock4();else if(FIGS[id])LKF=mkFig(id);else LK=mkLock();fadeTo("lock",700)}
 /* ---------- a general lock: a figure cut step by step ----------
    A lock is points (plate units, centre 0,0, radius 1), the given figure, and steps:

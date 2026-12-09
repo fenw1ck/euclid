@@ -26,10 +26,10 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
 1. Phone layout: thumbstick bottom-left, minimap top-left mirroring health top-right, right thumb Attack / Jump / Sprint / Use, the tray as the Inventory button (owner to see a sketch or go ahead).
-2. Persistent proposition text beside the figure, with a hide arrow.
-3. Bookshelf: an open-book wireframe with page turns.
-4. Colour: check rooms and screens against the 60-30-10 rule.
-5. Typography: sans-serif throughout; a title font with character, a plain body font.
+2. Bookshelf: an open-book wireframe with page turns.
+3. Colour: check rooms and screens against the 60-30-10 rule.
+4. Typography: sans-serif throughout; a title font with character, a plain body font.
+5. Hold to confirm (drop, destroy, reveal the next step) in place of pop-ups.
 
 ## Where the rest lives
 
