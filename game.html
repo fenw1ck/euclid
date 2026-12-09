@@ -131,6 +131,16 @@ body.phoneui.pplay #toolb{left:auto;right:calc(414px + max(14px,env(safe-area-in
 body.phoneui.pplay #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important;max-width:min(52vw,420px)}body.phoneui.pplay #acq{bottom:calc(122px + env(safe-area-inset-bottom))}
 #bag .bslot.eat{background-image:linear-gradient(0deg,rgba(120,200,110,.55) var(--hp,0%),transparent var(--hp,0%)),radial-gradient(#2a1f14,#17110b)}
 body.phoneui #healb{display:none!important} /* the health button round Attack heals on phones */
+/* (8 Dec 2026) phone held upright: the walking stick rises clear of Attack's reach, the tray sits above it, and the system
+   buttons stack top-right so they do not run into the map */
+@media (orientation:portrait){
+ body.phoneui #pstick{bottom:calc(118px + env(safe-area-inset-bottom))}
+ body.phoneui.pplay #toolb{right:auto!important;left:max(14px,env(safe-area-inset-left));bottom:calc(250px + env(safe-area-inset-bottom))!important}
+ body.phoneui.pplay #ptray{right:auto!important;left:calc(74px + env(safe-area-inset-left));bottom:calc(250px + env(safe-area-inset-bottom))!important}
+ body.phoneui.pplay #bagb{right:auto!important;left:calc(140px + env(safe-area-inset-left));bottom:calc(250px + env(safe-area-inset-bottom))!important}
+ body.phoneui #hud{left:auto!important;right:max(10px,env(safe-area-inset-right));transform:none;flex-direction:column!important;align-items:flex-end}
+ body.phoneui.pplay #toast{bottom:calc(312px + env(safe-area-inset-bottom))!important;max-width:80vw}body.phoneui.pplay #acq{bottom:calc(356px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -147,38 +157,38 @@ body.phoneui #healb{display:none!important} /* the health button round Attack he
 <div id="tabs" style="display:none" role="tablist"><button class="btn" data-t="inv" role="tab">Inventory</button><button class="btn" data-t="items" role="tab">Items</button><button class="btn" data-t="clothes" role="tab">Clothes</button><button class="btn" data-t="stars" role="tab" style="display:none">Constellation</button><button class="btn" data-t="maths" role="tab">Collector</button><button class="btn" data-t="ach" role="tab">Achievements</button><button class="btn" data-t="map" role="tab">Map</button><button class="btn" data-t="solved" role="tab">Solved Puzzles</button><button class="btn" id="tabx" aria-label="Close the menu">✕</button></div>
 <div id="solved" class="dlg" role="dialog" aria-label="Solved puzzles"></div><div id="settings" class="dlg" role="dialog" aria-label="Settings"></div>
 <div id="cap"></div><div id="ltimer" style="display:none"><i></i><span></span></div>
-<script src="proofs.js?v=20261209d"></script>
-<script src="plants.js?v=20261209d"></script>
-<script src="world.js?v=20261209d"></script>
-<script src="core.js?v=20261209d"></script>
-<script src="tools.js?v=20261209d"></script>
-<script src="vines.js?v=20261209d"></script>
-<script src="furniture.js?v=20261209d"></script>
-<script src="floors.js?v=20261209d"></script>
-<script src="bedroom.js?v=20261209d"></script>
-<script src="containers.js?v=20261209d"></script>
-<script src="items.js?v=20261209d"></script>
-<script src="creatures.js?v=20261209d"></script>
-<script src="kitchen.js?v=20261209d"></script>
-<script src="traps.js?v=20261209d"></script>
-<script src="engine.js?v=20261209d"></script>
-<script src="statues.js?v=20261209d"></script>
-<script src="game/base.js?v=20261209d"></script>
-<script src="game/audio.js?v=20261209d"></script>
-<script src="game/draw.js?v=20261209d"></script>
-<script src="game/intro.js?v=20261209d"></script>
-<script src="game/locks.js?v=20261209d"></script>
-<script src="game/halls.js?v=20261209d"></script>
-<script src="game/map.js?v=20261209d"></script>
-<script src="game/rooms.js?v=20261209d"></script>
-<script src="game/systems.js?v=20261209d"></script>
-<script src="game/pegs.js?v=20261209d"></script>
-<script src="game/knight.js?v=20261209d"></script>
-<script src="game/hanoi.js?v=20261209d"></script>
-<script src="game/maths.js?v=20261209d"></script>
-<script src="euclid-deps.js?v=20261209d"></script>
-<script src="game/observatory.js?v=20261209d"></script>
-<script src="game/achieve.js?v=20261209d"></script>
-<script src="game/ui.js?v=20261209d"></script><script src="game/bugreport.js?v=20261209d"></script>
+<script src="proofs.js?v=20261209g"></script>
+<script src="plants.js?v=20261209g"></script>
+<script src="world.js?v=20261209g"></script>
+<script src="core.js?v=20261209g"></script>
+<script src="tools.js?v=20261209g"></script>
+<script src="vines.js?v=20261209g"></script>
+<script src="furniture.js?v=20261209g"></script>
+<script src="floors.js?v=20261209g"></script>
+<script src="bedroom.js?v=20261209g"></script>
+<script src="containers.js?v=20261209g"></script>
+<script src="items.js?v=20261209g"></script>
+<script src="creatures.js?v=20261209g"></script>
+<script src="kitchen.js?v=20261209g"></script>
+<script src="traps.js?v=20261209g"></script>
+<script src="engine.js?v=20261209g"></script>
+<script src="statues.js?v=20261209g"></script>
+<script src="game/base.js?v=20261209g"></script>
+<script src="game/audio.js?v=20261209g"></script>
+<script src="game/draw.js?v=20261209g"></script>
+<script src="game/intro.js?v=20261209g"></script>
+<script src="game/locks.js?v=20261209g"></script>
+<script src="game/halls.js?v=20261209g"></script>
+<script src="game/map.js?v=20261209g"></script>
+<script src="game/rooms.js?v=20261209g"></script>
+<script src="game/systems.js?v=20261209g"></script>
+<script src="game/pegs.js?v=20261209g"></script>
+<script src="game/knight.js?v=20261209g"></script>
+<script src="game/hanoi.js?v=20261209g"></script>
+<script src="game/maths.js?v=20261209g"></script>
+<script src="euclid-deps.js?v=20261209g"></script>
+<script src="game/observatory.js?v=20261209g"></script>
+<script src="game/achieve.js?v=20261209g"></script>
+<script src="game/ui.js?v=20261209g"></script><script src="game/bugreport.js?v=20261209g"></script>
 </body>
 </html>

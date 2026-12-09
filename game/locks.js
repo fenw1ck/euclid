@@ -143,7 +143,7 @@ if((key==="AC"||key==="BC")&&!LK[key]){LK[key]=now();sfxChime(false);if(LK.AC&&L
 function stepAuto(dt){const a=LK.auto;if(!a)return;const step=560*dt*a.dir;markArc(a.cov,a.ang,step);a.ang+=step;const r=a.ang*Math.PI/180;LK.tip=[a.ctr[0]+Math.cos(r)*L1.r,a.ctr[1]+Math.sin(r)*L1.r];LK.trail.push({p:LK.tip.slice(),t:now()});
 if(a.cov.every(v=>v>0)){LK.auto=null;LK[a.k==="A"?"dA":"dB"]=true;sfxChime(false);if(LK.dA&&LK.dB&&!LK.C){LK.C=now();setTimeout(()=>sfxChime(true),150)}}}
 function win1(){const T=now();LK.won=T;winToast(1);LK.AB=T;LK.AC=T;LK.BC=T;setTimeout(()=>sfxChime(true),250);
-const first=!solved(1);if(first){S.solved.push(1);lockFrag();save()}setTimeout(()=>{sfxUnlock();if(!first)return fadeTo(lockFrom,900);if(lockFrom!=="doors")return throughLock(1);doorOpenT[1]=null;fadeTo("doors",900,()=>{doorOpenT[1]=now()+700;setTimeout(()=>{if(scene==="doors"&&!fade){hallStack=[];enterHall(1)}},3500)})},1900)}
+const first=!solved(1);if(first){S.solved.push(1);lockFrag(1);save()}setTimeout(()=>{sfxUnlock();if(!first)return fadeTo(lockFrom,900);if(lockFrom!=="doors")return throughLock(1);doorOpenT[1]=null;fadeTo("doors",900,()=>{doorOpenT[1]=now()+700;setTimeout(()=>{if(scene==="doors"&&!fade){hallStack=[];enterHall(1)}},3500)})},1900)}
 
 /* Proposition 4 lock. Two triangles: two sides and the angle between them are equal.
    Lay each equal side on its partner, then the angle, then slide one triangle onto the other.
@@ -205,7 +205,7 @@ if(d.k==="AC"||d.k==="AB"){const T=d.tgt.map(n=>L4[n]),m=[(g.p[0]+g.q[0])/2,(g.p
 if(dist(m,mt)<.16)snap({p:T[0],q:T[1]},280,()=>{lk[d.k]=now();lk.ghost=null;sfxChime(false)});else lk.ghost=null;return}
 const T=wedgeOf(d.tgt);if(dist(g.V,T.V)<.16)snap(T,320,()=>{lk.ang=now();lk.ghost=null;sfxChime(false);setTimeout(()=>{lk.BC=now();sfxChime(true)},450)});else lk.ghost=null}
 function win4(){const T=now();LK4.won=T;winToast(4);LK4.ghost=null;setTimeout(()=>sfxChime(true),200);
-const first=!solved(4);if(first){S.solved.push(4);lockFrag();save()}setTimeout(()=>{sfxUnlock();if(!first)return fadeTo(lockFrom,900);if(lockFrom!=="doors")return throughLock(4);doorOpenT[4]=null;fadeTo("doors",900,()=>{doorOpenT[4]=now()+700;setTimeout(()=>{if(scene==="doors"&&!fade){hallStack=[];enterHall(4)}},3500)})},1900)}
+const first=!solved(4);if(first){S.solved.push(4);lockFrag(4);save()}setTimeout(()=>{sfxUnlock();if(!first)return fadeTo(lockFrom,900);if(lockFrom!=="doors")return throughLock(4);doorOpenT[4]=null;fadeTo("doors",900,()=>{doorOpenT[4]=now()+700;setTimeout(()=>{if(scene==="doors"&&!fade){hallStack=[];enterHall(4)}},3500)})},1900)}
 /* the help hand: a pale blue ghost finger plays the next move twice (figure units) */
 let HELP=null;
 const arcPts=(c,p,deg,n=24)=>{const r=dist(c,p),a0=ang2(c,p);return Array.from({length:n+1},(_,i)=>{const a=a0+deg*Math.PI/180*i/n;return[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]})};
@@ -255,7 +255,7 @@ function showEmbed(id){hideEmbed();const box=document.createElement("div");box.c
   /* a readied Signet Ring (2 Dec 2026) solves the next lock opened */if(S.ready&&S.ready.ring){S.ready.ring=0;save();setTimeout(()=>{toast("The Signet Ring turns: the lock works itself.");if(EMB&&EMB.fig)EMB.fig.solve()},900)}}},()=>toast("The lock could not load. Check your connection and try again."))}
 function hideEmbed(){if(EMB){if(EMB.fig)EMB.fig.destroy();EMB.box.remove()}EMB=null;capE.style.display="none"}
 function plateEvent(id,m){if(!EMB||EMB.id!==id)return;if(m.step){if(!EMB.won)buzz(false);setTimeout(sideDraw,0);return}
-if(m.won){if(EMB.won)return;EMB.won=1;const first=!solved(id);if(first){S.solved.push(id);lockFrag();save()}sfxChime(true);setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1400);return}
+if(m.won){if(EMB.won)return;EMB.won=1;const first=!solved(id);if(first){S.solved.push(id);lockFrag(id);save()}sfxChime(true);setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1400);return}
 EMB.say=(m.say||"").trim();EMB.prg=(m.prg||"").trim();if(EMB.side)return sideDraw();const t=EMB.say||EMB.prg;if(capE.textContent!==t)capE.textContent=t;const dp=t?"block":"none";if(capE.style.display!==dp)capE.style.display=dp}
 function openLock(id){if(!lockGate(id))return;if(S.ready&&S.ready.ring&&(id===1||id===4)&&!solved(id)){S.ready.ring=0;save();setTimeout(()=>{toast("The Signet Ring turns: the lock works itself.");try{id===1?(LK.AC=LK.BC=now(),win1()):win4()}catch(e){}},1600)}if(homeLock(id)){lockId=id;lockFrom=scene;LKF=null;fadeTo("lock",700,()=>showEmbed(id));return}lockId=id;lockFrom=scene;if(id===4)LK4=mkLock4();else if(FIGS[id])LKF=mkFig(id);else LK=mkLock();fadeTo("lock",700)}
 /* ---------- a general lock: a figure cut step by step ----------
@@ -314,7 +314,7 @@ d.mg=Math.abs(df)<.55?Math.min(1,(d.mg||0)+dt/.65):Math.max(0,(d.mg||0)-dt/.25);
 const O=[V[0]+Ln*Math.cos(a),V[1]+Ln*Math.sin(a)];lk.ghost=gi===0?{p:V.slice(),q:O}:{p:O,q:V.slice()};if(d.mg>=1&&!d.fired){d.fired=1;lk.drag=null;gcopyDone(lk,st,d)}}
 function gcopyDone(lk,st,d){const pt=lk.pts,sw=d.piv&&d.piv[0]!==d.piv[1];snapTo(lk,sw?{p:pt[st.to[1]],q:pt[st.to[0]]}:{p:pt[st.to[0]],q:pt[st.to[1]]},250,()=>{lk.ghost=null;lk.spark=lk.spark||{};lk.spark[st.to[1]]=now();figDone(lk)})}
 function figDone(lk){const st=lk.def.steps[lk.step],before=JSON.parse(JSON.stringify(lk.pts));applyStep(lk,st,now());if(st.collapse){lk.mv={from:before,t0:now()+(st.fail?700:450),dur:1100};if(!st.fail)setTimeout(sfxRattle,250)}lk.step++;sfxChime(false);if(lk.step>=lk.def.steps.length)setTimeout(()=>figWin(lk),st.collapse?1500:0)}
-function figWin(lk){const id=lk.id;lk.won=now();winToast(id);setTimeout(()=>sfxChime(true),250);const first=!solved(id);if(first){S.solved.push(id);lockFrag();save()}setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1900)}
+function figWin(lk){const id=lk.id;lk.won=now();winToast(id);setTimeout(()=>sfxChime(true),250);const first=!solved(id);if(first){S.solved.push(id);lockFrag(id);save()}setTimeout(()=>{sfxUnlock();if(first)throughLock(id);else fadeTo(lockFrom,900)},1900)}
 /* where a point is drawn: points slide home after a contradiction */
 function figPos(lk,n){const m=lk.mv,p=lk.pts[n];if(!m)return p;const u=ease(clamp((now()-m.t0)/m.dur)),f=m.from[n];return f?[lerp(f[0],p[0],u),lerp(f[1],p[1],u)]:p}
 function drawFig(cx,cy,R,lk,live){const T=now(),def=lk.def,P=q=>[cx+q[0]*R,cy+q[1]*R],pos=n=>figPos(lk,n),Q=n=>P(pos(n)),gw=Math.max(1.4,R*.02),LIFE=1500,D2R=Math.PI/180,st=def.steps[lk.step];

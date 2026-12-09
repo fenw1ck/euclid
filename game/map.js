@@ -156,8 +156,8 @@ let MMBOX=null;
    ready, grey when covered; the door to take towards your marker pulses amber. Tap it (or N) for this room from above. */
 const MMCOL={corridor:[200,192,174],library:[185,138,90],bedroom:[214,186,150],kitchen:[150,170,170],greenhouse:[156,184,122]};
 function playerCell(){const b=WBOX[hallId],F=curView().F,R=[-F[1],F[0]],G=CURG||roomGeo(hallId),u=clamp(CAM.z/G.RL,0,1),v=clamp((CAM.x+G.RW)/(2*G.RW),0,1),ext=d=>{const a=[b[0]*d[0]+b[1]*d[1],b[2]*d[0]+b[1]*d[1],b[0]*d[0]+b[3]*d[1],b[2]*d[0]+b[3]*d[1]];return[Math.min(...a),Math.max(...a)]},[f0,f1]=ext(F),[r0,r1]=ext(R),a=f0+u*(f1-f0),c=r0+v*(r1-r0);return[F[0]*a+R[0]*c,F[1]*a+R[1]*c]}
-function drawCornerMap(t){const PU=typeof PHONEUI!=="undefined"&&PHONEUI,bw=Math.min(PU?170:220,W*.3),bh=Math.round(bw*.78),x0=PU?14:W-bw-12,y0=PU?12:104;
- drawCompass(PU?x0+30:x0-34,PU?y0+bh+50:y0+28,24); /* phone: under the map, left */ /* (8 Dec 2026) phone layout: the map sits top-left, mirroring health top-right */if(S.mini==="room")return drawMinimap();MMBOX=[x0,y0,bw,bh];
+function drawCornerMap(t){const PU=typeof PHONEUI!=="undefined"&&PHONEUI,bw=Math.min(PU?170:220,W*(PU&&H>W?.46:.3)),bh=Math.round(bw*.78),x0=PU?14:W-bw-12,y0=PU?12:104;
+ drawCompass(PU?x0+30:x0-34,PU?y0+bh+34:y0+28,24); /* phone: under the map, left */ /* (8 Dec 2026) phone layout: the map sits top-left, mirroring health top-right */if(S.mini==="room")return drawMinimap();MMBOX=[x0,y0,bw,bh];
  const F=curView().F,rot=-Math.PI/2-Math.atan2(F[1],F[0])-VIEW.yaw,pc=playerCell(),sc=bw/10,here=hallId,nbs=[here,...(WNB[here]||[]).filter(m=>m&&WR(m))],R=reachable();
  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,bw,bh,10);else ctx.rect(x0,y0,bw,bh);ctx.fillStyle="rgba(20,14,8,.78)";ctx.fill();ctx.clip();
  ctx.translate(x0+bw/2,y0+bh*.64);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-pc[0],-pc[1]);
@@ -171,15 +171,17 @@ function drawCornerMap(t){const PU=typeof PHONEUI!=="undefined"&&PHONEUI,bw=Math
   if(g){ctx.save();ctx.globalAlpha=.35+.45*p;ctx.fillStyle="#ffb020";ctx.beginPath();ctx.arc(cx,cy,.55+.15*p,0,7);ctx.fill();ctx.restore()}
   ctx.fillStyle=g?`rgb(255,${150+Math.round(60*p)},20)`:st==="open"?"#ffd27a":st==="amber"?"#ff9a2a":"#8a8478";ctx.fillRect(cx-(w.d[0]?.12:.38),cy-(w.d[1]?.12:.38),w.d[0]?.24:.76,w.d[1]?.24:.76)}
  ctx.font="900 0.66px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";
- /* (8 Dec 2026) bolder room numbers (outlined), and a blue fountain mark on rooms with the shop (greenhouses) */
- for(const id of nbs){const c=wcen(id),shop=roomType(id)==="greenhouse"&&!scholar();ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(-rot);const tx=shop?-.3:0;ctx.strokeStyle="rgba(255,246,222,.9)";ctx.lineWidth=.16;const lab=statueDoor(id)?"★":String(roomNo(id));ctx.strokeText(lab,tx,0);ctx.fillStyle="#120c06";ctx.fillText(lab,tx,0);
-  if(shop){ctx.fillStyle="#2f7fe0";ctx.strokeStyle="#fff";ctx.lineWidth=.05;ctx.beginPath();ctx.ellipse(.42,.14,.28,.11,0,0,7);ctx.fill();ctx.stroke();ctx.fillRect(.38,-.18,.08,.3);ctx.beginPath();ctx.ellipse(.42,-.2,.14,.06,0,0,7);ctx.fill();ctx.stroke()}ctx.restore()}
+ /* (8 Dec 2026) no room numbers: each lock door is labelled on its wall with its proposition number (the lock's own
+    number), a statue alcove's door with a star; rooms with the shop keep the blue fountain mark */
+ for(const id of nbs){if(roomType(id)!=="greenhouse"||scholar())continue;const c=wcen(id);ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(-rot);ctx.fillStyle="#2f7fe0";ctx.strokeStyle="#fff";ctx.lineWidth=.05;ctx.beginPath();ctx.ellipse(0,.14,.28,.11,0,0,7);ctx.fill();ctx.stroke();ctx.fillRect(-.04,-.18,.08,.3);ctx.beginPath();ctx.ellipse(0,-.2,.14,.06,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+ ctx.font="900 0.62px system-ui,sans-serif";
+ for(const m of worldDoors(here)){const w=wayAt(here,m);if(!w||!(statueDoor(m)||hasLock(m)))continue;const lx=w.c[0]+.5+w.d[0]*.05,ly=w.c[1]+.5+w.d[1]*.05,lab=statueDoor(m)?"★":String(m);ctx.save();ctx.translate(lx,ly);ctx.rotate(-rot);ctx.strokeStyle="rgba(255,246,222,.95)";ctx.lineWidth=.18;ctx.strokeText(lab,0,0);ctx.fillStyle=doorState(m)==="amber"?"#a14a00":"#120c06";ctx.fillText(lab,0,0);ctx.restore()}
  if(S.marker!=null&&WR(S.marker)&&nbs.includes(S.marker)){const c=wcen(S.marker);ctx.fillStyle="#e8901a";ctx.beginPath();ctx.arc(c[0],c[1]-.6,.28,0,7);ctx.fill()}
  ctx.translate(pc[0],pc[1]);ctx.rotate(Math.atan2(F[1],F[0])+Math.PI/2+VIEW.yaw);ctx.fillStyle="#1e6edc";ctx.strokeStyle="#fff";ctx.lineWidth=.06;ctx.beginPath();ctx.moveTo(0,-.42);ctx.lineTo(.25,.22);ctx.lineTo(0,.1);ctx.lineTo(-.25,.22);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.restore();ctx.textBaseline="alphabetic";ctx.textAlign="left";
  if(GUIDE.next!=null){const d=curView().doors.find(x=>x.id===GUIDE.next);if(d&&d.wall==="near"){const p=.5+.5*Math.sin(t*5);ctx.fillStyle=`rgba(255,${170+Math.round(60*p)},40,1)`;ctx.font="700 11px system-ui";ctx.textAlign="center";ctx.fillText("↓ lit door behind you: turn round (T)",x0+bw/2,y0+bh-8);ctx.textAlign="left"}}
- ctx.strokeStyle="#c9a55a";ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,bw,bh,10);else ctx.rect(x0,y0,bw,bh);ctx.stroke();ctx.fillStyle="rgba(20,14,8,.7)";ctx.fillRect(x0,y0+bh,bw,16);ctx.fillStyle="#f3e6c4";ctx.font="11px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
- ctx.fillText(`room ${roomNo(hallId)}${hostsOf(hallId).length?" · locks "+hostsOf(hallId).join(", "):""} · ${roomName(hallId)} · tap: map`,x0+6,y0+bh+12)}
+ ctx.strokeStyle="#c9a55a";ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,bw,bh,10);else ctx.rect(x0,y0,bw,bh);ctx.stroke();
+ }
 /* the statue shop on maps: a small blue statue on a plinth in a glow (every greenhouse room has one) */
 function shopMark(x,y,r,t){ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createRadialGradient(x,y,0,x,y,r*1.8);g.addColorStop(0,`rgba(90,160,255,${.55+.15*Math.sin(t*2)})`);g.addColorStop(1,"rgba(90,160,255,0)");ctx.fillStyle=g;ctx.fillRect(x-r*1.8,y-r*1.8,r*3.6,r*3.6);ctx.restore();
  ctx.fillStyle="#cfe4ff";ctx.strokeStyle="#2a4a80";ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.arc(x,y-r*.55,r*.28,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-r*.32,y-r*.25);ctx.lineTo(x+r*.32,y-r*.25);ctx.lineTo(x+r*.24,y+r*.45);ctx.lineTo(x-r*.24,y+r*.45);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(x-r*.5,y+r*.45,r,r*.3);ctx.strokeRect(x-r*.5,y+r*.45,r,r*.3)}

@@ -316,7 +316,7 @@ function kitchenStock(n,G){const R=rng(n*4721+13),k=3+Math.floor(R()*3),rec=EN.c
  const must=KSTOCK.filter(x=>window.PLANTS&&PLANTS.byId[x]&&PLANTS.harvest(PLANTS.byId[x]).ingredient);while(out.length<k)out.push(pid(must[Math.floor(R()*must.length)]));
  const C=fixturesOf(n).find(o=>o.kind==="island"||o.kind==="ktable")||{cx:0,cz:G.RL*.5,top:.86};return out.filter(id=>itemById(id)).map((id,i)=>({uid:`${n}:k${i}`,id,x:C.cx+((i%2)-.5)*.14,z:C.cz+(i-(out.length-1)/2)*.22,lift:C.top,small:1}))} /* along the counter, which runs along its side wall */
 const fragHeap=n=>n<1||n>47?0:n<=2?9:n<=4?5:n<=6?4:n<=12?4:n<=30?2:1;
-function lockFrag(){if(scholar())return;S.frags=(S.frags||0)+1;const e=document.getElementById("acq");if(e){e.textContent="Acquired a statue fragment!";e.style.opacity=1;clearTimeout(acquired.t);acquired.t=setTimeout(()=>e.style.opacity=0,2600)}}
+function lockFrag(id){if(id!=null){(S.solvedAt=S.solvedAt||{})[id]={day:EN.clock.day(EN.clock.now(S)),from:typeof hallId!=="undefined"&&hallId!=null?hallId:null}} /* (8 Dec 2026) the journal: when and from where */if(scholar())return;S.frags=(S.frags||0)+1;const e=document.getElementById("acq");if(e){e.textContent="Acquired a statue fragment!";e.style.opacity=1;clearTimeout(acquired.t);acquired.t=setTimeout(()=>e.style.opacity=0,2600)}}
 /* older saves: a fragment for each lock already solved, once */
 if(!S.fragSolve){if(S.mode==="crawler")S.frags=(S.frags||0)+(S.solved||[]).length;S.fragSolve=1}
 function chestChoice(pair,ch){let o=document.getElementById("choose");if(!o){o=document.createElement("div");o.id="choose";document.body.appendChild(o)}
