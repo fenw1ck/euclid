@@ -265,3 +265,12 @@ function padPoll(){requestAnimationFrame(padPoll);if(typeof PADS==="undefined"||
  PADB=g.buttons.map((b,i)=>on(i))}
 function padRing(){let r=document.getElementById("padring");if(!PADC){if(r)r.style.display="none";return}if(!r){r=document.createElement("div");r.id="padring";r.style.cssText="position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ffd27a;border-radius:50%;pointer-events:none;z-index:9;box-shadow:0 0 10px rgba(255,200,90,.8)";document.body.appendChild(r)}r.style.display="block";r.style.left=PADC.x+"px";r.style.top=PADC.y+"px";r.style.background=PADC.down?"rgba(255,210,120,.35)":"transparent"}
 requestAnimationFrame(padPoll);
+
+/* (8 Dec 2026) hold to confirm, for low-stakes actions (drop, destroy, show the next step): a gold fill sweeps across the
+   button while it is held (0.7 s); letting go early cancels. A press from a controller or the keyboard (no pointer) acts
+   at once, since it is already deliberate. Big decisions keep their own confirmations. */
+function holdBtn(el,done,ms=700){let t0=0,raf=0;const set=p=>el.style.setProperty("--hp",(p*100).toFixed(1)+"%"),stop=()=>{t0=0;cancelAnimationFrame(raf);set(0)};
+ const tick=()=>{if(!t0)return;const p=Math.min(1,(performance.now()-t0)/ms);set(p);if(p>=1){stop();done()}else raf=requestAnimationFrame(tick)};
+ el.addEventListener("pointerdown",e=>{e.preventDefault();t0=performance.now();raf=requestAnimationFrame(tick);try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ for(const ev of["pointerup","pointercancel","pointerleave"])el.addEventListener(ev,stop);
+ el.addEventListener("click",e=>{if(e.detail===0)done()});el.addEventListener("contextmenu",e=>e.preventDefault())}

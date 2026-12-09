@@ -25,11 +25,11 @@ Learn Book I of Euclid's *Elements* by building it: each of the 48 propositions 
 
 The top of README.md's Road Map. When one is done, tick it and move it to Completed in README.md, then bring the next one up here.
 
-1. Hold to confirm (drop, destroy, reveal the next step) in place of pop-ups.
-2. Wall pictures: fixed aspect ratios and set sizes, never stretched.
-3. Colour: the hall's floor and walls in one family (waiting for the owner).
-4. Plate puzzles that adapt to the player.
-5. Transitions never delay a tap; one scrollbar per screen. The phone layout is last (owner, 8 Dec 2026).
+1. Wall pictures: fixed aspect ratios and set sizes, never stretched.
+2. Bug: "show me the next step" on lock 8 throws "P.phases is not a function".
+3. Plate puzzles that adapt to the player.
+4. Transitions never delay a tap; one scrollbar per screen.
+5. Colour: the hall's floor and walls in one family (waiting for the owner). The phone layout is last (owner, 8 Dec 2026).
 
 ## Where the rest lives
 
